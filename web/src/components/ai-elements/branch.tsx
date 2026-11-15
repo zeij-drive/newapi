@@ -19,7 +19,10 @@ For commercial licensing, please contact support@quantumnous.com
 'use client'
 
 import type { UIMessage } from 'ai'
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
+import {
+  CaretLeftIcon as ChevronLeftIcon,
+  CaretRightIcon as ChevronRightIcon,
+} from '@/components/glyph-icons'
 import {
   type ComponentProps,
   createContext,

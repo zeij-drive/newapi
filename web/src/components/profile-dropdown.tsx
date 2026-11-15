@@ -17,7 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate } from '@tanstack/react-router'
-import { User, Wallet, LogOut, Settings, ShieldCheck } from 'lucide-react'
+import {
+  UserIcon as User,
+  WalletIcon as Wallet,
+  SignOutIcon as LogOut,
+  GearIcon as Settings,
+  ShieldCheckIcon as ShieldCheck,
+} from '@phosphor-icons/react'
+import { CaretUpDownIcon } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -31,6 +38,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar'
 import useDialogState from '@/hooks/use-dialog'
 import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { useUserDisplay } from '@/hooks/use-user-display'
@@ -40,7 +53,16 @@ import { useAuthStore } from '@/stores/auth-store'
 
 const avatarFallbackClassName = 'font-semibold text-white'
 
-export function ProfileDropdown() {
+type ProfileDropdownProps = {
+  /**
+   * - 'avatar': compact avatar button (top bars, public pages).
+   * - 'sidebar': full-width user card pinned to the sidebar footer.
+   */
+  variant?: 'avatar' | 'sidebar'
+}
+
+export function ProfileDropdown(props: ProfileDropdownProps) {
+  const variant = props.variant ?? 'avatar'
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [open, setOpen] = useDialogState()
@@ -59,19 +81,28 @@ export function ProfileDropdown() {
   return (
     <>
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger
-          render={<Button variant='ghost' className='relative size-6 p-0' />}
-        >
-          <Avatar className='size-6'>
-            <AvatarFallback
-              className={`${avatarFallbackClassName} text-[11px]`}
-              style={avatarFallbackStyle}
-            >
-              {avatarFallback}
-            </AvatarFallback>
-          </Avatar>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' sideOffset={8} className='w-56'>
+        {variant === 'sidebar' ? (
+          <SidebarUserTrigger
+            name={displayName}
+            caption={roleLabel}
+            fallback={avatarFallback}
+            fallbackStyle={avatarFallbackStyle}
+          />
+        ) : (
+          <DropdownMenuTrigger
+            render={<Button variant='ghost' className='relative size-6 p-0' />}
+          >
+            <Avatar className='size-6'>
+              <AvatarFallback
+                className={`${avatarFallbackClassName} text-[11px]`}
+                style={avatarFallbackStyle}
+              >
+                {avatarFallback}
+              </AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+        )}
+        <ProfileMenuContent variant={variant}>
           <div className='flex items-center gap-2 px-1.5 py-1.5'>
             <Avatar className='size-8'>
               <AvatarFallback
@@ -142,10 +173,84 @@ export function ProfileDropdown() {
             <LogOut className='size-4' />
             {t('Sign out')}
           </DropdownMenuItem>
-        </DropdownMenuContent>
+        </ProfileMenuContent>
       </DropdownMenu>
 
       <SignOutDialog open={!!open} onOpenChange={setOpen} />
     </>
+  )
+}
+
+/** Positions the menu: below the avatar, or above / beside the sidebar card. */
+function ProfileMenuContent(props: {
+  variant: 'avatar' | 'sidebar'
+  children: React.ReactNode
+}) {
+  if (props.variant === 'sidebar') {
+    return <SidebarProfileMenuContent>{props.children}</SidebarProfileMenuContent>
+  }
+  return (
+    <DropdownMenuContent align='end' sideOffset={8} className='w-56'>
+      {props.children}
+    </DropdownMenuContent>
+  )
+}
+
+/**
+ * Sidebar placement needs the sidebar state, so it lives in its own
+ * component: the avatar variant is also rendered on public pages that have
+ * no SidebarProvider.
+ */
+function SidebarProfileMenuContent(props: { children: React.ReactNode }) {
+  const { state, isMobile } = useSidebar()
+  const beside = state === 'collapsed' && !isMobile
+  return (
+    <DropdownMenuContent
+      side={beside ? 'right' : 'top'}
+      align={beside ? 'end' : 'start'}
+      sideOffset={8}
+      className='w-(--anchor-width) min-w-56'
+    >
+      {props.children}
+    </DropdownMenuContent>
+  )
+}
+
+function SidebarUserTrigger(props: {
+  name: string
+  caption: string
+  fallback: string
+  fallbackStyle: React.CSSProperties
+}) {
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenuTrigger
+          render={
+            <SidebarMenuButton
+              size='lg'
+              tooltip={props.name}
+              className='data-popup-open:bg-sidebar-accent gap-2.5'
+            />
+          }
+        >
+          <Avatar className='ring-background size-8 rounded-full ring-2'>
+            <AvatarFallback
+              className={`${avatarFallbackClassName} text-xs`}
+              style={props.fallbackStyle}
+            >
+              {props.fallback}
+            </AvatarFallback>
+          </Avatar>
+          <div className='grid min-w-0 flex-1 text-start leading-tight'>
+            <span className='truncate text-sm font-semibold'>{props.name}</span>
+            <span className='text-muted-foreground truncate text-xs'>
+              {props.caption}
+            </span>
+          </div>
+          <CaretUpDownIcon className='text-muted-foreground ms-auto size-4' />
+        </DropdownMenuTrigger>
+      </SidebarMenuItem>
+    </SidebarMenu>
   )
 }

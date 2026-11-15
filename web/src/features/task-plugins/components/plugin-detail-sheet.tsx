@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { RotateCcw, X } from 'lucide-react'
+import { ArrowCounterClockwiseIcon as RotateCcw, XIcon as X } from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -241,7 +241,9 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
                 <section className='space-y-3' aria-label={t('Default')}>
                   {usageProfiles.length > 0 && (
                     <>
-                      <h3 className='text-sm font-medium'>{t('Default')}</h3>
+                      <h3 className='font-heading text-base font-bold'>
+                        {t('Default')}
+                      </h3>
                       <PluginModelList models={defaultUsageModels} />
                     </>
                   )}

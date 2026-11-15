@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Crown, CalendarClock, Package } from 'lucide-react'
+import {
+  CrownIcon as Crown,
+  CalendarDotsIcon as CalendarClock,
+  PackageIcon as Package,
+} from '@phosphor-icons/react'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -291,7 +295,9 @@ export function SubscriptionPurchaseDialog(props: Props) {
           <Separator />
           <div className='flex items-center justify-between'>
             <span className='text-sm font-medium'>{t('Amount Due')}</span>
-            <span className='text-primary text-lg font-bold'>${price}</span>
+            <span className='font-heading text-primary text-xl font-bold tabular-nums'>
+              ${price}
+            </span>
           </div>
         </div>
 
@@ -385,7 +391,9 @@ export function SubscriptionPurchaseDialog(props: Props) {
                   }))}
                   value={`${selectedEpayGateway}::${selectedEpayMethod}`}
                   onValueChange={(v) => {
-                    const method = props.epayMethods?.find((item) => `${item.gateway_id || ''}::${item.type}` === v)
+                    const method = props.epayMethods?.find(
+                      (item) => `${item.gateway_id || ''}::${item.type}` === v
+                    )
                     if (method) {
                       setSelectedEpayMethod(method.type)
                       setSelectedEpayGateway(method.gateway_id || '')

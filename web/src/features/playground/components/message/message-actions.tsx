@@ -17,15 +17,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Check,
-  Copy,
-  Edit,
-  FileCode2,
-  MoreHorizontal,
-  RefreshCw,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react'
+  CopyIcon as Copy,
+  PencilSimpleIcon as Edit,
+  FileCodeIcon as FileCode2,
+  TrashIcon as Trash2,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
+import {
+  CheckIcon as Check,
+  DotsThreeIcon as MoreHorizontal,
+  ArrowsClockwiseIcon as RefreshCw,
+} from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -110,7 +112,7 @@ export function MessageActions({
 
   if (hasContent) {
     actions.push({
-      className: isCopied ? 'text-green-600' : '',
+      className: isCopied ? 'text-success' : '',
       icon: isCopied ? Check : Copy,
       label: isCopied
         ? MESSAGE_ACTION_LABELS.COPIED

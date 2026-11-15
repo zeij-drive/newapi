@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Pencil, Trash2 } from 'lucide-react'
+import { PencilSimpleIcon as Pencil, TrashIcon as Trash2 } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import {

@@ -17,7 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye, Info, Pencil, Settings2, Timer, Trash2 } from 'lucide-react'
+import {
+  EyeIcon as Eye,
+  InfoIcon as Info,
+  PencilSimpleIcon as Pencil,
+  GearSixIcon as Settings2,
+  TimerIcon as Timer,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTableRowActionMenu } from '@/components/data-table/core/row-action-menu'

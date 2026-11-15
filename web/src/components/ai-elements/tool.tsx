@@ -21,12 +21,12 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ToolUIPart } from 'ai'
 import {
   CheckCircleIcon,
-  ChevronDownIcon,
   CircleIcon,
   ClockIcon,
   WrenchIcon,
   XCircleIcon,
-} from 'lucide-react'
+} from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDownIcon } from '@/components/glyph-icons'
 import { type ComponentProps, isValidElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 

@@ -16,74 +16,97 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Settings, Zap, BarChart3 } from 'lucide-react'
+import { KeyIcon, UserPlusIcon, WalletIcon } from '@phosphor-icons/react'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 
+type StepPath = '/sign-up' | '/wallet' | '/keys'
+
+/**
+ * Customer onboarding in three steps: create an account, top up, create a
+ * key and call. Each step links to the page that does it.
+ */
 export function HowItWorks() {
   const { t } = useTranslation()
 
-  const steps = [
+  const steps: {
+    icon: typeof KeyIcon
+    title: string
+    desc: string
+    to: StepPath
+  }[] = [
     {
-      num: '1',
-      title: t('Configure'),
-      desc: t(
-        'Add your API keys, set up channels and configure access permissions'
-      ),
-      icon: <Settings className='size-6' strokeWidth={1.5} />,
+      icon: UserPlusIcon,
+      title: t('Create an account'),
+      desc: t('Sign up with email or a supported third-party login.'),
+      to: '/sign-up',
     },
     {
-      num: '2',
-      title: t('Connect'),
-      desc: t(
-        'Connect through OpenAI, Claude, Gemini, and other compatible API routes'
-      ),
-      icon: <Zap className='size-6' strokeWidth={1.5} />,
+      icon: WalletIcon,
+      title: t('Top up credits'),
+      desc: t('Recharge online and pay only for what you use.'),
+      to: '/wallet',
     },
     {
-      num: '3',
-      title: t('Monitor'),
-      desc: t('Track usage, costs and performance with real-time analytics'),
-      icon: <BarChart3 className='size-6' strokeWidth={1.5} />,
+      icon: KeyIcon,
+      title: t('Create a key and call'),
+      desc: t('Generate an API key in the console and plug it into your app.'),
+      to: '/keys',
     },
   ]
 
   return (
-    <section className='border-border/40 relative z-10 border-t px-6 py-24 md:py-32'>
-      <div className='mx-auto max-w-6xl'>
-        <AnimateInView className='mb-16 text-center md:mb-20'>
-          <p className='text-muted-foreground mb-3 text-xs font-medium tracking-widest uppercase'>
-            {t('How It Works')}
+    <section className='relative z-10 px-6 py-20 md:py-28'>
+      <div className='border-border mx-auto max-w-6xl border-t pt-14 md:pt-20'>
+        <AnimateInView className='mb-14 max-w-xl'>
+          <p className='text-primary mb-4 text-xs font-medium tracking-[0.25em] uppercase'>
+            {t('Get started in three steps')}
           </p>
-          <h2 className='text-2xl font-bold tracking-tight md:text-3xl'>
-            {t('Three steps to get started')}
+          <h2 className='text-3xl leading-tight font-bold tracking-tight md:text-[2.6rem]'>
+            {t('From sign-up to first call in minutes.')}
           </h2>
         </AnimateInView>
 
-        <div className='grid gap-8 md:grid-cols-3 md:gap-12'>
-          {steps.map((step, i) => (
-            <AnimateInView
-              key={step.num}
-              delay={i * 150}
-              animation='fade-up'
-              className='relative flex flex-col items-center text-center'
-            >
-              <div className='relative mb-6'>
-                <div className='text-muted-foreground border-border/50 bg-muted/30 flex size-16 items-center justify-center rounded-2xl border transition-colors'>
-                  {step.icon}
-                </div>
-                <div className='bg-foreground text-background absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-xs font-bold'>
-                  {step.num}
-                </div>
-              </div>
-              <h3 className='mb-2 text-base font-semibold'>{step.title}</h3>
-              <p className='text-muted-foreground max-w-[240px] text-sm leading-relaxed'>
-                {step.desc}
-              </p>
-            </AnimateInView>
-          ))}
-        </div>
+        <ol className='relative grid gap-10 md:grid-cols-3 md:gap-8'>
+          <span
+            aria-hidden
+            className='border-border absolute top-7 right-[16%] left-[16%] hidden border-t border-dashed md:block'
+          />
+          {steps.map((step, i) => {
+            const Icon = step.icon
+            return (
+              <AnimateInView
+                key={step.title}
+                as='li'
+                delay={i * 140}
+                animation='fade-up'
+                className='relative'
+              >
+                <Link
+                  to={step.to}
+                  className='group/step focus-visible:ring-ring/50 flex flex-col items-center rounded-xl px-4 pb-4 text-center outline-none focus-visible:ring-2'
+                >
+                  <span className='relative mb-6'>
+                    <span className='text-primary bg-card shadow-paper group-hover/step:shadow-paper-lift flex size-14 items-center justify-center rounded-full border transition-[box-shadow,rotate] duration-300 group-hover/step:-rotate-6 motion-reduce:group-hover/step:rotate-0'>
+                      <Icon className='size-6' aria-hidden='true' />
+                    </span>
+                    <span className='font-heading bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full text-xs font-bold italic'>
+                      {i + 1}
+                    </span>
+                  </span>
+                  <h3 className='font-heading group-hover/step:text-primary mb-2 text-lg font-bold transition-colors duration-300'>
+                    {step.title}
+                  </h3>
+                  <p className='text-muted-foreground max-w-[260px] text-sm leading-relaxed'>
+                    {step.desc}
+                  </p>
+                </Link>
+              </AnimateInView>
+            )
+          })}
+        </ol>
       </div>
     </section>
   )

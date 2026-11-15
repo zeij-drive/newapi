@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { IconContext } from '@phosphor-icons/react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import {
@@ -27,7 +28,9 @@ import {
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { useEffect } from 'react'
 
+import { InkRipple } from '@/components/ink-ripple'
 import { NavigationProgress } from '@/components/navigation-progress'
+import { PaperBackdrop } from '@/components/paper-backdrop'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeCustomizationProvider } from '@/context/theme-customization-provider'
 import { saveAffiliateCode } from '@/features/auth/lib/storage'
@@ -43,6 +46,13 @@ import {
 import { subscribeAuthSessionEvents } from '@/lib/auth-session-sync'
 import { resolveLegacyRoute } from '@/lib/legacy-route'
 import { useAuthStore } from '@/stores/auth-store'
+
+/**
+ * App-wide Phosphor defaults: the duotone weight is the Paper icon voice.
+ * Size mirrors the previous icon set's 24px default so icons without an
+ * explicit size class keep their footprint.
+ */
+const ICON_DEFAULTS = { weight: 'duotone', size: 24, color: 'currentColor' } as const
 
 function RootComponent() {
   const navigate = useNavigate()
@@ -94,6 +104,9 @@ function RootComponent() {
 
   return (
     <ThemeCustomizationProvider>
+      <IconContext.Provider value={ICON_DEFAULTS}>
+      <PaperBackdrop />
+      <InkRipple />
       <NavigationProgress />
       <Outlet />
       <Toaster closeButton duration={5000} position='top-center' richColors />
@@ -103,6 +116,7 @@ function RootComponent() {
           <TanStackRouterDevtools position='bottom-right' />
         </>
       )}
+      </IconContext.Provider>
     </ThemeCustomizationProvider>
   )
 }

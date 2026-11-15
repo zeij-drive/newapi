@@ -17,13 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  ArrowDownRight,
-  ArrowUpRight,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react'
+  TrendDownIcon as TrendingDown,
+  TrendUpIcon as TrendingUp,
+} from '@phosphor-icons/react'
+import {
+  ArrowDownRightIcon as ArrowDownRight,
+  ArrowUpRightIcon as ArrowUpRight,
+} from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
+import { PaperSection } from '@/components/paper'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -42,15 +45,15 @@ export function PulseSection(props: PulseSectionProps) {
   const { t } = useTranslation()
 
   return (
-    <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+    <div className='grid grid-cols-1 gap-8 lg:grid-cols-2'>
       <PulseCard
         title={t('Trending up')}
-        icon={<TrendingUp className='size-4 text-emerald-500' />}
+        icon={<TrendingUp className='size-4 text-success' />}
       >
         {props.movers.length === 0 ? (
           <PulseEmpty label={t('No notable climbers right now')} />
         ) : (
-          <ul>
+          <ul className='divide-border divide-y'>
             {props.movers.map((row) => (
               <MoverRow key={row.model_name} row={row} intent='up' />
             ))}
@@ -60,19 +63,19 @@ export function PulseSection(props: PulseSectionProps) {
 
       <PulseCard
         title={t('Trending down')}
-        icon={<TrendingDown className='size-4 text-rose-500' />}
+        icon={<TrendingDown className='size-4 text-destructive' />}
       >
         {props.droppers.length === 0 ? (
           <PulseEmpty label={t('No notable drops right now')} />
         ) : (
-          <ul>
+          <ul className='divide-border divide-y'>
             {props.droppers.map((row) => (
               <MoverRow key={row.model_name} row={row} intent='down' />
             ))}
           </ul>
         )}
       </PulseCard>
-    </section>
+    </div>
   )
 }
 
@@ -82,21 +85,22 @@ function PulseCard(props: {
   children: React.ReactNode
 }) {
   return (
-    <div className='bg-card overflow-hidden rounded-lg border'>
-      <header className='border-b px-4 py-3'>
-        <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
+    <PaperSection
+      title={
+        <span className='inline-flex items-center gap-2'>
           {props.icon}
           {props.title}
-        </h3>
-      </header>
-      <div className='py-1'>{props.children}</div>
-    </div>
+        </span>
+      }
+    >
+      {props.children}
+    </PaperSection>
   )
 }
 
 function PulseEmpty(props: { label: string }) {
   return (
-    <div className='text-muted-foreground/80 px-4 py-6 text-center text-xs'>
+    <div className='text-muted-foreground/80 py-6 text-center text-xs'>
       {props.label}
     </div>
   )
@@ -104,7 +108,7 @@ function PulseEmpty(props: { label: string }) {
 
 function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
   return (
-    <li className='flex items-center gap-3 px-4 py-2'>
+    <li className='flex items-center gap-3 py-2.5'>
       <span className='shrink-0'>{getLobeIcon(props.row.vendor_icon, 20)}</span>
       <div className='min-w-0 flex-1'>
         <ModelLink
@@ -122,10 +126,10 @@ function MoverRow(props: { row: RankingMover; intent: 'up' | 'down' }) {
       </div>
       <span
         className={cn(
-          'inline-flex shrink-0 items-center gap-0.5 font-mono text-xs font-semibold tabular-nums',
+          'font-heading inline-flex shrink-0 items-center gap-0.5 text-sm font-bold tabular-nums',
           props.intent === 'up'
-            ? 'text-emerald-600 dark:text-emerald-400'
-            : 'text-rose-600 dark:text-rose-400'
+            ? 'text-success'
+            : 'text-destructive'
         )}
       >
         {props.intent === 'up' ? (

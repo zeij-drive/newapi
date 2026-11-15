@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { CircleAlert } from 'lucide-react'
+import { WarningCircleIcon as CircleAlert } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import {

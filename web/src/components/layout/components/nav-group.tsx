@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
+import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
 import { type ReactNode, useState, useEffect } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -60,13 +60,20 @@ import { ChatPresetsItem } from './chat-presets-item'
  * Sidebar navigation group component
  * Renders a group of navigation items, supporting regular links and collapsible submenus
  */
-export function NavGroup({ title, items }: NavGroupProps) {
+export function NavGroup({
+  title,
+  items,
+  trailing,
+}: NavGroupProps & {
+  /** Extra menu items rendered after the group's own items. */
+  trailing?: ReactNode
+}) {
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
 
   return (
     <SidebarGroup className='px-2 py-1'>
-      <SidebarGroupLabel className='text-muted-foreground/70 px-2 text-[11px] font-medium tracking-wider uppercase'>
+      <SidebarGroupLabel className='font-heading text-muted-foreground px-2 text-xs font-medium tracking-[0.2em] uppercase'>
         {title}
       </SidebarGroupLabel>
       <SidebarMenu>
@@ -105,6 +112,7 @@ export function NavGroup({ title, items }: NavGroupProps) {
             />
           )
         })}
+        {trailing}
       </SidebarMenu>
     </SidebarGroup>
   )

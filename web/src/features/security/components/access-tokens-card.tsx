@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { KeyRound, Plus } from 'lucide-react'
+import { KeyIcon as KeyRound } from '@phosphor-icons/react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 

@@ -17,15 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Alert02Icon,
-  Download01Icon,
-  File01Icon,
-  Image01Icon,
-  MusicNote01Icon,
-  RefreshIcon,
-  Video01Icon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+  DownloadSimpleIcon,
+  FileIcon,
+  ImageIcon,
+  MusicNoteIcon,
+  VideoCameraIcon,
+  WarningIcon,
+} from '@phosphor-icons/react'
+import { ArrowsClockwiseIcon } from '@/components/glyph-icons'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -75,13 +74,13 @@ import { AudioPreviewDialog } from './dialogs/audio-preview-dialog'
 function artifactIcon(type: TaskArtifactType) {
   switch (type) {
     case 'image':
-      return Image01Icon
+      return ImageIcon
     case 'video':
-      return Video01Icon
+      return VideoCameraIcon
     case 'audio':
-      return MusicNote01Icon
+      return MusicNoteIcon
     case 'file':
-      return File01Icon
+      return FileIcon
   }
 }
 
@@ -119,12 +118,9 @@ function LegacyAudioPreview(props: { taskId: string }) {
         className='group flex items-center gap-1 text-left text-xs'
         onClick={() => setOpen(true)}
       >
-        <HugeiconsIcon
-          icon={MusicNote01Icon}
+        <MusicNoteIcon
           className='text-muted-foreground size-3'
-          strokeWidth={2}
-          aria-hidden='true'
-        />
+          aria-hidden='true' />
         <span className='text-foreground leading-snug group-hover:underline'>
           {t('Click to preview audio')}
         </span>
@@ -184,7 +180,7 @@ function MediaFailure(props: { onRetry: () => void }) {
   const { t } = useTranslation()
   return (
     <Alert variant='destructive'>
-      <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} aria-hidden='true' />
+      <WarningIcon aria-hidden='true' />
       <AlertTitle>{t('Media preview failed. Please try again.')}</AlertTitle>
       <AlertDescription>{t('Preview unavailable')}</AlertDescription>
       <AlertAction>
@@ -194,11 +190,8 @@ function MediaFailure(props: { onRetry: () => void }) {
           size='xs'
           onClick={props.onRetry}
         >
-          <HugeiconsIcon
-            icon={RefreshIcon}
-            strokeWidth={2}
-            data-icon='inline-start'
-          />
+          <ArrowsClockwiseIcon
+            data-icon='inline-start' />
           {t('Retry')}
         </Button>
       </AlertAction>
@@ -210,7 +203,7 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
   const { t } = useTranslation()
   const [mediaFailed, setMediaFailed] = useState(false)
   const [mediaRevision, setMediaRevision] = useState(0)
-  const icon = artifactIcon(props.artifact.type)
+  const ArtifactIcon = artifactIcon(props.artifact.type)
   const isVisualArtifact =
     props.artifact.type === 'image' || props.artifact.type === 'video'
 
@@ -221,7 +214,7 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
         isVisualArtifact ? 'aspect-video min-h-48' : 'min-h-20'
       )}
     >
-      <HugeiconsIcon icon={icon} className='size-6' strokeWidth={1.5} />
+      <ArtifactIcon className='size-6' />
     </div>
   )
   if (mediaFailed) {
@@ -248,12 +241,9 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
     <Card size='sm'>
       <CardHeader>
         <CardTitle className='flex min-w-0 items-center gap-1.5'>
-          <HugeiconsIcon
-            icon={icon}
+          <ArtifactIcon
             className='size-4 shrink-0'
-            strokeWidth={2}
-            aria-hidden='true'
-          />
+            aria-hidden='true' />
           <span className='truncate'>
             {t(artifactTypeLabel(props.artifact.type))}
           </span>
@@ -284,11 +274,8 @@ function TaskArtifactCard(props: { artifact: TaskArtifact }) {
             />
           }
         >
-          <HugeiconsIcon
-            icon={Download01Icon}
-            strokeWidth={2}
-            data-icon='inline-start'
-          />
+          <DownloadSimpleIcon
+            data-icon='inline-start' />
           {t('Download')}
         </Button>
       </CardFooter>
@@ -326,7 +313,7 @@ function TaskArtifacts(props: TaskArtifactsProps) {
   if (artifactsQuery.isError) {
     return (
       <Alert variant='destructive'>
-        <HugeiconsIcon icon={Alert02Icon} strokeWidth={2} aria-hidden='true' />
+        <WarningIcon aria-hidden='true' />
         <AlertTitle>{t('Failed to load artifacts')}</AlertTitle>
         <AlertDescription>{t('Preview unavailable')}</AlertDescription>
         <AlertAction>
@@ -340,11 +327,8 @@ function TaskArtifacts(props: TaskArtifactsProps) {
             {artifactsQuery.isFetching ? (
               <Spinner data-icon='inline-start' />
             ) : (
-              <HugeiconsIcon
-                icon={RefreshIcon}
-                strokeWidth={2}
-                data-icon='inline-start'
-              />
+              <ArrowsClockwiseIcon
+                data-icon='inline-start' />
             )}
             {t('Retry')}
           </Button>
@@ -381,7 +365,7 @@ function EmptyTaskArtifacts() {
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant='icon'>
-          <HugeiconsIcon icon={File01Icon} strokeWidth={2} aria-hidden='true' />
+          <FileIcon aria-hidden='true' />
         </EmptyMedia>
         <EmptyTitle>{t('Artifacts')}</EmptyTitle>
         <EmptyDescription>{t('None')}</EmptyDescription>
@@ -446,11 +430,8 @@ export function TaskArtifactsCell(props: { log: TaskLog }) {
           size='xs'
           onClick={() => setOpen(true)}
         >
-          <HugeiconsIcon
-            icon={File01Icon}
-            strokeWidth={2}
-            data-icon='inline-start'
-          />
+          <FileIcon
+            data-icon='inline-start' />
           {t('Artifacts')}
         </Button>
       )}
@@ -462,12 +443,9 @@ export function TaskArtifactsCell(props: { log: TaskLog }) {
             t('Preview')
           ) : (
             <span className='flex items-center gap-2'>
-              <HugeiconsIcon
-                icon={File01Icon}
+              <FileIcon
                 className='text-muted-foreground size-4'
-                strokeWidth={2}
-                aria-hidden='true'
-              />
+                aria-hidden='true' />
               {t('Artifacts')}
             </span>
           )

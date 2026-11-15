@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Code2, Eye, HelpCircle } from 'lucide-react'
+import {
+  CodeSimpleIcon as Code2,
+  EyeIcon as Eye,
+  QuestionIcon as HelpCircle,
+} from '@phosphor-icons/react'
 import { memo, useCallback, useState, type ReactNode } from 'react'
 import { useWatch, type UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -524,7 +528,7 @@ function GroupPricingGuide({ open, onOpenChange }: GroupPricingGuideProps) {
 
         <div className={sideDrawerFormClassName('gap-5')}>
           <section className='space-y-2'>
-            <h3 className='text-sm font-semibold'>
+            <h3 className='font-heading text-sm font-semibold'>
               {t('The two roles of a group')}
             </h3>
             <div className='text-muted-foreground space-y-2 text-sm leading-6'>
@@ -555,7 +559,7 @@ function GroupPricingGuide({ open, onOpenChange }: GroupPricingGuideProps) {
           </section>
 
           <section className='space-y-2'>
-            <h3 className='text-sm font-semibold'>
+            <h3 className='font-heading text-sm font-semibold'>
               {t('How a call is priced')}
             </h3>
             <ol className='text-muted-foreground list-decimal space-y-2 pl-5 text-sm leading-6'>
@@ -592,7 +596,9 @@ function GroupPricingGuide({ open, onOpenChange }: GroupPricingGuideProps) {
           </section>
 
           <section className='space-y-3'>
-            <h3 className='text-sm font-semibold'>{t('Worked example')}</h3>
+            <h3 className='font-heading text-sm font-semibold'>
+              {t('Worked example')}
+            </h3>
             <p className='text-muted-foreground text-sm leading-6'>
               {t(
                 'The admin configured three groups and one downstream adjustment:'

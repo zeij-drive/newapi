@@ -17,7 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { Loader2, MessageCircleWarning } from 'lucide-react'
+import { ChatCircleTextIcon as MessageCircleWarning } from '@phosphor-icons/react'
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 

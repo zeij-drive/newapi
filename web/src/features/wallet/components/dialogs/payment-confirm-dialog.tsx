@@ -16,9 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -83,7 +82,7 @@ export function PaymentConfirmDialog({
             <span className='text-muted-foreground text-sm'>
               {t('Topup Amount')}
             </span>
-            <span className='text-lg font-semibold'>
+            <span className='font-heading text-lg font-bold tabular-nums'>
               {formatLocalCurrencyAmount(topupAmount * usdExchangeRate, {
                 digitsLarge: 2,
                 digitsSmall: 2,
@@ -100,7 +99,7 @@ export function PaymentConfirmDialog({
               <Skeleton className='h-6 w-24' />
             ) : (
               <div className='flex items-baseline gap-2'>
-                <span className='text-2xl font-semibold'>
+                <span className='font-heading text-2xl font-bold tabular-nums'>
                   {formatCurrency(paymentAmount)}
                 </span>
                 {hasDiscount && (
@@ -116,7 +115,7 @@ export function PaymentConfirmDialog({
             <div className='bg-muted/50 rounded-lg p-3'>
               <div className='flex items-center justify-between text-sm'>
                 <span className='text-muted-foreground'>{t('You save')}</span>
-                <span className='font-semibold text-green-600'>
+                <span className='text-success font-semibold'>
                   {formatCurrency(discountAmount)}
                 </span>
               </div>

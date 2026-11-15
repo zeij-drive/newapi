@@ -18,13 +18,22 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
-import { Sidebar, SidebarContent, SidebarRail } from '@/components/ui/sidebar'
+import { ProfileDropdown } from '@/components/profile-dropdown'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+} from '@/components/ui/sidebar'
 import { useLayout } from '@/context/layout-provider'
 import { useSidebarView } from '@/hooks/use-sidebar-view'
 import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
 
 import { NavGroup } from './nav-group'
 import { SidebarViewHeader } from './sidebar-view-header'
+import { SiteNavGroup, SiteNavLinks } from './site-nav-group'
+import { SystemBrand } from './system-brand'
 
 /**
  * Application sidebar.
@@ -46,10 +55,15 @@ import { SidebarViewHeader } from './sidebar-view-header'
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
   const { key, view, navGroups } = useSidebarView()
+  const hasSiteGroup = navGroups.some((group) => group.id === 'site')
   const shouldReduce = useReducedMotion()
 
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
+      <SidebarHeader className='px-2 pt-3 pb-1'>
+        <SystemBrand variant='sidebar' />
+      </SidebarHeader>
+
       {view && <SidebarViewHeader view={view} />}
 
       <SidebarContent className='py-2'>
@@ -64,12 +78,33 @@ export function AppSidebar() {
             transition={MOTION_TRANSITION.fast}
             className='flex flex-col'
           >
+            {!view && !hasSiteGroup && (
+              <SiteNavGroup navGroups={navGroups} section='primary' />
+            )}
             {navGroups.map((props) => (
-              <NavGroup key={props.id || props.title} {...props} />
+              <NavGroup
+                key={props.id || props.title}
+                {...props}
+                trailing={
+                  !view && props.id === 'site' ? (
+                    <SiteNavLinks navGroups={navGroups} section='primary' />
+                  ) : undefined
+                }
+              />
             ))}
           </motion.div>
         </AnimatePresence>
       </SidebarContent>
+
+      <SidebarFooter className='border-sidebar-border gap-1 border-t border-dashed p-2'>
+        {!view && (
+          <SiteNavGroup
+            navGroups={navGroups}
+            section='secondary'
+          />
+        )}
+        <ProfileDropdown variant='sidebar' />
+      </SidebarFooter>
 
       <SidebarRail />
     </Sidebar>

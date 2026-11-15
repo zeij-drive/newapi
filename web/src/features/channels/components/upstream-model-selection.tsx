@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ArrowRightLeft, ChevronDown, Info } from 'lucide-react'
+import { InfoIcon as Info } from '@phosphor-icons/react'
+import {
+  ArrowsLeftRightIcon as ArrowRightLeft,
+  CaretDownIcon as ChevronDown,
+} from '@/components/glyph-icons'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -148,7 +152,7 @@ function ModelCategory(props: ModelCategoryProps) {
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <Info className='size-3.5 shrink-0 text-amber-500' />
+                      <Info className='size-3.5 shrink-0 text-warning' />
                     }
                   />
                   <TooltipContent>

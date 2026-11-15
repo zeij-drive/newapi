@@ -17,12 +17,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
-import { Eye, EyeOff } from 'lucide-react'
-import { useState, useCallback, useMemo, lazy, Suspense } from 'react'
+import { EyeIcon as Eye, EyeSlashIcon as EyeOff } from '@phosphor-icons/react'
+import {
+  useState,
+  useCallback,
+  useMemo,
+  lazy,
+  Suspense,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
 import { FadeIn } from '@/components/page-transition'
+import { Ledger, LedgerItem } from '@/components/paper'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -32,7 +40,6 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { ROLE } from '@/lib/roles'
-import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { ModelsChartPreferences } from './components/models/models-chart-preferences'
@@ -115,55 +122,55 @@ const LazyFlowCharts = lazy(() =>
 
 function LogStatCardsFallback() {
   return (
-    <div className='overflow-hidden rounded-lg border'>
-      <div className='divide-border/60 grid grid-cols-2 divide-x sm:grid-cols-3 lg:grid-cols-5'>
-        {LOG_STAT_CARD_FALLBACK_KEYS.map((key, index) => (
-          <div
-            key={key}
-            className={cn(
-              'px-2.5 py-1.5 sm:px-5 sm:py-4',
-              index === LOG_STAT_CARD_FALLBACK_KEYS.length - 1 &&
-                'col-span-2 sm:col-span-1'
-            )}
-          >
-            <div className='flex items-center gap-1.5 sm:gap-2'>
-              <Skeleton className='size-4 rounded-sm sm:size-7 sm:rounded-md' />
-              <Skeleton className='h-4 w-16' />
-            </div>
-            <Skeleton className='mt-1 h-5 w-16 sm:mt-2 sm:h-7 sm:w-20' />
-            <Skeleton className='mt-1 hidden h-3.5 w-28 md:block' />
-          </div>
-        ))}
+    <Ledger columns={5}>
+      {LOG_STAT_CARD_FALLBACK_KEYS.map((key, index) => (
+        <LedgerItem
+          key={key}
+          label={<Skeleton className='h-3.5 w-16' />}
+          value={null}
+          loading
+          className={
+            index === LOG_STAT_CARD_FALLBACK_KEYS.length - 1
+              ? 'max-lg:col-span-2 max-lg:odd:border-e-0'
+              : undefined
+          }
+        />
+      ))}
+    </Ledger>
+  )
+}
+
+function PaperSectionFallback(props: {
+  children: ReactNode
+  actions?: boolean
+}) {
+  return (
+    <div className='flex flex-col'>
+      <div className='border-border mb-3 flex items-end justify-between gap-3 border-b pb-2.5'>
+        <Skeleton className='h-6 w-36' />
+        {props.actions && <Skeleton className='h-8 w-60' />}
       </div>
+      {props.children}
     </div>
   )
 }
 
 function ModelChartsFallback() {
   return (
-    <div className='overflow-hidden rounded-lg border'>
-      <div className='flex items-center justify-between border-b px-4 py-3 sm:px-5'>
-        <Skeleton className='h-5 w-32' />
-        <Skeleton className='h-8 w-72' />
-      </div>
-      <div className='h-96 p-2'>
-        <Skeleton className='h-full w-full' />
-      </div>
-    </div>
+    <PaperSectionFallback actions>
+      <Skeleton className='h-[300px] w-full sm:h-96' />
+    </PaperSectionFallback>
   )
 }
 
 function PerformanceOverviewFallback() {
   return (
-    <div className='overflow-hidden rounded-lg border'>
-      <div className='flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-5'>
-        <div className='flex items-center gap-2'>
-          <Skeleton className='h-4 w-24' />
-        </div>
+    <PaperSectionFallback>
+      <div className='flex flex-wrap items-center gap-x-8 gap-y-2 py-1'>
         {PERFORMANCE_METRIC_FALLBACK_KEYS.map((key) => (
-          <div key={key} className='flex items-center gap-1.5'>
+          <div key={key} className='flex items-center gap-2'>
             <Skeleton className='h-3 w-14' />
-            <Skeleton className='h-4 w-16' />
+            <Skeleton className='h-6 w-16' />
           </div>
         ))}
         <div className='ml-auto flex items-center gap-2'>
@@ -172,7 +179,7 @@ function PerformanceOverviewFallback() {
           ))}
         </div>
       </div>
-    </div>
+    </PaperSectionFallback>
   )
 }
 
@@ -325,7 +332,7 @@ export function Dashboard() {
     <SectionPageLayout>
       <SectionPageLayout.Title>{t(meta.titleKey)}</SectionPageLayout.Title>
       <SectionPageLayout.Content>
-        <div className='space-y-3 sm:space-y-4'>
+        <div className='space-y-6 sm:space-y-8'>
           <div className='flex flex-wrap items-center justify-between gap-1.5 sm:gap-2'>
             {showSectionTabs ? (
               <Tabs value={activeSection} onValueChange={handleSectionChange}>

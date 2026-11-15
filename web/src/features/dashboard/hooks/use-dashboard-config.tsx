@@ -17,16 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Hash,
-  Coins,
-  Layers,
-  Gauge,
-  Zap,
-  Flame,
-  TrendingUp,
-  Activity,
-  type LucideIcon,
-} from 'lucide-react'
+  CoinsIcon as Coins,
+  StackIcon as Layers,
+  GaugeIcon as Gauge,
+  LightningIcon as Zap,
+  FlameIcon as Flame,
+  TrendUpIcon as TrendingUp,
+  PulseIcon as Activity,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
+import { HashIcon as Hash } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import type { IconBadgeTone } from '@/components/ui/icon-badge'

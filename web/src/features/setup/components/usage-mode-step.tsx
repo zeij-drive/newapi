@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Building2, Home, Presentation } from 'lucide-react'
+import {
+  BuildingsIcon as Building2,
+  HouseIcon as Home,
+  PresentationIcon as Presentation,
+} from '@phosphor-icons/react'
 import type { ComponentType } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -105,7 +109,7 @@ export function UsageModeStep({ form }: UsageModeStepProps) {
                         <div>
                           <Label
                             htmlFor={`usage-mode-${value}`}
-                            className='text-base leading-none font-semibold'
+                            className='font-heading text-base leading-none font-semibold'
                           >
                             {t(titleKey)}
                           </Label>

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Megaphone } from 'lucide-react'
+import { MegaphoneIcon as Megaphone } from '@phosphor-icons/react'
 import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

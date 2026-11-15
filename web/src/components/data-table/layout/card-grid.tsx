@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Row, Table } from '@tanstack/react-table'
-import { Database } from 'lucide-react'
+import { DatabaseIcon as Database } from '@phosphor-icons/react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 

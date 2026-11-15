@@ -35,24 +35,27 @@ export type SemanticColor =
   | 'grey'
   | 'slate'
 
+// Paper palette: every slot resolves to a theme token so dots and swatches
+// follow the active preset and dark mode. Close hues share a token family
+// at different strengths to stay distinguishable.
 export const colorToBgClass: Record<SemanticColor, string> = {
-  blue: 'bg-blue-500',
-  green: 'bg-green-500',
-  cyan: 'bg-cyan-500',
-  purple: 'bg-purple-500',
-  pink: 'bg-pink-500',
-  red: 'bg-red-500',
-  orange: 'bg-orange-500',
-  amber: 'bg-amber-500',
-  yellow: 'bg-yellow-500',
-  lime: 'bg-lime-500',
-  'light-green': 'bg-green-400',
-  teal: 'bg-teal-500',
-  'light-blue': 'bg-sky-400',
-  indigo: 'bg-indigo-500',
-  violet: 'bg-violet-500',
-  grey: 'bg-gray-400',
-  slate: 'bg-slate-500',
+  blue: 'bg-chart-4',
+  green: 'bg-success',
+  cyan: 'bg-info',
+  purple: 'bg-chart-5',
+  pink: 'bg-chart-5/70',
+  red: 'bg-destructive',
+  orange: 'bg-chart-1',
+  amber: 'bg-warning',
+  yellow: 'bg-chart-3',
+  lime: 'bg-chart-2',
+  'light-green': 'bg-success/70',
+  teal: 'bg-chart-2/80',
+  'light-blue': 'bg-info/70',
+  indigo: 'bg-chart-4/80',
+  violet: 'bg-chart-5/85',
+  grey: 'bg-neutral',
+  slate: 'bg-muted-foreground',
 }
 
 export const avatarColorMap: Record<SemanticColor, string> = {

@@ -16,8 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ViewIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { EyeIcon } from '@phosphor-icons/react'
 import type { ColumnDef } from '@tanstack/react-table'
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo, useState } from 'react'
@@ -57,16 +56,13 @@ function TaskDetailsCell(props: {
           className='text-foreground inline-flex items-center gap-1 text-xs font-medium hover:underline'
           onClick={() => setDialogOpen(true)}
         >
-          <HugeiconsIcon
-            icon={ViewIcon}
+          <EyeIcon
             className='size-3'
-            strokeWidth={2}
-            aria-hidden='true'
-          />
+            aria-hidden='true' />
           {t('View details')}
         </button>
         {props.log.fail_reason ? (
-          <span className='max-w-full truncate text-xs text-red-600 dark:text-red-400'>
+          <span className='max-w-full truncate text-xs text-destructive'>
             {props.log.fail_reason}
           </span>
         ) : null}

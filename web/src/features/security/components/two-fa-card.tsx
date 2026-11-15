@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Shield, AlertTriangle, RefreshCw } from 'lucide-react'
+import { ShieldIcon as Shield, WarningIcon as AlertTriangle } from '@phosphor-icons/react'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { StatusBadge } from '@/components/status-badge'

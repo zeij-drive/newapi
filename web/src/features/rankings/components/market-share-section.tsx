@@ -17,10 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
-import { PieChart } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PaperSection } from '@/components/paper'
+import { usePaperChartColors } from '@/features/dashboard/hooks/use-paper-chart-colors'
 import { toIntlLocale } from '@/i18n/languages'
 import { useChartTheme } from '@/lib/use-chart-theme'
 import { VCHART_OPTION } from '@/lib/vchart'
@@ -28,54 +29,32 @@ import { VCHART_OPTION } from '@/lib/vchart'
 import { formatShare, formatTokens } from '../lib/format'
 import type { RankingPeriod, VendorRanking, VendorShareSeries } from '../types'
 import { VendorLink } from './entity-links'
+import { RankNumeral } from './rank-numeral'
 
-/** Stable colour palette for vendors, used in both the share chart and the
- * legend dots. Falls back to a neutral palette for unknown vendors so that
- * future additions still render. */
-const VENDOR_COLOURS: Record<string, string> = {
-  OpenAI: '#10a37f',
-  Anthropic: '#d97757',
-  Google: '#4285f4',
-  DeepSeek: '#7c5cff',
-  Alibaba: '#ff9900',
-  xAI: '#1f2937',
-  Meta: '#1877f2',
-  Moonshot: '#ec4899',
-  Zhipu: '#06b6d4',
-  Mistral: '#ff7000',
-  ByteDance: '#3b82f6',
-  Tencent: '#22c55e',
-  MiniMax: '#a855f7',
-  Cohere: '#fb923c',
-  Baidu: '#ef4444',
-  Others: '#94a3b8',
-}
+// Only used where theme colours cannot be resolved (SSR, tests).
+const DEFAULT_AXIS_COLORS = { text: 'gray', grid: 'lightgray' }
+const OTHERS_VENDOR = 'Others'
+const OTHERS_COLOUR_TOKEN = 'var(--muted-foreground)'
 
-const FALLBACK_PALETTE = [
-  '#0ea5e9',
-  '#22c55e',
-  '#a855f7',
-  '#f97316',
-  '#14b8a6',
-  '#eab308',
-  '#ec4899',
-  '#84cc16',
-  '#6366f1',
-  '#10b981',
-  '#f43f5e',
-  '#0891b2',
-  '#94a3b8',
-]
-
-function buildVendorColourMap(names: string[]): Record<string, string> {
+/**
+ * Vendor colours for both the share chart and the legend dots. Vendors take
+ * the paper categorical palette in the order of the history series, so a
+ * vendor keeps its colour across every bar of the chart and its list row;
+ * the "Others" bucket is set in muted ink.
+ */
+function buildVendorColourMap(
+  names: string[],
+  palette: string[],
+  others: string
+): Record<string, string> {
   const result: Record<string, string> = {}
-  let fallbackIdx = 0
+  let index = 0
   for (const name of names) {
-    if (VENDOR_COLOURS[name]) {
-      result[name] = VENDOR_COLOURS[name]
+    if (name === OTHERS_VENDOR || palette.length === 0) {
+      result[name] = others
     } else {
-      result[name] = FALLBACK_PALETTE[fallbackIdx % FALLBACK_PALETTE.length]
-      fallbackIdx += 1
+      result[name] = palette[index % palette.length]
+      index += 1
     }
   }
   return result
@@ -98,18 +77,19 @@ export function MarketShareSection(props: MarketShareSectionProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const { resolvedTheme, themeReady } = useChartTheme()
-  const chartTextColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.68)'
-      : 'rgba(15, 23, 42, 0.58)'
-  const chartGridColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(15, 23, 42, 0.12)'
+  // VChart paints on a canvas, so it needs theme colours resolved to rgb().
+  const chartColors = usePaperChartColors()
+  const chartTextColor = chartColors.text ?? DEFAULT_AXIS_COLORS.text
+  const chartGridColor = chartColors.grid ?? DEFAULT_AXIS_COLORS.grid
 
   const colourMap = useMemo(
-    () => buildVendorColourMap(props.history.vendors.map((v) => v.name)),
-    [props.history]
+    () =>
+      buildVendorColourMap(
+        props.history.vendors.map((v) => v.name),
+        chartColors.categorical ?? [],
+        chartColors.text ?? OTHERS_COLOUR_TOKEN
+      ),
+    [chartColors, props.history]
   )
 
   const orderedPoints = useMemo(() => {
@@ -207,48 +187,35 @@ export function MarketShareSection(props: MarketShareSectionProps) {
   const right = visible.slice(half)
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
-      {/* Chart block ----------------------------------------------------- */}
-      <header className='px-5 py-4'>
-        <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
-          <PieChart className='text-primary size-4' />
-          {t('Market Share')}
-        </h2>
-      </header>
-
-      <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
-          {themeReady && spec ? (
-            <VChart
-              key={`vendor-share-${resolvedTheme}-${props.period}`}
-              spec={{
-                ...spec,
-                theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-                background: 'transparent',
-              }}
-              option={VCHART_OPTION}
-            />
-          ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
-            </div>
-          )}
-        </div>
+    <PaperSection title={t('Market Share')}>
+      <div className='h-60 sm:h-72'>
+        {themeReady && spec ? (
+          <VChart
+            key={`vendor-share-${resolvedTheme}-${props.period}`}
+            spec={{
+              ...spec,
+              theme: resolvedTheme === 'dark' ? 'dark' : 'light',
+              background: 'transparent',
+            }}
+            option={VCHART_OPTION}
+          />
+        ) : (
+          <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
+            {t('No history data available')}
+          </div>
+        )}
       </div>
 
-      {/* Vendor list block ----------------------------------------------- */}
-      <div className='border-t'>
-        <header className='px-5 pt-4 pb-2'>
-          <h3 className='text-foreground text-sm font-semibold'>
-            {t('By model author')}
-          </h3>
-        </header>
+      <div className='mt-6'>
+        <h4 className='text-primary mb-1 text-[11px] font-medium tracking-[0.22em] uppercase'>
+          {t('By model author')}
+        </h4>
         {visible.length === 0 ? (
-          <div className='text-muted-foreground/80 px-5 py-8 text-center text-sm'>
+          <div className='text-muted-foreground/80 border-t py-8 text-center text-sm'>
             {t('No vendor data available')}
           </div>
         ) : (
-          <div className='grid grid-cols-1 gap-x-8 px-5 pt-1 pb-4 md:grid-cols-2'>
+          <div className='border-foreground grid grid-cols-1 gap-x-8 border-t-2 md:grid-cols-2'>
             <VendorList rows={left} colourMap={colourMap} />
             {right.length > 0 && (
               <VendorList rows={right} colourMap={colourMap} />
@@ -256,7 +223,7 @@ export function MarketShareSection(props: MarketShareSectionProps) {
           </div>
         )}
       </div>
-    </section>
+    </PaperSection>
   )
 }
 
@@ -267,17 +234,18 @@ function VendorList(props: {
   const { i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   return (
-    <ul>
+    <ul className='divide-border divide-y'>
       {props.rows.map((vendor) => (
         <li key={vendor.vendor} className='flex items-center gap-3 py-2.5'>
-          <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
-            {vendor.rank}.
+          <span className='flex w-8 shrink-0 justify-end'>
+            <RankNumeral rank={vendor.rank} />
           </span>
           <span
             aria-hidden
             className='size-2.5 shrink-0 rounded-full'
             style={{
-              backgroundColor: props.colourMap[vendor.vendor] ?? '#94a3b8',
+              backgroundColor:
+                props.colourMap[vendor.vendor] ?? OTHERS_COLOUR_TOKEN,
             }}
           />
           <VendorLink
@@ -287,7 +255,7 @@ function VendorList(props: {
             {vendor.vendor}
           </VendorLink>
           <div className='shrink-0 text-right'>
-            <div className='text-foreground font-mono text-sm font-semibold tabular-nums'>
+            <div className='font-heading text-foreground text-base font-bold tabular-nums'>
               {formatTokens(vendor.total_tokens, locale)}
             </div>
             <div className='text-muted-foreground/80 font-mono text-[11px] tabular-nums'>

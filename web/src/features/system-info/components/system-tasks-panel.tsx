@@ -17,10 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { ListChecks, RefreshCw } from 'lucide-react'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { ErrorState } from '@/components/error-state'
+import { PaperSection } from '@/components/paper'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -56,24 +57,13 @@ export function SystemTasksPanel() {
   const hasActiveTasks = activeTasks.length > 0
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border shadow-xs'>
-      <div className='flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
-        <div className='min-w-0'>
-          <div className='flex items-center gap-2'>
-            <span className='bg-muted text-muted-foreground inline-flex size-7 items-center justify-center rounded-md'>
-              <ListChecks className='size-4' aria-hidden='true' />
-            </span>
-            <div className='min-w-0'>
-              <h3 className='text-sm font-semibold'>{t('System Tasks')}</h3>
-              <p className='text-muted-foreground mt-0.5 text-xs'>
-                {t(
-                  'Recent maintenance tasks running across instances and their execution status.'
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className='flex shrink-0 items-center gap-3'>
+    <PaperSection
+      title={t('System Tasks')}
+      description={t(
+        'Recent maintenance tasks running across instances and their execution status.'
+      )}
+      actions={
+        <>
           <span
             className='text-muted-foreground inline-flex items-center gap-1.5 text-xs'
             aria-live='polite'
@@ -81,7 +71,7 @@ export function SystemTasksPanel() {
             <span
               className={cn(
                 'size-1.5 rounded-full',
-                hasActiveTasks ? 'bg-emerald-500' : 'bg-muted-foreground/40'
+                hasActiveTasks ? 'bg-success' : 'bg-muted-foreground/40'
               )}
               aria-hidden='true'
             />
@@ -106,12 +96,12 @@ export function SystemTasksPanel() {
             />
             {refreshing ? t('Refreshing...') : t('Refresh')}
           </Button>
-        </div>
-      </div>
-
+        </>
+      }
+    >
       <div aria-busy={tasksQuery.isFetching}>
         {loading && (
-          <div className='space-y-2 p-4 sm:p-5'>
+          <div className='space-y-2 py-2'>
             <Skeleton className='h-9 w-full rounded-md' />
             <Skeleton className='h-9 w-full rounded-md' />
             <Skeleton className='h-9 w-full rounded-md' />
@@ -133,11 +123,13 @@ export function SystemTasksPanel() {
           />
         )}
         {!loading && !tasksQuery.isError && (
-          <div className='space-y-4 p-4 sm:p-5'>
+          <div className='space-y-4 pt-1 pb-5'>
             <div>
               <div className='mb-2 flex items-center justify-between gap-3'>
                 <div>
-                  <h4 className='text-sm font-medium'>{t('Active Tasks')}</h4>
+                  <h4 className='font-heading text-base font-bold'>
+                    {t('Active Tasks')}
+                  </h4>
                   <p className='text-muted-foreground mt-0.5 text-xs'>
                     {t('Tasks currently pending or running.')}
                   </p>
@@ -155,9 +147,7 @@ export function SystemTasksPanel() {
           </div>
         )}
       </div>
-      <div className='p-4 pt-0 sm:p-5 sm:pt-0'>
-        <SystemTaskHistory activeRefreshAt={tasksQuery.dataUpdatedAt} />
-      </div>
-    </section>
+      <SystemTaskHistory activeRefreshAt={tasksQuery.dataUpdatedAt} />
+    </PaperSection>
   )
 }

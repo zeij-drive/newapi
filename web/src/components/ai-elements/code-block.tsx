@@ -29,13 +29,12 @@ import {
   placeholder as placeholderExtension,
 } from '@codemirror/view'
 import { tags as highlightTags } from '@lezer/highlight'
+import { CopyIcon, DownloadSimpleIcon as DownloadIcon } from '@phosphor-icons/react'
 import {
   CheckIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  DownloadIcon,
-} from 'lucide-react'
+  CaretDownIcon as ChevronDownIcon,
+  CaretRightIcon as ChevronRightIcon,
+} from '@/components/glyph-icons'
 import {
   type ComponentProps,
   createContext,
@@ -187,25 +186,26 @@ const codeMirrorTheme = EditorView.theme({
   },
 })
 
+// Syntax colors follow the theme tokens (Paper: clay/ochre/olive/plum).
 const codeMirrorHighlightStyle = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: highlightTags.heading, color: '#e06c75', fontWeight: '600' },
-    { tag: [highlightTags.strong, highlightTags.emphasis], color: '#d19a66' },
-    { tag: [highlightTags.link, highlightTags.url], color: '#61afef' },
+    { tag: highlightTags.heading, color: 'var(--chart-1)', fontWeight: '600' },
+    { tag: [highlightTags.strong, highlightTags.emphasis], color: 'var(--chart-3)' },
+    { tag: [highlightTags.link, highlightTags.url], color: 'var(--info)' },
     {
       tag: [highlightTags.monospace, highlightTags.contentSeparator],
-      color: '#98c379',
+      color: 'var(--success)',
     },
     {
       tag: [highlightTags.keyword, highlightTags.processingInstruction],
-      color: '#c678dd',
+      color: 'var(--chart-5)',
     },
     {
       tag: [highlightTags.atom, highlightTags.bool, highlightTags.number],
-      color: '#d19a66',
+      color: 'var(--chart-3)',
     },
-    { tag: [highlightTags.string, highlightTags.inserted], color: '#98c379' },
-    { tag: [highlightTags.deleted, highlightTags.invalid], color: '#e06c75' },
+    { tag: [highlightTags.string, highlightTags.inserted], color: 'var(--success)' },
+    { tag: [highlightTags.deleted, highlightTags.invalid], color: 'var(--destructive)' },
     {
       tag: [highlightTags.meta, highlightTags.comment],
       color: 'var(--muted-foreground)',

@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { FileWarning } from 'lucide-react'
+import { FileXIcon as FileWarning } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -26,8 +26,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
+import { cn } from '@/lib/utils'
 
 import type { LegalDocumentResponse } from './types'
+
+const EDITORIAL_PROSE_CLASS = cn(
+  'text-base leading-relaxed',
+  '[&_h1]:font-heading [&_h2]:font-heading [&_h3]:font-heading [&_h4]:font-heading',
+  '[&_h2]:border-border [&_h2]:border-b [&_h2]:pb-2'
+)
 
 type LegalDocumentProps = {
   title: string
@@ -58,7 +65,7 @@ export function LegalDocument({
   if (isLoading) {
     return (
       <PublicLayout>
-        <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
+        <div className='mx-auto flex max-w-prose flex-col gap-4 py-12'>
           <Skeleton className='h-8 w-[45%]' />
           <Skeleton className='h-4 w-full' />
           <Skeleton className='h-4 w-[90%]' />
@@ -78,7 +85,7 @@ export function LegalDocument({
                 <FileWarning className='text-muted-foreground h-5 w-5' />
               </div>
               <div className='space-y-1'>
-                <CardTitle className='text-lg font-semibold'>{title}</CardTitle>
+                <CardTitle className='text-lg font-bold'>{title}</CardTitle>
                 <p className='text-muted-foreground text-sm'>
                   {data?.message || emptyMessage}
                 </p>
@@ -127,17 +134,23 @@ export function LegalDocument({
       {contentIsHtml ? (
         <RichContent mode='html' htmlVariant='isolated' content={rawContent} />
       ) : (
-        <div className='mx-auto max-w-4xl space-y-6 py-12'>
-          <div className='space-y-2'>
-            <h1 className='text-3xl font-semibold tracking-tight'>{title}</h1>
-          </div>
+        <article className='mx-auto max-w-prose py-12'>
+          <header className='mb-8'>
+            <h1 className='font-heading text-3xl font-bold tracking-tight sm:text-4xl'>
+              {title}
+            </h1>
+            <span
+              aria-hidden='true'
+              className='paper-title-rule bg-primary mt-4 block h-0.5 w-12 rounded-full'
+            />
+          </header>
 
           <RichContent
             mode='markdown'
             content={rawContent}
-            className='prose-neutral dark:prose-invert max-w-none'
+            className={EDITORIAL_PROSE_CLASS}
           />
-        </div>
+        </article>
       )}
     </PublicLayout>
   )

@@ -17,12 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { type Column } from '@tanstack/react-table'
+import { EyeSlashIcon as EyeNoneIcon } from '@phosphor-icons/react'
 import {
-  ArrowDown as ArrowDownIcon,
-  ArrowUp as ArrowUpIcon,
-  ChevronsUpDown as CaretSortIcon,
-  EyeOff as EyeNoneIcon,
-} from 'lucide-react'
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CaretUpDownIcon as CaretSortIcon,
+} from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'

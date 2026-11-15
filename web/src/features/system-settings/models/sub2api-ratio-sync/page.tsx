@@ -18,13 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  CheckCircle2,
-  Circle,
-  Clock3,
-  Play,
-  RefreshCcw,
-  Square,
-} from 'lucide-react'
+  CheckCircleIcon as CheckCircle2,
+  CircleIcon as Circle,
+  ClockIcon as Clock3,
+  PlayIcon as Play,
+  SquareIcon as Square,
+} from '@phosphor-icons/react'
+import { ArrowsCounterClockwiseIcon as RefreshCcw } from '@/components/glyph-icons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

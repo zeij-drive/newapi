@@ -20,17 +20,18 @@ import { useQuery } from '@tanstack/react-query'
 import { VChart } from '@visactor/react-vchart'
 import type { EventParamsDefinition, IVChart } from '@visactor/vchart'
 import {
-  Activity,
-  ChevronRight,
-  CircleAlert,
-  EyeOff,
-  GitBranch,
-  Hash,
-  Info,
-  Loader2,
-  Route,
-  WalletCards,
-} from 'lucide-react'
+  PulseIcon as Activity,
+  WarningCircleIcon as CircleAlert,
+  EyeSlashIcon as EyeOff,
+  InfoIcon as Info,
+  PathIcon as Route,
+  CardholderIcon as WalletCards,
+} from '@phosphor-icons/react'
+import {
+  CaretRightIcon as ChevronRight,
+  HashIcon as Hash,
+  SpinnerGapIcon as Loader2,
+} from '@/components/glyph-icons'
 import {
   Fragment,
   useCallback,
@@ -42,6 +43,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { MultiSelect } from '@/components/multi-select'
+import { PaperSection } from '@/components/paper'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
   Empty,
@@ -50,7 +52,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toggle } from '@/components/ui/toggle'
@@ -61,6 +62,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { getFlowQuotaDates } from '@/features/dashboard/api'
+import { usePaperChartColors } from '@/features/dashboard/hooks/use-paper-chart-colors'
 import {
   buildDashboardFlowData,
   buildFlowSankeySpec,
@@ -256,6 +258,7 @@ function formatFlowMetricNumber(value: number): string {
 export function FlowCharts(props: FlowChartsProps) {
   const { t } = useTranslation()
   const { resolvedTheme, themeReady } = useChartTheme()
+  const chartColors = usePaperChartColors()
   const chartInstanceRef = useRef<IVChart | null>(null)
   const user = useAuthStore((state) => state.auth.user)
   const isRoot = Boolean(user?.role && user.role >= ROLE.SUPER_ADMIN)
@@ -359,6 +362,7 @@ export function FlowCharts(props: FlowChartsProps) {
         maskSensitive,
         deletedTokenLabel: (tokenId) => t('Deleted ({{id}})', { id: tokenId }),
         otherNodeLabel: (kind) => t(FLOW_OTHER_NODE_LABEL_KEYS[kind]),
+        colorPalette: chartColors.categorical ?? undefined,
       }),
     [
       flowRole,
@@ -374,6 +378,7 @@ export function FlowCharts(props: FlowChartsProps) {
       visibleStages,
       maskSensitive,
       t,
+      chartColors.categorical,
     ]
   )
   const userFilterOptions = useMemo(
@@ -456,13 +461,19 @@ export function FlowCharts(props: FlowChartsProps) {
   const chartTitle = t('Flow')
   const flowSpec = useMemo(
     () =>
-      buildFlowSankeySpec(flowData.flow, chartTitle, formatQuota, {
-        quota: t('Quota'),
-        tokens: t('Tokens'),
-        requests: t('Requests'),
-        share: t('Share'),
-      }),
-    [chartTitle, flowData.flow, t]
+      buildFlowSankeySpec(
+        flowData.flow,
+        chartTitle,
+        formatQuota,
+        {
+          quota: t('Quota'),
+          tokens: t('Tokens'),
+          requests: t('Requests'),
+          share: t('Share'),
+        },
+        chartColors
+      ),
+    [chartTitle, chartColors, flowData.flow, t]
   )
   const chartTheme = resolvedTheme === 'dark' ? 'dark' : 'light'
   const chartKey = [
@@ -533,7 +544,7 @@ export function FlowCharts(props: FlowChartsProps) {
   }
 
   return (
-    <div className='flex flex-col gap-3'>
+    <div className='flex flex-col gap-6'>
       <div className='flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between'>
         <div className='flex min-w-0 flex-wrap items-end gap-2'>
           <div className='flex min-w-0 flex-col gap-1.5'>
@@ -666,16 +677,11 @@ export function FlowCharts(props: FlowChartsProps) {
         </div>
       </div>
 
-      <div className='overflow-hidden rounded-lg border'>
-        <div className='flex w-full flex-col gap-2 border-b px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
-          <div className='flex min-w-0 items-center gap-2'>
-            <IconBadge tone='info' size='sm'>
-              <GitBranch />
-            </IconBadge>
-            <div className='text-sm font-semibold'>{chartTitle}</div>
-          </div>
+      <PaperSection
+        title={chartTitle}
+        actions={
           <TooltipProvider>
-            <div className='flex min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:justify-end lg:pb-0'>
+            <div className='flex max-w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:justify-end lg:pb-0'>
               <Tooltip>
                 <TooltipTrigger
                   render={
@@ -723,11 +729,12 @@ export function FlowCharts(props: FlowChartsProps) {
               })}
             </div>
           </TooltipProvider>
-        </div>
-        <div className='h-[560px] p-1.5 sm:h-[680px] sm:p-2 2xl:h-[760px]'>
+        }
+      >
+        <div className='h-[560px] sm:h-[680px] 2xl:h-[760px]'>
           {chartContent}
         </div>
-      </div>
+      </PaperSection>
     </div>
   )
 }

@@ -22,14 +22,16 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ChatStatus, FileUIPart } from 'ai'
 import {
   ImageIcon,
-  Loader2Icon,
-  MicIcon,
+  MicrophoneIcon as MicIcon,
   PaperclipIcon,
-  PlusIcon,
-  SendIcon,
+  PaperPlaneTiltIcon as SendIcon,
   SquareIcon,
+} from '@phosphor-icons/react'
+import {
+  SpinnerGapIcon as Loader2Icon,
+  PlusIcon,
   XIcon,
-} from 'lucide-react'
+} from '@/components/glyph-icons'
 import { nanoid } from 'nanoid'
 import {
   type ChangeEvent,

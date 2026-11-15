@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown, Globe, Plus } from 'lucide-react'
+import { GlobeIcon as Globe } from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDown, PlusIcon as Plus } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'

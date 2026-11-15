@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, Copy, Loader2 } from 'lucide-react'
+import { CopyIcon as Copy } from '@phosphor-icons/react'
+import { CheckIcon as Check, SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -80,7 +81,7 @@ export function ApiKeyCell({ apiKey }: { apiKey: ApiKey }) {
     copyIcon = <Loader2 className='size-3.5 animate-spin' />
     copyTooltip = t('Loading...')
   } else if (isCopied) {
-    copyIcon = <Check className='size-3.5 text-green-600' />
+    copyIcon = <Check className='size-3.5 text-success' />
     copyTooltip = t('Copied!')
   }
 

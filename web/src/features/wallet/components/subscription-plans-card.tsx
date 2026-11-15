@@ -16,18 +16,23 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Crown, RefreshCw, Sparkles, Check } from 'lucide-react'
+import { SparkleIcon as Sparkles } from '@phosphor-icons/react'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import {
+  ArrowsClockwiseIcon as RefreshCw,
+  CheckIcon as Check,
+} from '@/components/glyph-icons'
+import { PaperSection } from '@/components/paper'
 import {
   StatusBadge,
   dotColorMap,
   textColorMap,
 } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import {
   Select,
@@ -39,7 +44,6 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { TitledCard } from '@/components/ui/titled-card'
 import {
   Tooltip,
   TooltipContent,
@@ -243,19 +247,20 @@ export function SubscriptionPlansCard({
 
   if (loading) {
     return (
-      <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
+      <section className='flex min-w-0 flex-col'>
+        <div className='border-border mb-3 flex flex-col gap-2 border-b pb-2.5'>
           <Skeleton className='h-6 w-32' />
-        </CardHeader>
-        <CardContent className='space-y-4 p-3 sm:p-5'>
-          <Skeleton className='h-20 w-full' />
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {['first', 'second', 'third'].map((key) => (
-              <Skeleton key={key} className='h-48 w-full' />
+          <Skeleton className='h-4 w-44' />
+        </div>
+        <div className='space-y-4 pt-1'>
+          <Skeleton className='h-20 w-full rounded-xl' />
+          <div className='grid grid-cols-1 gap-3 2xl:grid-cols-2 2xl:gap-4'>
+            {['first', 'second'].map((key) => (
+              <Skeleton key={key} className='h-48 w-full rounded-xl' />
             ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     )
   }
 
@@ -265,19 +270,16 @@ export function SubscriptionPlansCard({
 
   return (
     <>
-      <TitledCard
+      <PaperSection
         title={t('Subscription Plans')}
         description={t('Subscribe to a plan for model access')}
-        icon={<Crown className='h-4 w-4' />}
-        iconTone='warning'
-        disableHoverEffect
-        contentClassName='space-y-4 sm:space-y-5'
+        contentClassName='space-y-4 pt-1 sm:space-y-5'
       >
         {/* My subscriptions & billing preference */}
-        <div className='rounded-xl border p-3 sm:p-4'>
+        <div className='bg-card/60 border-border rounded-xl border border-dashed p-3 sm:p-4'>
           <div className='flex flex-wrap items-center justify-between gap-2.5 sm:gap-3'>
             <div className='flex min-w-0 flex-wrap items-center gap-2'>
-              <span className='text-sm font-medium'>
+              <span className='font-heading text-sm font-bold'>
                 {t('My Subscriptions')}
               </span>
               <span className='flex items-center gap-1.5 text-xs font-medium'>
@@ -454,7 +456,7 @@ export function SubscriptionPlansCard({
                   return (
                     <div
                       key={subscription?.id}
-                      className='bg-background rounded-md border p-3 text-xs'
+                      className='bg-background border-border rounded-md border p-3 text-xs'
                     >
                       <div className='flex items-center justify-between'>
                         <div className='flex items-center gap-2'>
@@ -558,12 +560,12 @@ export function SubscriptionPlansCard({
                 <Card
                   key={plan.id}
                   data-card-hover='false'
-                  className={cn(isPopular && 'border-primary/70 shadow-sm')}
+                  className={cn(isPopular && 'ring-primary/60 ring-2')}
                 >
                   <CardContent className='flex h-full flex-col p-3.5 sm:p-4'>
                     <div className='mb-2 flex items-start justify-between gap-3'>
                       <div className='min-w-0'>
-                        <h4 className='truncate font-semibold'>
+                        <h4 className='font-heading truncate text-base font-bold'>
                           {plan.title || t('Subscription Plans')}
                         </h4>
                         {plan.subtitle && (
@@ -584,13 +586,13 @@ export function SubscriptionPlansCard({
                       )}
                     </div>
 
-                    <div className='py-2'>
-                      <span className='text-primary text-2xl font-bold'>
+                    <div className='border-border border-b border-dashed pt-1 pb-3'>
+                      <span className='font-heading text-primary text-3xl leading-none font-bold tabular-nums'>
                         ${price}
                       </span>
                     </div>
 
-                    <div className='flex-1 space-y-1.5 pb-3'>
+                    <div className='flex-1 space-y-1.5 pt-3 pb-3'>
                       {benefits.map((label) => (
                         <div
                           key={label}
@@ -637,7 +639,7 @@ export function SubscriptionPlansCard({
             {t('No plans available')}
           </p>
         )}
-      </TitledCard>
+      </PaperSection>
 
       <SubscriptionPurchaseDialog
         open={purchaseOpen}

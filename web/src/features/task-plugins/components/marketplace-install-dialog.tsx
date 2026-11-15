@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Download } from 'lucide-react'
+import { WarningIcon as AlertTriangle, DownloadSimpleIcon as Download } from '@phosphor-icons/react'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -400,7 +400,7 @@ function MarketplaceInstallContent(
         </TabsContent>
       </Tabs>
 
-      <Alert className='border-amber-500/20 bg-amber-500/5 py-2 [&>svg]:text-amber-600 dark:[&>svg]:text-amber-400'>
+      <Alert className='border-warning/20 bg-warning/5 py-2 [&>svg]:text-warning'>
         <AlertTriangle />
         <AlertDescription className='text-foreground/80 text-xs leading-relaxed'>
           {t(

@@ -16,11 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Bell, Loader2, Mail, Server, Webhook } from 'lucide-react'
+import {
+  BellIcon as Bell,
+  EnvelopeIcon as Mail,
+  HardDrivesIcon as Server,
+  WebhooksLogoIcon as Webhook,
+} from '@phosphor-icons/react'
 import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { PasswordInput } from '@/components/password-input'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -118,7 +124,7 @@ export function NotificationTab({ profile, onUpdate }: NotificationTabProps) {
               <ToggleGroupItem
                 key={method.value}
                 value={method.value}
-                className='h-auto min-h-14 w-full flex-col gap-1.5 px-3 py-3 sm:min-h-16'
+                className='aria-pressed:border-primary aria-pressed:bg-primary/8 aria-pressed:text-primary h-auto min-h-14 w-full flex-col gap-1.5 px-3 py-3 sm:min-h-16'
               >
                 <Icon className='h-4 w-4 sm:h-5 sm:w-5' />
                 <span className='max-w-full truncate text-xs font-medium sm:text-sm'>
@@ -281,12 +287,14 @@ export function NotificationTab({ profile, onUpdate }: NotificationTabProps) {
       )}
 
       {/* Divider */}
-      <div className='border-t' />
+      <div className='border-border border-t border-dashed' />
 
       {/* Preferences Section */}
       <div className='space-y-3'>
         <div>
-          <h4 className='text-sm font-medium'>{t('Preferences')}</h4>
+          <h4 className='font-heading text-base font-bold'>
+            {t('Preferences')}
+          </h4>
           <p className='text-muted-foreground mt-1 text-xs'>
             {t('Configure your account behavior preferences')}
           </p>

@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Filter, X } from 'lucide-react'
+import { FunnelIcon as Filter } from '@phosphor-icons/react'
+import { XIcon as X } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 

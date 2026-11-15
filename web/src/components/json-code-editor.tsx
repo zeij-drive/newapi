@@ -16,7 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AlertCircle, Braces, CheckCircle2, Code2, Copy } from 'lucide-react'
+import {
+  WarningCircleIcon as AlertCircle,
+  BracketsCurlyIcon as Braces,
+  CheckCircleIcon as CheckCircle2,
+  CodeSimpleIcon as Code2,
+  CopyIcon as Copy,
+} from '@phosphor-icons/react'
 import {
   useEffect,
   useMemo,
@@ -284,7 +290,7 @@ export function JsonCodeEditor({
           <span
             className={cn(
               'flex items-center gap-1 text-xs',
-              jsonStatus.isValid ? 'text-emerald-600' : 'text-destructive'
+              jsonStatus.isValid ? 'text-success' : 'text-destructive'
             )}
           >
             {jsonStatus.isValid ? (

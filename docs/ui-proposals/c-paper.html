@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方案 C · 纸感（温润编辑）</title>
+<style>
+  :root {
+    --bg: #f6f2ea; --paper: #fbf8f2; --sunk: #efe9dd; --rule: #e2d9c8; --rule-strong: #cbbfa8;
+    --ink: #2a2520; --ink-2: #5e554a; --ink-3: #958a7b;
+    --clay: #c2603c; --clay-soft: #f3e1d6; --olive: #5d7a4a; --olive-soft: #e5ecd9; --ochre: #b8862b; --ochre-soft: #f4e8cc; --wine: #a63d40; --wine-soft: #f3dcdc;
+    --serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", Georgia, "SimSun", serif;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "Cascadia Code", Consolas, monospace;
+  }
+  .dark {
+    --bg: #1c1915; --paper: #231f1a; --sunk: #2a2520; --rule: #3a332b; --rule-strong: #4c4338;
+    --ink: #efe7da; --ink-2: #c3b8a7; --ink-3: #8d8272;
+    --clay: #e08a65; --clay-soft: rgba(224,138,101,.14); --olive: #9cbf83; --olive-soft: rgba(156,191,131,.12); --ochre: #e0b45a; --ochre-soft: rgba(224,180,90,.12); --wine: #e07a7c; --wine-soft: rgba(224,122,124,.12);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 var(--sans); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .ic { width: 16px; height: 16px; flex: none; stroke-width: 1.6; }
+  .num { font-variant-numeric: tabular-nums oldstyle-nums; }
+  .serif { font-family: var(--serif); }
+
+  .app { display: grid; grid-template-columns: 228px 1fr; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; padding: 28px 18px; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
+  .brand { font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: .02em; padding: 0 10px 22px; display: flex; align-items: baseline; gap: 8px; }
+  .brand i { font-style: normal; width: 9px; height: 9px; border-radius: 50%; background: var(--clay); display: inline-block; }
+  nav { flex: 1; overflow: auto; scrollbar-width: thin; }
+  .nav-group { margin-bottom: 14px; }
+  .nav-label { font-family: var(--serif); font-size: 12px; color: var(--ink-3); padding: 6px 10px; letter-spacing: .2em; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; color: var(--ink-2); font-size: 13.5px; }
+  .nav-item:hover { color: var(--ink); background: var(--sunk); }
+  .nav-item.active { color: var(--clay); background: var(--clay-soft); font-weight: 600; }
+  .side-foot { font-size: 12px; color: var(--ink-3); padding: 14px 10px 0; border-top: 1px solid var(--rule); }
+  .side-foot b { color: var(--ink); font-weight: 600; display: block; font-size: 13px; }
+
+  .wrap { max-width: 1240px; padding: 0 44px 60px; }
+  header { display: flex; align-items: center; gap: 14px; height: 64px; border-bottom: 1px solid var(--rule); margin-bottom: 36px; }
+  .crumb { font-size: 13px; color: var(--ink-3); } .crumb b { color: var(--ink); font-weight: 500; }
+  .search { margin-left: auto; display: flex; gap: 8px; align-items: center; width: 260px; padding: 6px 2px; border-bottom: 1px solid var(--rule-strong); color: var(--ink-3); font-size: 13px; }
+  .search kbd { margin-left: auto; font: 11px var(--mono); color: var(--ink-3); }
+  .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; display: grid; place-items: center; color: var(--ink-2); cursor: pointer; }
+  .icon-btn:hover { background: var(--sunk); }
+
+  .masthead { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; margin-bottom: 28px; }
+  .eyebrow { font-size: 12px; letter-spacing: .25em; color: var(--clay); margin-bottom: 6px; }
+  h1 { font-family: var(--serif); font-size: 40px; line-height: 1.15; font-weight: 700; margin: 0; letter-spacing: .01em; }
+  .masthead p { margin: 10px 0 0; color: var(--ink-2); max-width: 560px; font-size: 15px; }
+  .masthead .right { display: flex; gap: 10px; align-items: center; }
+
+  .tabs { display: inline-flex; gap: 18px; font-size: 13px; }
+  .tabs button { border: 0; background: none; padding: 4px 0; color: var(--ink-3); font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+  .tabs button.on { color: var(--ink); border-color: var(--clay); font-weight: 600; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 999px; font: 500 13px var(--sans); border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .btn:hover { background: var(--sunk); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.clay { background: var(--clay); color: #fff; border-color: var(--clay); }
+  .btn.ghost { border-color: transparent; background: none; color: var(--ink-2); }
+  .btn.danger { color: var(--wine); border-color: color-mix(in srgb, var(--wine) 40%, transparent); }
+  .btn.sm { height: 28px; padding: 0 12px; font-size: 12px; }
+
+  .notice { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; padding: 16px 20px; margin-bottom: 36px; background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--clay); border-radius: 4px; }
+  .notice .date { font-family: var(--serif); text-align: center; line-height: 1.1; color: var(--clay); padding-right: 18px; border-right: 1px solid var(--rule); }
+  .notice .date b { font-size: 26px; display: block; } .notice .date span { font-size: 11px; letter-spacing: .15em; }
+  .notice h4 { margin: 0; font-family: var(--serif); font-size: 15px; } .notice p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+
+  .ledger { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); margin-bottom: 40px; }
+  .ledger > div { padding: 20px 22px 22px; border-right: 1px solid var(--rule); }
+  .ledger > div:first-child { padding-left: 0; } .ledger > div:last-child { border-right: 0; }
+  .ledger .label { font-size: 12px; color: var(--ink-3); letter-spacing: .1em; }
+  .ledger .value { font-family: var(--serif); font-size: 34px; font-weight: 700; margin: 6px 0 2px; line-height: 1.1; }
+  .ledger .value small { font-size: 15px; color: var(--ink-3); font-weight: 400; }
+  .ledger .foot { font-size: 12px; color: var(--ink-2); }
+  .up { color: var(--olive); font-weight: 600; } .down { color: var(--wine); font-weight: 600; }
+
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .section-head h2 { font-family: var(--serif); font-size: 20px; margin: 0; font-weight: 700; }
+  .section-head .sub { color: var(--ink-3); font-size: 12.5px; }
+  .section-head .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+
+  .cols { display: grid; gap: 44px; margin-bottom: 44px; }
+  .c-2-1 { grid-template-columns: 1.7fr 1fr; } .c-1-2 { grid-template-columns: 1fr 1.6fr; }
+  .chart { width: 100%; height: 230px; display: block; }
+  .chart .gl { stroke: var(--rule); }
+  .chart text { fill: var(--ink-3); font: 11px var(--sans); }
+  .chart .bar { fill: var(--clay); opacity: .18; } .chart .bar.hi { opacity: .9; }
+  .chart .line { stroke: var(--ink); }
+  .caption { font-family: var(--serif); font-style: italic; color: var(--ink-3); font-size: 12.5px; margin-top: 6px; }
+
+  .models { list-style: none; margin: 0; padding: 0; }
+  .models li { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px dotted var(--rule-strong); font-size: 13.5px; position: relative; }
+  .models li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: var(--w); background: var(--clay); }
+  .models code { font-family: var(--mono); font-size: 12.5px; } .models span { font-family: var(--serif); font-weight: 700; }
+
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank li { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .rank .n { font-family: var(--serif); font-size: 30px; font-weight: 700; color: var(--ink-3); line-height: 1; font-style: italic; }
+  .rank li:nth-child(1) .n { color: var(--ochre); font-size: 40px; } .rank li:nth-child(2) .n { color: var(--ink-2); font-size: 36px; } .rank li:nth-child(3) .n { color: var(--clay); font-size: 34px; }
+  .rank li:nth-child(-n+3) .who b { font-size: 15px; }
+  .rank .who b { font-weight: 600; } .rank .who span { display: block; font-size: 12px; color: var(--ink-3); }
+  .prize { font-family: var(--serif); font-weight: 700; color: var(--olive); background: var(--olive-soft); padding: 2px 10px; border-radius: 4px; font-size: 13px; }
+  .settle { font-size: 12px; color: var(--ink-3); margin-top: 10px; display: flex; justify-content: space-between; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-weight: 500; font-size: 12px; letter-spacing: .1em; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--ink); }
+  th:first-child, td:first-child { padding-left: 0; }
+  td { padding: 13px 10px; border-bottom: 1px solid var(--rule); }
+  tbody tr:hover td { background: var(--paper); }
+  .ch b { font-weight: 600; } .ch span { display: block; font-size: 12px; color: var(--ink-3); }
+  .stamp { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 3px; border: 1px solid currentColor; }
+  .s-ok { color: var(--olive); background: var(--olive-soft); border-color: transparent; } .s-warn { color: var(--ochre); background: var(--ochre-soft); border-color: transparent; } .s-bad { color: var(--wine); background: var(--wine-soft); border-color: transparent; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 20px 0; }
+  .input { height: 36px; width: 230px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--rule-strong); background: transparent; font: 13.5px var(--sans); color: var(--ink); }
+  .input:focus { outline: none; border-color: var(--clay); }
+  .switch { width: 38px; height: 22px; border-radius: 99px; background: var(--olive); position: relative; } .switch::after { content: ""; position: absolute; top: 3px; left: 19px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper); }
+  .chip { font-size: 12px; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--rule-strong); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">New API <i></i></div>
+    <nav data-nav></nav>
+    <div class="side-foot"><b>admin</b>超级管理员 · 余额 ¥1,284.50</div>
+  </aside>
+  <div class="wrap">
+    <header>
+      <div class="crumb">常规 · <b>数据看板</b></div>
+      <div class="search"><i data-icon="search"></i>搜索…<kbd>Ctrl K</kbd></div>
+      <button class="icon-btn" aria-label="通知"><i data-icon="bell"></i></button>
+      <button class="icon-btn" data-theme-toggle></button>
+    </header>
+
+    <div class="notice">
+      <div class="date"><b>15</b><span>十一月</span></div>
+      <div><h4>系统公告 · 新增 Claude Opus 5.5 渠道</h4><p>邀请返利比例调整为 10%，即日起生效。详情请阅读完整公告。</p></div>
+      <div style="display:flex;gap:8px"><button class="btn sm ghost" data-dismiss=".notice">今日不再弹出</button><button class="btn sm">阅读全文</button></div>
+    </div>
+
+    <div class="masthead">
+      <div><div class="eyebrow">DASHBOARD · 2026 年 11 月 15 日</div><h1>数据看板</h1><p>过去七天共处理 8.9 万次请求，整体可用率 99.82%。消耗较上周平稳，周四出现一次用量高峰。</p></div>
+      <div class="right">
+        <div class="tabs" data-tabs><button>今日</button><button class="on">近七日</button><button>近三十日</button></div>
+        <button class="btn primary"><i data-icon="plus"></i>新建令牌</button>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div><div class="label">当前余额</div><div class="value num">¥1,284.50</div><div class="foot">累计消耗 ¥8,412.30</div></div>
+      <div><div class="label">今日消耗</div><div class="value num">¥36.20</div><div class="foot"><span class="up">+12.4%</span> 较昨日</div></div>
+      <div><div class="label">今日请求</div><div class="value num">12,846</div><div class="foot"><span class="up">+8.1%</span> · RPM 38</div></div>
+      <div><div class="label">今日 Token</div><div class="value num">3,862<small> 万</small></div><div class="foot"><span class="down">−3.2%</span> · TPM 4.1 万</div></div>
+    </div>
+
+    <div class="cols c-2-1">
+      <section>
+        <div class="section-head"><h2>Token 用量</h2><span class="sub">单位：万 · 柱为每日总量，线为七日均值</span></div>
+        <svg class="chart" viewBox="0 0 640 230" preserveAspectRatio="none">
+          <g transform="translate(36,10)">
+            <line class="gl" x1="0" x2="600" y1="180" y2="180"/>
+            <text x="-8" y="24" text-anchor="end">4.5k</text><text x="-8" y="104" text-anchor="end">2.2k</text><text x="-8" y="184" text-anchor="end">0</text>
+            <rect class="bar" x="10" y="78" width="66" height="102" rx="2"/><rect class="bar" x="96" y="69" width="66" height="111" rx="2"/><rect class="bar" x="182" y="83" width="66" height="97" rx="2"/><rect class="bar" x="268" y="53" width="66" height="127" rx="2"/><rect class="bar hi" x="354" y="30" width="66" height="150" rx="2"/><rect class="bar" x="440" y="60" width="66" height="120" rx="2"/><rect class="bar" x="526" y="43" width="66" height="137" rx="2"/>
+            <path class="line" d="M43,72 L129,70 L215,70 L301,66 L387,58 L473,58 L559,56" fill="none" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="387" y="22" text-anchor="middle" style="fill:var(--clay);font-weight:700">4,210</text>
+            <g text-anchor="middle"><text x="43" y="200">周日</text><text x="129" y="200">周一</text><text x="215" y="200">周二</text><text x="301" y="200">周三</text><text x="387" y="200">周四</text><text x="473" y="200">周五</text><text x="559" y="200">今日</text></g>
+          </g>
+        </svg>
+        <div class="caption">图一：周四达到本周峰值 4,210 万 Token。</div>
+      </section>
+      <section>
+        <div class="section-head"><h2>模型分布</h2><span class="sub">按 Token</span></div>
+        <ul class="models">
+          <li style="--w:42%"><code>gpt-5.5</code><span class="num">42%</span></li>
+          <li style="--w:28%"><code>claude-opus-5-5</code><span class="num">28%</span></li>
+          <li style="--w:16%"><code>gemini-3-pro</code><span class="num">16%</span></li>
+          <li style="--w:9%"><code>deepseek-v4</code><span class="num">9%</span></li>
+          <li style="--w:5%"><code>其他</code><span class="num">5%</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="cols c-1-2">
+      <section>
+        <div class="section-head"><h2>用量排行</h2><div class="right"><div class="tabs" data-tabs><button class="on">日</button><button>周</button><button>月</button><button>年</button></div></div></div>
+        <ol class="rank">
+          <li><span class="n">1</span><div class="who"><b>user_7f3a</b><span class="num">9.82 亿 Token</span></div><span class="prize">¥50</span></li>
+          <li><span class="n">2</span><div class="who"><b>deepdive</b><span class="num">7.41 亿 Token</span></div><span class="prize">¥30</span></li>
+          <li><span class="n">3</span><div class="who"><b>lumen</b><span class="num">5.06 亿 Token</span></div><span class="prize">¥10</span></li>
+          <li><span class="n">4</span><div class="who"><b>orbit42</b><span class="num">3.18 亿 Token</span></div><span></span></li>
+        </ol>
+        <div class="settle"><span>今日 23:59 结算</span><span>奖池合计 ¥90</span></div>
+      </section>
+      <section>
+        <div class="section-head"><h2>渠道状态</h2><span class="sub">五个渠道，一个异常</span><div class="right"><button class="btn sm ghost"><i data-icon="filter"></i>筛选</button><button class="btn sm"><i data-icon="refresh"></i>全部测试</button></div></div>
+        <table>
+          <thead><tr><th>渠道</th><th>状态</th><th>响应</th><th>余额</th><th>优先级</th></tr></thead>
+          <tbody>
+            <tr><td class="ch"><b>OpenAI 主线</b><span>openai · 默认分组</span></td><td><span class="stamp s-ok">正常</span></td><td class="num">412 ms</td><td class="num">$1,240.00</td><td class="num">10</td></tr>
+            <tr><td class="ch"><b>Claude 中转 A</b><span>anthropic · vip</span></td><td><span class="stamp s-ok">正常</span></td><td class="num">680 ms</td><td class="num">$532.18</td><td class="num">8</td></tr>
+            <tr><td class="ch"><b>Gemini Pro</b><span>gemini · 默认分组</span></td><td><span class="stamp s-warn">响应慢</span></td><td class="num">1.92 s</td><td class="num">—</td><td class="num">5</td></tr>
+            <tr><td class="ch"><b>DeepSeek</b><span>deepseek · 默认分组</span></td><td><span class="stamp s-ok">正常</span></td><td class="num">290 ms</td><td class="num">¥3,018.40</td><td class="num">5</td></tr>
+            <tr><td class="ch"><b>Azure East</b><span>azure · 企业</span></td><td><span class="stamp s-bad">已禁用</span></td><td class="num">超时</td><td class="num">$0.00</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section>
+      <div class="section-head"><h2>基础控件</h2><span class="sub">按钮 · 输入 · 开关 · 标签</span></div>
+      <div class="controls">
+        <button class="btn primary">主要操作</button><button class="btn clay">强调</button><button class="btn">次要</button><button class="btn ghost">幽灵</button><button class="btn danger">删除</button>
+        <input class="input" placeholder="sk-xxxxxxxx" />
+        <span class="switch" role="switch" aria-checked="true"></span>
+        <span class="stamp s-ok">正常</span><span class="stamp s-warn">警告</span><span class="stamp s-bad">错误</span><span class="chip">默认分组</span>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

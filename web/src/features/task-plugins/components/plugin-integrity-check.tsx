@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AlertTriangle, CheckCircle2, ChevronDown, Info } from 'lucide-react'
+import {
+  WarningIcon as AlertTriangle,
+  CheckCircleIcon as CheckCircle2,
+  InfoIcon as Info,
+} from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDown } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
@@ -67,7 +72,9 @@ export function PluginIntegrityCheck(props: PluginIntegrityCheckProps) {
       aria-label={t('File verification')}
     >
       {!props.compact && (
-        <h3 className='text-sm font-medium'>{t('File verification')}</h3>
+        <h3 className='font-heading text-base font-bold'>
+          {t('File verification')}
+        </h3>
       )}
       <Alert
         variant={status === 'failed' ? 'destructive' : 'default'}
@@ -76,7 +83,7 @@ export function PluginIntegrityCheck(props: PluginIntegrityCheckProps) {
         {status === 'pending' && <Spinner />}
         {status === 'verified' && (
           <CheckCircle2
-            className='text-green-700 dark:text-green-400'
+            className='text-success'
             aria-hidden='true'
           />
         )}

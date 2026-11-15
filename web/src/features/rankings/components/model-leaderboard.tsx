@@ -20,11 +20,13 @@ import { useTranslation } from 'react-i18next'
 
 import { toIntlLocale } from '@/i18n/languages'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { cn } from '@/lib/utils'
 
 import { formatTokens } from '../lib/format'
 import type { ModelRanking } from '../types'
 import { ModelLink, VendorLink } from './entity-links'
 import { GrowthText } from './growth-text'
+import { RankNumeral } from './rank-numeral'
 
 type ModelLeaderboardProps = {
   rows: ModelRanking[]
@@ -71,18 +73,17 @@ function ModelList(props: {
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const compact = props.variant === 'compact'
   return (
-    <ul>
+    <ul className='divide-border divide-y'>
       {props.rows.map((row) => (
         <li
           key={row.model_name}
-          className={
-            compact
-              ? 'flex items-center gap-3 py-2'
-              : 'flex items-center gap-3 py-2.5'
-          }
+          className={cn(
+            'flex items-center gap-3',
+            compact ? 'py-2' : 'py-2.5'
+          )}
         >
-          <span className='text-muted-foreground/80 w-6 shrink-0 text-right font-mono text-xs tabular-nums'>
-            {row.rank}.
+          <span className='flex w-8 shrink-0 justify-end'>
+            <RankNumeral rank={row.rank} />
           </span>
           <span className='shrink-0'>
             {getLobeIcon(row.vendor_icon, compact ? 20 : 22)}
@@ -115,15 +116,15 @@ function ModelList(props: {
             <div
               className={
                 compact
-                  ? 'text-foreground font-mono text-xs font-semibold tabular-nums'
-                  : 'text-foreground font-mono text-sm font-semibold tabular-nums'
+                  ? 'font-heading text-foreground text-sm font-bold tabular-nums'
+                  : 'font-heading text-foreground text-base font-bold tabular-nums'
               }
             >
               {formatTokens(row.total_tokens, locale)}
               {!compact && (
                 <>
                   {' '}
-                  <span className='text-muted-foreground/80 font-normal'>
+                  <span className='text-muted-foreground/80 font-sans text-xs font-normal'>
                     {t('tokens')}
                   </span>
                 </>

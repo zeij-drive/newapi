@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Search, Copy, Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { MagnifyingGlassIcon as Search, CopyIcon as Copy } from '@phosphor-icons/react'
+import {
+  CheckIcon as Check,
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+} from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -259,7 +264,7 @@ export function BillingHistoryDialog({
                           <Label className='text-muted-foreground text-xs'>
                             {t('Payment')}
                           </Label>
-                          <div className='text-sm font-semibold text-red-600'>
+                          <div className='text-sm font-semibold text-destructive'>
                             {formatNumber(record.money)}
                           </div>
                         </div>

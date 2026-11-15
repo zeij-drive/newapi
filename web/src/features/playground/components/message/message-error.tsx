@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AlertCircle, AlertTriangle, Settings } from 'lucide-react'
+import {
+  WarningCircleIcon as AlertCircle,
+  WarningIcon as AlertTriangle,
+  GearIcon as Settings,
+} from '@phosphor-icons/react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -81,7 +85,7 @@ export function MessageError({
 
     return (
       <Alert variant='default' className={className}>
-        <AlertTriangle className='text-orange-500' />
+        <AlertTriangle className='text-warning' />
         <AlertTitle>{t('Model Price Not Configured')}</AlertTitle>
         <AlertDescription className='space-y-2'>
           <p>{content}</p>

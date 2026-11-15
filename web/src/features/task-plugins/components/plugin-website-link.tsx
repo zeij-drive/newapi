@@ -16,8 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { LinkSquare01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowSquareOutIcon } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -37,7 +36,7 @@ export function PluginWebsiteLink(props: { website?: string }) {
       className='h-auto max-w-full justify-start px-0 text-xs whitespace-normal'
       render={<a href={website} target='_blank' rel='noopener noreferrer' />}
     >
-      <HugeiconsIcon icon={LinkSquare01Icon} aria-hidden='true' />
+      <ArrowSquareOutIcon aria-hidden='true' />
       {t('Plugin website')}
     </Button>
   )

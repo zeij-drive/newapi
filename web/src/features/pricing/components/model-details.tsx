@@ -19,17 +19,17 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
-  ArrowLeft,
-  CalendarClock,
-  Code2,
-  FileText,
-  HeartPulse,
-  Info,
-  Layers,
-  Maximize2,
-  Sparkles,
-  Timer,
-} from 'lucide-react'
+  CalendarDotsIcon as CalendarClock,
+  CodeSimpleIcon as Code2,
+  FileTextIcon as FileText,
+  HeartbeatIcon as HeartPulse,
+  InfoIcon as Info,
+  StackIcon as Layers,
+  ArrowsOutIcon as Maximize2,
+  SparkleIcon as Sparkles,
+  TimerIcon as Timer,
+} from '@phosphor-icons/react'
+import { ArrowLeftIcon as ArrowLeft } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -38,6 +38,7 @@ import { StaticDataTable } from '@/components/data-table'
 import { sideDrawerContentClassName } from '@/components/drawer-layout'
 import { GroupBadge } from '@/components/group-badge'
 import { PublicLayout } from '@/components/layout'
+import { Ledger, LedgerItem, PaperSection } from '@/components/paper'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -111,7 +112,7 @@ import { ModelDetailsPerformance } from './model-details-performance'
 
 function SectionTitle(props: { children: React.ReactNode }) {
   return (
-    <h2 className='text-muted-foreground mb-3 text-xs font-semibold tracking-wider uppercase'>
+    <h2 className='font-heading text-foreground mb-2.5 text-base font-bold tracking-tight'>
       {props.children}
     </h2>
   )
@@ -237,34 +238,6 @@ function normalizeCatalogItems(items?: readonly string[]): string[] {
   return items.filter((item) => item.trim().length > 0)
 }
 
-function OverviewMetric(props: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  value: React.ReactNode
-  valueClassName?: string
-}) {
-  const Icon = props.icon
-
-  return (
-    <div className='flex min-w-0 items-center gap-2 px-3 py-2'>
-      <Icon className='text-muted-foreground/70 size-3.5 shrink-0' />
-      <div className='min-w-0 flex-1'>
-        <div className='text-muted-foreground truncate text-[10px] font-medium tracking-wider uppercase'>
-          {props.label}
-        </div>
-        <div
-          className={cn(
-            'text-foreground truncate font-mono text-sm font-semibold tabular-nums',
-            props.valueClassName
-          )}
-        >
-          {props.value}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function OverviewSummaryGrid(props: { model: PricingModel }) {
   const { t } = useTranslation()
   const metricsQuery = useQuery({
@@ -280,24 +253,23 @@ function OverviewSummaryGrid(props: { model: PricingModel }) {
   const avgLatency = summary?.avg_latency_ms ?? 0
 
   return (
-    <div className='bg-muted/20 grid overflow-hidden rounded-lg border sm:grid-cols-3 sm:divide-x'>
-      <OverviewMetric
-        icon={Timer}
-        label='TPS'
-        value={formatThroughput(avgTps)}
-      />
-      <OverviewMetric
+    <Ledger columns={3}>
+      <LedgerItem icon={Timer} label='TPS' value={formatThroughput(avgTps)} />
+      <LedgerItem
         icon={Timer}
         label={t('Average latency')}
         value={formatLatency(avgLatency)}
       />
-      <OverviewMetric
+      <LedgerItem
         icon={HeartPulse}
         label={t('Success rate')}
-        value={formatUptimePct(successRate)}
-        valueClassName={getSuccessRateTextClass(successRate)}
+        value={
+          <span className={getSuccessRateTextClass(successRate)}>
+            {formatUptimePct(successRate)}
+          </span>
+        }
       />
-    </div>
+    </Ledger>
   )
 }
 
@@ -307,7 +279,7 @@ function CatalogPillList(props: { items: string[] }) {
       {props.items.map((item) => (
         <span
           key={item}
-          className='bg-muted text-muted-foreground rounded-md px-2 py-1 text-xs font-medium'
+          className='border-border text-muted-foreground rounded-full border px-2 py-0.5 text-xs font-medium'
         >
           {item}
         </span>
@@ -326,8 +298,8 @@ function CatalogTextValue(props: { children: React.ReactNode }) {
 
 function CatalogInfoCell(props: { label: string; children: React.ReactNode }) {
   return (
-    <div className='bg-card flex min-w-0 flex-col gap-1 px-3 py-2.5'>
-      <span className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
+    <div className='border-border/70 flex min-w-0 flex-col gap-1 border-b border-dashed py-2.5'>
+      <span className='text-muted-foreground text-[11px] font-medium tracking-[0.08em]'>
         {props.label}
       </span>
       {props.children}
@@ -394,7 +366,7 @@ function ModelBackendQuickStats(props: { model: PricingModel }) {
       icon: FileText,
       label: t('Modalities'),
       value: (
-        <span className='inline-flex items-center gap-1'>
+        <span className='inline-flex items-center gap-1 align-middle text-base'>
           <ModalityLabels items={inputModalities} />
           {inputModalities.length > 0 && outputModalities.length > 0 && (
             <span className='text-muted-foreground/40'>→</span>
@@ -425,31 +397,20 @@ function ModelBackendQuickStats(props: { model: PricingModel }) {
 
   if (stats.length === 0) return null
 
+  const columns = Math.min(Math.max(stats.length, 2), 5) as 2 | 3 | 4 | 5
+
   return (
-    <div className='bg-muted/20 grid grid-cols-2 gap-px overflow-hidden rounded-lg border @md/details:grid-cols-3 @2xl/details:grid-cols-5'>
-      {stats.map((stat) => {
-        const Icon = stat.icon
-        return (
-          <div
-            key={stat.key}
-            className='bg-background flex min-w-0 flex-col gap-0.5 px-3 py-2.5'
-          >
-            <span className='text-muted-foreground inline-flex min-w-0 items-center gap-1 text-[10px] font-medium tracking-wider uppercase'>
-              <Icon className='size-3 shrink-0' />
-              <span className='truncate'>{stat.label}</span>
-            </span>
-            <span className='text-foreground truncate text-sm font-semibold tabular-nums'>
-              {stat.value}
-            </span>
-            {stat.hint && (
-              <span className='text-muted-foreground/60 truncate text-[10px]'>
-                {stat.hint}
-              </span>
-            )}
-          </div>
-        )
-      })}
-    </div>
+    <Ledger columns={columns}>
+      {stats.map((stat) => (
+        <LedgerItem
+          key={stat.key}
+          icon={stat.icon}
+          label={stat.label}
+          value={stat.value}
+          foot={stat.hint}
+        />
+      ))}
+    </Ledger>
   )
 }
 
@@ -468,11 +429,14 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
   }
 
   return (
-    <section>
-      <SectionTitle>
-        {t('Capabilities')} / {t('Supported modalities')}
-      </SectionTitle>
-      <div className='grid gap-3 rounded-xl border p-3 @2xl/details:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)]'>
+    <PaperSection
+      title={
+        <>
+          {t('Capabilities')} / {t('Supported modalities')}
+        </>
+      }
+    >
+      <div className='grid gap-3 @2xl/details:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)]'>
         {capabilities.length > 0 ? (
           <CatalogPillList
             items={capabilities.map((capability) =>
@@ -488,7 +452,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
         {(inputModalities.length > 0 || outputModalities.length > 0) && (
           <div className='grid gap-2 sm:grid-cols-2'>
             {inputModalities.length > 0 && (
-              <div className='flex items-center justify-between gap-3 rounded-lg border px-3 py-2'>
+              <div className='border-border/70 flex items-center justify-between gap-3 border-b border-dashed py-2'>
                 <span className='text-muted-foreground text-xs font-medium'>
                   {t('Input')}
                 </span>
@@ -498,7 +462,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
               </div>
             )}
             {outputModalities.length > 0 && (
-              <div className='flex items-center justify-between gap-3 rounded-lg border px-3 py-2'>
+              <div className='border-border/70 flex items-center justify-between gap-3 border-b border-dashed py-2'>
                 <span className='text-muted-foreground text-xs font-medium'>
                   {t('Output')}
                 </span>
@@ -510,7 +474,7 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
           </div>
         )}
       </div>
-    </section>
+    </PaperSection>
   )
 }
 
@@ -571,12 +535,9 @@ function ModelBackendProviderSection(props: { model: PricingModel }) {
   if (cells.length === 0) return null
 
   return (
-    <section>
-      <SectionTitle>{t('Model')}</SectionTitle>
-      <div className='border-border/60 bg-border/60 grid grid-cols-1 gap-px overflow-hidden rounded-lg border sm:grid-cols-2'>
-        {cells}
-      </div>
-    </section>
+    <PaperSection title={t('Model')}>
+      <div className='grid grid-cols-1 gap-x-6 sm:grid-cols-2'>{cells}</div>
+    </PaperSection>
   )
 }
 
@@ -605,7 +566,7 @@ function ModelHeader(props: { model: PricingModel }) {
     <header className='pb-4'>
       <div className='flex items-center gap-2.5'>
         {modelIcon}
-        <h1 className='font-mono text-xl font-bold tracking-tight sm:text-2xl'>
+        <h1 className='font-heading text-xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-[1.75rem] sm:leading-tight'>
           {model.model_name}
         </h1>
         <CopyButton
@@ -617,7 +578,11 @@ function ModelHeader(props: { model: PricingModel }) {
           aria-label={t('Copy model name')}
         />
       </div>
-      <div className='mt-1 flex flex-wrap items-center gap-1.5 text-xs'>
+      <span
+        aria-hidden
+        className='paper-title-rule bg-primary mt-2 block h-0.5 w-10 rounded-full'
+      />
+      <div className='mt-2 flex flex-wrap items-center gap-1.5 text-xs'>
         {model.vendor_name && (
           <span className='text-muted-foreground'>{model.vendor_name}</span>
         )}
@@ -717,8 +682,8 @@ function PriceSection(props: {
       return (
         <section>
           <SectionTitle>{t('Base Price')}</SectionTitle>
-          <div className='rounded-lg border border-amber-200/70 bg-amber-50/70 p-3 dark:border-amber-500/20 dark:bg-amber-500/10'>
-            <div className='text-sm font-medium text-amber-800 dark:text-amber-200'>
+          <div className='rounded-lg border border-warning/21 bg-warning/6 p-3'>
+            <div className='text-sm font-medium text-warning'>
               {t('Special billing expression')}
             </div>
             <p className='text-muted-foreground mt-1 text-xs'>
@@ -758,10 +723,11 @@ function PriceSection(props: {
           </p>
         )}
         {dynamicSummary.primaryEntries.length > 0 ? (
-          <div
+          <Ledger
+            columns={2}
             className={cn(
-              'grid gap-2',
-              dynamicSummary.primaryEntries.length > 1 && 'grid-cols-2'
+              dynamicSummary.primaryEntries.length === 1 &&
+                'grid-cols-1 lg:grid-cols-1'
             )}
           >
             {dynamicSummary.primaryEntries.map((entry) => {
@@ -772,23 +738,19 @@ function PriceSection(props: {
                 unitLabelKey ? t(unitLabelKey) : tokenUnitLabel
               )
               return (
-                <div
+                <LedgerItem
                   key={entry.key}
-                  className='bg-muted/20 rounded-lg border p-3'
-                >
-                  <div className='text-muted-foreground text-xs'>
-                    <DynamicPriceEntryLabel entry={entry} />
-                  </div>
-                  <div className='text-foreground mt-1 font-mono text-base font-semibold tabular-nums'>
-                    {entry.formattedRange ?? entry.formatted}
-                    <span className='text-muted-foreground/40 ml-1 text-xs font-normal'>
-                      / {unitLabel}
-                    </span>
-                  </div>
-                </div>
+                  label={<DynamicPriceEntryLabel entry={entry} />}
+                  value={entry.formattedRange ?? entry.formatted}
+                  unit={`/ ${unitLabel}`}
+                  className={cn(
+                    dynamicSummary.primaryEntries.length === 1 &&
+                      'max-lg:odd:border-e-0'
+                  )}
+                />
               )
             })}
-          </div>
+          </Ledger>
         ) : (
           <p className='text-muted-foreground text-sm'>
             {dynamicSummary.hasUnconfiguredProviders
@@ -797,8 +759,8 @@ function PriceSection(props: {
           </p>
         )}
         {dynamicSummary.secondaryEntries.length > 0 && (
-          <div className='bg-muted/20 mt-3 rounded-lg border px-3 py-2.5'>
-            <div className='space-y-1.5'>
+          <div className='mt-3'>
+            <div className='divide-border/70 divide-y divide-dashed'>
               {dynamicSummary.secondaryEntries.map((entry) => {
                 const unitLabelKey = getDynamicPriceUnitLabelKey(entry)
                 const unitLabel = taskUsageUnitLabel(
@@ -809,14 +771,14 @@ function PriceSection(props: {
                 return (
                   <div
                     key={entry.key}
-                    className='flex items-baseline justify-between gap-4'
+                    className='flex items-baseline justify-between gap-4 py-1.5'
                   >
                     <span className='text-muted-foreground/70 text-sm'>
                       <DynamicPriceEntryLabel entry={entry} />
                     </span>
-                    <span className='text-muted-foreground font-mono text-sm tabular-nums'>
+                    <span className='font-heading text-foreground/80 text-sm font-semibold tabular-nums'>
                       {entry.formattedRange ?? entry.formatted}
-                      <span className='text-muted-foreground/40 ml-1 text-xs font-normal'>
+                      <span className='text-muted-foreground ml-1 font-sans text-xs font-normal'>
                         / {unitLabel}
                       </span>
                     </span>
@@ -847,7 +809,7 @@ function PriceSection(props: {
           <span className='text-muted-foreground text-sm'>
             {t('Per request')}
           </span>
-          <span className='text-foreground font-mono text-sm font-semibold tabular-nums'>
+          <span className='font-heading text-foreground text-xl font-bold tabular-nums'>
             {formatFixedPrice(
               props.model,
               baseGroupKey,
@@ -875,7 +837,7 @@ function PriceSection(props: {
         props.usdExchangeRate,
         baseGroupRatioMap
       )}
-      <span className='text-muted-foreground/40 ml-1 text-xs font-normal'>
+      <span className='text-muted-foreground ml-1 font-sans text-xs font-normal'>
         / {tokenUnitLabel}
       </span>
     </>
@@ -884,28 +846,27 @@ function PriceSection(props: {
   return (
     <section>
       <SectionTitle>{t('Base Price')}</SectionTitle>
-      <div className='grid grid-cols-2 gap-2'>
+      <Ledger columns={2}>
         {primaryPriceTypes.map((item) => (
-          <div key={item.type} className='bg-muted/20 rounded-lg border p-3'>
-            <div className='text-muted-foreground text-xs'>{item.label}</div>
-            <div className='text-foreground mt-1 font-mono text-base font-semibold tabular-nums'>
-              {renderPrice(item.type)}
-            </div>
-          </div>
+          <LedgerItem
+            key={item.type}
+            label={item.label}
+            value={renderPrice(item.type)}
+          />
         ))}
-      </div>
+      </Ledger>
       {secondaryItems.length > 0 && (
-        <div className='bg-muted/20 mt-3 rounded-lg border px-3 py-2.5'>
-          <div className='space-y-1.5'>
+        <div className='mt-3'>
+          <div className='divide-border/70 divide-y divide-dashed'>
             {secondaryItems.map((item) => (
               <div
                 key={item.type}
-                className='flex items-baseline justify-between gap-4'
+                className='flex items-baseline justify-between gap-4 py-1.5'
               >
                 <span className='text-muted-foreground/70 text-sm'>
                   {item.label}
                 </span>
-                <span className='text-muted-foreground font-mono text-sm tabular-nums'>
+                <span className='font-heading text-foreground/80 text-sm font-semibold tabular-nums'>
                   {renderPrice(item.type)}
                 </span>
               </div>
@@ -1127,8 +1088,8 @@ function ProviderGroupPricingSection(
             <SectionTitle>{t('Pricing by Group')}</SectionTitle>
           )}
           <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
-          <div className='rounded-lg border border-amber-200/70 bg-amber-50/70 p-3 dark:border-amber-500/20 dark:bg-amber-500/10'>
-            <div className='text-sm font-medium text-amber-800 dark:text-amber-200'>
+          <div className='rounded-lg border border-warning/21 bg-warning/6 p-3'>
+            <div className='text-sm font-medium text-warning'>
               {t('Special billing expression')}
             </div>
             <p className='text-muted-foreground mt-1 text-xs'>
@@ -1510,8 +1471,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
         <TabsContent value='overview' className='space-y-6 outline-none'>
           <OverviewSummaryGrid model={props.model} />
 
-          <section className='bg-card/60 space-y-5 rounded-xl border p-4 shadow-sm'>
-            <SectionTitle>{t('Pricing')}</SectionTitle>
+          <PaperSection title={t('Pricing')} contentClassName='space-y-5'>
             {showBasePrices && (
               <PriceSection
                 model={props.model}
@@ -1542,7 +1502,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
               tokenUnit={props.tokenUnit}
               showRechargePrice={showRechargePrice}
             />
-          </section>
+          </PaperSection>
 
           <ModelBackendDetailsSection model={props.model} />
         </TabsContent>

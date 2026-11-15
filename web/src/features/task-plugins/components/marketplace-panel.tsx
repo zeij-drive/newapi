@@ -17,10 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { RefreshCw, Settings2, TriangleAlert } from 'lucide-react'
+import {
+  GearSixIcon as Settings2,
+  WarningIcon as TriangleAlert,
+} from '@phosphor-icons/react'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PaperSection } from '@/components/paper'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -209,26 +214,27 @@ function MarketplaceSourceSection(props: MarketplaceSourceSectionProps) {
     : false
 
   return (
-    <section className='space-y-3'>
-      <div className='flex flex-wrap items-center gap-2'>
-        <h3 className='text-sm font-semibold'>
-          {props.index?.name || props.source.name}
-        </h3>
-        {isOfficial ? (
-          <Badge variant='secondary'>{t('Official')}</Badge>
-        ) : (
-          <Badge variant='destructive'>
-            {t('Third-party — use at your own risk')}
-          </Badge>
-        )}
-        {missingHashes && (
-          <Badge variant='destructive'>
-            <TriangleAlert aria-hidden='true' />
-            {t('No integrity verification')}
-          </Badge>
-        )}
-      </div>
-
+    <PaperSection
+      title={props.index?.name || props.source.name}
+      description={
+        <span className='flex flex-wrap items-center gap-2'>
+          {isOfficial ? (
+            <Badge variant='secondary'>{t('Official')}</Badge>
+          ) : (
+            <Badge variant='destructive'>
+              {t('Third-party — use at your own risk')}
+            </Badge>
+          )}
+          {missingHashes && (
+            <Badge variant='destructive'>
+              <TriangleAlert aria-hidden='true' />
+              {t('No integrity verification')}
+            </Badge>
+          )}
+        </span>
+      }
+      contentClassName='space-y-3'
+    >
       {props.isLoading && (
         <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
           <Skeleton className='h-40 w-full' />
@@ -282,6 +288,6 @@ function MarketplaceSourceSection(props: MarketplaceSourceSectionProps) {
           })}
         </div>
       )}
-    </section>
+    </PaperSection>
   )
 }

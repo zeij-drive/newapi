@@ -16,7 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Mail, Shield, Send, Link2, Unlink } from 'lucide-react'
+import {
+  EnvelopeIcon as Mail,
+  ShieldIcon as Shield,
+  PaperPlaneTiltIcon as Send,
+  LinkSimpleIcon as Link2,
+  LinkBreakIcon as Unlink,
+} from '@phosphor-icons/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SiGithub, SiWechat, SiLinux } from 'react-icons/si'

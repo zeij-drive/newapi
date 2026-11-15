@@ -18,12 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 'use client'
 
+import { BrainIcon, type Icon as LucideIcon } from '@phosphor-icons/react'
 import {
-  BrainIcon,
-  ChevronDownIcon,
-  DotIcon,
-  type LucideIcon,
-} from 'lucide-react'
+  CaretDownIcon as ChevronDownIcon,
+  DotOutlineIcon as DotIcon,
+} from '@/components/glyph-icons'
 import {
   type ComponentProps,
   createContext,

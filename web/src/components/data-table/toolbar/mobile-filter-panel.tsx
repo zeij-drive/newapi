@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown } from 'lucide-react'
+import { CaretDownIcon as ChevronDown } from '@/components/glyph-icons'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 

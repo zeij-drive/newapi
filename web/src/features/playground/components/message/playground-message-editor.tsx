@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, RotateCcw, Send, X } from 'lucide-react'
+import { PaperPlaneTiltIcon as Send } from '@phosphor-icons/react'
+import {
+  CheckIcon as Check,
+  ArrowCounterClockwiseIcon as RotateCcw,
+  XIcon as X,
+} from '@/components/glyph-icons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

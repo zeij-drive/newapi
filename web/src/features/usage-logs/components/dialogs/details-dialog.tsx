@@ -36,20 +36,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Copy,
-  Check,
-  Route,
-  Settings2,
-  AlertTriangle,
-  Headphones,
-  Monitor,
-  Cloud,
-  Globe,
-  ShieldCheck,
-  UserCog,
-  Info,
-  LogIn,
-} from 'lucide-react'
+  CopyIcon as Copy,
+  PathIcon as Route,
+  GearSixIcon as Settings2,
+  WarningIcon as AlertTriangle,
+  HeadphonesIcon as Headphones,
+  MonitorIcon as Monitor,
+  CloudIcon as Cloud,
+  GlobeIcon as Globe,
+  ShieldCheckIcon as ShieldCheck,
+  UserGearIcon as UserCog,
+  InfoIcon as Info,
+  SignInIcon as LogIn,
+} from '@phosphor-icons/react'
+import { CheckIcon as Check } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -106,9 +106,9 @@ const CHANNEL_FIELD_LABELS: Record<string, string> = {
 function timingTextColorClass(
   variant: 'success' | 'warning' | 'danger'
 ): string {
-  if (variant === 'success') return 'text-emerald-600'
-  if (variant === 'warning') return 'text-amber-600'
-  return 'text-rose-600'
+  if (variant === 'success') return 'text-success'
+  if (variant === 'warning') return 'text-warning'
+  return 'text-destructive'
 }
 
 function formatRatio(ratio: number | undefined): string {
@@ -704,7 +704,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
               label={t('IP Address')}
               value={
                 <span className='flex items-center gap-1'>
-                  <Globe className='size-3 text-amber-500' aria-hidden='true' />
+                  <Globe className='size-3 text-warning' aria-hidden='true' />
                   {props.log.ip}
                 </span>
               }
@@ -762,7 +762,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
                 aria-label={t('Copy to clipboard')}
               >
                 {copiedText === conversionLabel ? (
-                  <Check className='size-3 text-green-600' />
+                  <Check className='size-3 text-success' />
                 ) : (
                   <Copy className='size-3' />
                 )}
@@ -961,7 +961,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
               />
             ))}
             {showLegacyTopupWarning && (
-              <div className='flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400'>
+              <div className='flex items-start gap-1.5 text-xs text-warning'>
                 <Info className='mt-0.5 size-3.5 shrink-0' aria-hidden='true' />
                 <span>
                   {t(
@@ -1198,9 +1198,9 @@ export function DetailsDialog(props: DetailsDialogProps) {
               value={
                 <span className='flex items-center gap-1'>
                   {isUsageBillingPathLocal(other.admin_info) ? (
-                    <Monitor className='size-3 text-blue-500' />
+                    <Monitor className='size-3 text-info' />
                   ) : (
-                    <Cloud className='size-3 text-emerald-500' />
+                    <Cloud className='size-3 text-success' />
                   )}
                   <span className='text-xs'>
                     {getUsageBillingPathLabel(t, other.admin_info)}
@@ -1343,7 +1343,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
                 aria-label={t('Copy to clipboard')}
               >
                 {copiedText === details ? (
-                  <Check className='size-3 text-green-600' />
+                  <Check className='size-3 text-success' />
                 ) : (
                   <Copy className='size-3' />
                 )}

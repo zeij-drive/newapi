@@ -18,13 +18,15 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Layers3,
-  Loader2,
-  Pencil,
-  Plus,
-  RefreshCcw,
-  Trash2,
-} from 'lucide-react'
+  StackSimpleIcon as Layers3,
+  PencilSimpleIcon as Pencil,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import {
+  SpinnerGapIcon as Loader2,
+  PlusIcon as Plus,
+  ArrowsCounterClockwiseIcon as RefreshCcw,
+} from '@/components/glyph-icons'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

@@ -17,7 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useLocation, useNavigate } from '@tanstack/react-router'
-import { ArrowRight, ChevronRight, Laptop, Moon, Sun } from 'lucide-react'
+import {
+  LaptopIcon as Laptop,
+  MoonIcon as Moon,
+  SunIcon as Sun,
+} from '@phosphor-icons/react'
+import {
+  ArrowRightIcon as ArrowRight,
+  CaretRightIcon as ChevronRight,
+} from '@/components/glyph-icons'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 

@@ -17,7 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { ExternalLink, History } from 'lucide-react'
+import { ClockCounterClockwiseIcon as History } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon as ExternalLink } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '@/components/empty-state'
@@ -114,7 +115,9 @@ export function PluginChangelogPanel(props: PluginChangelogPanelProps) {
       )}
       {changelog.sections.map((section) => (
         <section key={section.category} className='space-y-2'>
-          <h3 className='font-medium'>{categoryLabels[section.category]}</h3>
+          <h3 className='font-heading font-bold'>
+            {categoryLabels[section.category]}
+          </h3>
           <div lang={changelog.locale}>
             <Markdown baseUrl={changelog.sourceUrl}>
               {section.markdown}

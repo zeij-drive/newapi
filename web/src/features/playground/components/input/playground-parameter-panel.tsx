@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SlidersHorizontalIcon } from 'lucide-react'
+import { SlidersHorizontalIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { PromptInputButton } from '@/components/ai-elements/prompt-input'
@@ -254,7 +254,9 @@ export function PlaygroundParameterPanel(props: PlaygroundParameterPanelProps) {
         sideOffset={8}
       >
         <div className='space-y-1 px-1'>
-          <div className='text-sm font-semibold'>{t('Parameter settings')}</div>
+          <div className='font-heading text-sm font-semibold'>
+            {t('Parameter settings')}
+          </div>
           <div className='text-muted-foreground text-xs leading-4'>
             {t('Only enabled parameters are sent with the request.')}
           </div>

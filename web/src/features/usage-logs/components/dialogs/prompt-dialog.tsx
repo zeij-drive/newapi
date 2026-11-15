@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Copy, Check } from 'lucide-react'
+import { CopyIcon as Copy } from '@phosphor-icons/react'
+import { CheckIcon as Check } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
@@ -65,7 +66,7 @@ export function PromptDialog({
                 title={t('Copy to clipboard')}
               >
                 {copiedText === prompt ? (
-                  <Check className='size-4 text-green-600' />
+                  <Check className='size-4 text-success' />
                 ) : (
                   <Copy className='size-4' />
                 )}
@@ -91,7 +92,7 @@ export function PromptDialog({
                   title={t('Copy to clipboard')}
                 >
                   {copiedText === promptEn ? (
-                    <Check className='size-4 text-green-600' />
+                    <Check className='size-4 text-success' />
                   ) : (
                     <Copy className='size-4' />
                   )}

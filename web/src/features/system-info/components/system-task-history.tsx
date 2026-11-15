@@ -121,7 +121,9 @@ export function SystemTaskHistory(props: { activeRefreshAt: number }) {
   return (
     <div className='space-y-3'>
       <div>
-        <h4 className='text-sm font-medium'>{t('Task History')}</h4>
+        <h4 className='font-heading text-base font-bold'>
+          {t('Task History')}
+        </h4>
         <p className='text-muted-foreground mt-0.5 text-xs'>
           {t('Recently completed or failed system task runs.')}
         </p>

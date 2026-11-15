@@ -17,7 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CalendarClock, CreditCard, RefreshCw, Settings2 } from 'lucide-react'
+import {
+  CalendarDotsIcon as CalendarClock,
+  CreditCardIcon as CreditCard,
+  GearSixIcon as Settings2,
+} from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -31,6 +35,7 @@ import {
   sideDrawerHeaderClassName,
   sideDrawerSwitchItemClassName,
 } from '@/components/drawer-layout'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { Button } from '@/components/ui/button'
 import { Combobox } from '@/components/ui/combobox'
 import {
@@ -290,7 +295,7 @@ export function SubscriptionsMutateDrawer({
           >
             {/* Basic Info */}
             <SideDrawerSection>
-              <h3 className='flex items-center gap-2 text-sm font-medium'>
+              <h3 className='font-heading flex items-center gap-2 text-sm font-semibold'>
                 <IconBadge tone='info' size='xs'>
                   <Settings2 />
                 </IconBadge>
@@ -570,7 +575,7 @@ export function SubscriptionsMutateDrawer({
 
             {/* Duration Settings */}
             <SideDrawerSection>
-              <h3 className='flex items-center gap-2 text-sm font-medium'>
+              <h3 className='font-heading flex items-center gap-2 text-sm font-semibold'>
                 <IconBadge tone='chart-4' size='xs'>
                   <CalendarClock />
                 </IconBadge>
@@ -664,7 +669,7 @@ export function SubscriptionsMutateDrawer({
 
             {/* Quota Reset */}
             <SideDrawerSection>
-              <h3 className='flex items-center gap-2 text-sm font-medium'>
+              <h3 className='font-heading flex items-center gap-2 text-sm font-semibold'>
                 <IconBadge tone='success' size='xs'>
                   <RefreshCw />
                 </IconBadge>
@@ -734,7 +739,7 @@ export function SubscriptionsMutateDrawer({
 
             {/* Payment Config */}
             <SideDrawerSection>
-              <h3 className='flex items-center gap-2 text-sm font-medium'>
+              <h3 className='font-heading flex items-center gap-2 text-sm font-semibold'>
                 <IconBadge tone='warning' size='xs'>
                   <CreditCard />
                 </IconBadge>

@@ -114,11 +114,14 @@ describe('overview setup guide', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(
       screen.getAllByRole('heading').map((heading) => heading.textContent)
-    ).toEqual(['Overview', 'Usage at a glance'])
+    ).toEqual(['My dashboard', 'Usage at a glance'])
     expect(screen.queryByText('Setup guide complete')).not.toBeInTheDocument()
     expect(screen.queryByText('Setup progress: 3/3')).not.toBeInTheDocument()
     for (const name of ['API Keys', 'Channels', 'Usage Logs', 'Pricing']) {
       expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: new RegExp(`^${name}`) })
+      ).not.toBeInTheDocument()
     }
     const panel = document.getElementById(
       toggle.getAttribute('aria-controls') ?? ''
@@ -145,7 +148,8 @@ describe('overview setup guide', () => {
       })
     ).toBeVisible()
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /^API Keys/ })).toBeVisible()
+      // Recommended actions navigate, so they are links, not buttons.
+      expect(screen.getByRole('link', { name: /^API Keys/ })).toBeVisible()
     )
 
     await user.keyboard(' ')

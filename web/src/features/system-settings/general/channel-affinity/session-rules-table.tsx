@@ -17,14 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  ArrowLeftRight,
-  Edit,
-  FileText,
-  Link2Off,
-  ListFilter,
-  LockKeyhole,
-  Trash2,
-} from 'lucide-react'
+  PencilSimpleIcon as Edit,
+  FileTextIcon as FileText,
+  LinkBreakIcon as Link2Off,
+  FunnelSimpleIcon as ListFilter,
+  LockKeyIcon as LockKeyhole,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import { ArrowsLeftRightIcon as ArrowLeftRight } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import {

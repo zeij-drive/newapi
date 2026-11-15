@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AlertTriangle } from 'lucide-react'
+import { WarningIcon as AlertTriangle } from '@phosphor-icons/react'
 import { memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -142,7 +142,9 @@ function TaskBillingPreview(props: TaskBillingPreviewProps) {
   return (
     <div className='bg-muted/30 flex flex-col gap-3 rounded-md border p-3'>
       <div className='flex flex-col gap-1'>
-        <h4 className='text-sm font-medium'>{t('Cost calculator')}</h4>
+        <h4 className='font-heading text-sm font-semibold'>
+          {t('Cost calculator')}
+        </h4>
         <p className='text-muted-foreground text-xs'>
           {t(
             'Enter sample usage to estimate the cost. Group and request multipliers are not included.'
@@ -501,7 +503,7 @@ export const TaskUsagePricingEditor = memo(function TaskUsagePricingEditor(
             ) : (
               <>
                 {allRowsFree ? (
-                  <Alert className='border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'>
+                  <Alert className='border-warning/40 bg-warning/10 text-warning'>
                     <AlertTriangle aria-hidden='true' />
                     <AlertDescription className='text-xs text-current'>
                       {t(

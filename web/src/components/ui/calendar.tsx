@@ -17,11 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
+  ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
-  ArrowDownIcon,
-} from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+} from '@/components/glyph-icons'
 import * as React from 'react'
 import {
   DayPicker,
@@ -168,33 +167,24 @@ function Calendar({
         Chevron: ({ className, orientation, ...props }) => {
           if (orientation === 'left') {
             return (
-              <HugeiconsIcon
-                icon={ArrowLeftIcon}
-                strokeWidth={2}
+              <ArrowLeftIcon
                 className={cn('size-4', className)}
-                {...props}
-              />
+                {...props} />
             )
           }
 
           if (orientation === 'right') {
             return (
-              <HugeiconsIcon
-                icon={ArrowRightIcon}
-                strokeWidth={2}
+              <ArrowRightIcon
                 className={cn('size-4', className)}
-                {...props}
-              />
+                {...props} />
             )
           }
 
           return (
-            <HugeiconsIcon
-              icon={ArrowDownIcon}
-              strokeWidth={2}
+            <ArrowDownIcon
               className={cn('size-4', className)}
-              {...props}
-            />
+              {...props} />
           )
         },
         DayButton: ({ ...props }) => (

@@ -18,7 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 'use client'
 
-import { BookIcon, ChevronDownIcon } from 'lucide-react'
+import { BookIcon } from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDownIcon } from '@/components/glyph-icons'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 

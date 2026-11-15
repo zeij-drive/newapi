@@ -41,8 +41,8 @@ export function CreemProductsSection({
   if (loading) {
     return (
       <div className='grid grid-cols-2 gap-2 sm:grid-cols-2 sm:gap-3 md:grid-cols-3'>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className='h-24 rounded-lg' />
+        {['first', 'second', 'third'].map((key) => (
+          <Skeleton key={key} className='h-24 rounded-lg' />
         ))}
       </div>
     )
@@ -57,16 +57,17 @@ export function CreemProductsSection({
       {products.map((product) => (
         <Card
           key={product.productId}
-          data-card-hover='false'
-          className='cursor-pointer'
+          className='hover:ring-primary/50 cursor-pointer'
           onClick={() => onProductSelect(product)}
         >
           <CardContent className='p-3 text-center sm:p-4'>
-            <div className='mb-2 text-lg font-medium'>{product.name}</div>
-            <div className='text-muted-foreground mb-2 text-sm'>
+            <div className='font-heading mb-1.5 truncate text-base font-bold'>
+              {product.name}
+            </div>
+            <div className='text-muted-foreground mb-2 text-xs'>
               {t('Quota')}: {formatNumber(product.quota)}
             </div>
-            <div className='text-primary text-lg font-semibold'>
+            <div className='font-heading text-primary text-xl font-bold tabular-nums'>
               {formatCreemPrice(product.price, product.currency)}
             </div>
           </CardContent>

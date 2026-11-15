@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方案 A · 石墨（极简专业）</title>
+<style>
+  :root {
+    --bg: #fafafa; --panel: #ffffff; --subtle: #f4f4f5; --line: #e7e7ea; --line-strong: #d4d4d8;
+    --text: #18181b; --muted: #71717a; --faint: #a1a1aa;
+    --accent: #4f46e5; --accent-soft: #eef2ff; --accent-text: #4338ca;
+    --ok: #16a34a; --ok-soft: #f0fdf4; --warn: #d97706; --warn-soft: #fffbeb; --bad: #dc2626; --bad-soft: #fef2f2;
+    --shadow: 0 1px 2px rgba(24,24,27,.04);
+    --radius: 8px;
+    --font: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  .dark {
+    --bg: #09090b; --panel: #111113; --subtle: #18181b; --line: #232326; --line-strong: #2e2e32;
+    --text: #fafafa; --muted: #a1a1aa; --faint: #71717a;
+    --accent: #818cf8; --accent-soft: rgba(129,140,248,.12); --accent-text: #a5b4fc;
+    --ok: #4ade80; --ok-soft: rgba(74,222,128,.1); --warn: #fbbf24; --warn-soft: rgba(251,191,36,.1); --bad: #f87171; --bad-soft: rgba(248,113,113,.1);
+    --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 var(--font); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .ic { width: 16px; height: 16px; flex: none; }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+  .app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+  aside { border-right: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .logo { width: 24px; height: 24px; border-radius: 6px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .brand small { margin-left: auto; color: var(--faint); font-weight: 500; font-size: 11px; border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
+  nav { padding: 8px; overflow: auto; flex: 1; }
+  .nav-group { margin-bottom: 12px; }
+  .nav-label { font-size: 11px; color: var(--faint); padding: 8px 10px 4px; font-weight: 500; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; color: var(--muted); font-size: 13.5px; }
+  .nav-item:hover { background: var(--subtle); color: var(--text); }
+  .nav-item.active { background: var(--subtle); color: var(--text); font-weight: 500; box-shadow: inset 2px 0 0 var(--accent); }
+  .side-foot { border-top: 1px solid var(--line); padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #a5b4fc, #4f46e5); }
+  .side-foot div { line-height: 1.25; } .side-foot b { font-size: 13px; font-weight: 500; display: block; } .side-foot span { font-size: 12px; color: var(--muted); }
+
+  header { height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 5; }
+  .crumb { color: var(--muted); font-size: 13px; } .crumb b { color: var(--text); font-weight: 500; }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; width: 280px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--faint); font-size: 13px; }
+  kbd { margin-left: auto; font: 11px var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; color: var(--muted); }
+  .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--muted); cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+
+  main { padding: 24px; max-width: 1360px; width: 100%; }
+  .notice { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin-bottom: 24px; font-size: 13px; }
+  .notice .tag { font-size: 11px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+  .notice .actions { margin-left: auto; display: flex; gap: 8px; }
+
+  .page-head { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+  .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .page-head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .seg { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--subtle); }
+  .seg button { border: 0; background: none; padding: 4px 10px; border-radius: 6px; font: inherit; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--radius); font: 500 13px var(--font); border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .btn:hover { border-color: var(--line-strong); }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.ghost { border-color: transparent; background: none; color: var(--muted); }
+  .btn.danger { color: var(--bad); }
+  .btn.sm { height: 26px; padding: 0 8px; font-size: 12px; }
+
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: calc(var(--radius) + 2px); box-shadow: var(--shadow); }
+  .kpi { padding: 16px; }
+  .kpi .label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+  .kpi .value { font-size: 26px; font-weight: 600; letter-spacing: -.02em; margin: 8px 0 4px; }
+  .kpi .value small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .delta { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; }
+  .delta .ic { width: 12px; height: 12px; }
+  .up { color: var(--ok); } .down { color: var(--bad); }
+  .kpi .foot { font-size: 12px; color: var(--muted); }
+
+  .row2 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .card-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card-head .sub { color: var(--muted); font-size: 12px; }
+  .card-head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .card-body { padding: 16px; }
+  .chart { width: 100%; height: 220px; display: block; color: var(--accent); }
+  .chart .grid-line { stroke: var(--line); stroke-dasharray: 3 3; }
+  .chart text { fill: var(--faint); font-size: 11px; font-family: var(--font); }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+
+  .models { display: flex; flex-direction: column; gap: 12px; }
+  .model-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13px; }
+  .model-row .bar { grid-column: 1 / -1; height: 6px; background: var(--subtle); border-radius: 99px; overflow: hidden; }
+  .model-row .bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+  .model-row code { font-family: var(--mono); font-size: 12.5px; }
+  .model-row .pct { color: var(--muted); }
+
+  .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+  .rank { list-style: none; margin: 0; padding: 0; }
+  .rank li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  .rank li:last-child { border-bottom: 0; }
+  .medal { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--subtle); color: var(--muted); }
+  .rank li:nth-child(1) .medal { background: #fef3c7; color: #b45309; }
+  .rank li:nth-child(2) .medal { background: #f1f5f9; color: #475569; }
+  .rank li:nth-child(3) .medal { background: #ffedd5; color: #c2410c; }
+  .dark .rank li:nth-child(-n+3) .medal { background: var(--subtle); }
+  .rank .who b { font-weight: 500; font-size: 13.5px; } .rank .who span { display: block; font-size: 12px; color: var(--muted); }
+  .reward { font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); padding: 2px 8px; border-radius: 999px; }
+  .settle { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); background: var(--subtle); border-radius: 0 0 10px 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 9px 16px; border-bottom: 1px solid var(--line); background: var(--subtle); }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--subtle); }
+  .ch { display: flex; align-items: center; gap: 10px; }
+  .prov { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
+  .ch span { display: block; font-size: 12px; color: var(--muted); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .b-ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+  .b-warn { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+  .b-bad { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+  .b-off { color: var(--muted); }
+  .latency { display: flex; gap: 2px; align-items: flex-end; height: 16px; }
+  .latency i { width: 3px; border-radius: 1px; background: var(--ok); opacity: .8; }
+
+  .controls { margin-top: 16px; }
+  .controls .card-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .input { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); font: 13px var(--font); width: 220px; }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .switch { width: 34px; height: 20px; border-radius: 99px; background: var(--accent); position: relative; }
+  .switch::after { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; left: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .vr { width: 1px; height: 24px; background: var(--line); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">N</div>New API<small>v1.0</small></div>
+    <nav data-nav></nav>
+    <div class="side-foot"><div class="avatar"></div><div><b>admin</b><span>超级管理员</span></div></div>
+  </aside>
+  <div>
+    <header>
+      <div class="crumb">常规 / <b>数据看板</b></div>
+      <div class="search"><i data-icon="search"></i>搜索页面、渠道、令牌…<kbd>Ctrl K</kbd></div>
+      <button class="icon-btn" aria-label="通知"><i data-icon="bell"></i></button>
+      <button class="icon-btn" data-theme-toggle></button>
+    </header>
+    <main>
+      <div class="notice">
+        <span class="tag">公告 v2026.11</span>
+        新增 Claude Opus 5.5 渠道；邀请返利比例调整为 10%，即日起生效。
+        <div class="actions"><button class="btn sm ghost" data-dismiss=".notice">今日不再弹出</button><button class="btn sm">查看详情</button></div>
+      </div>
+
+      <div class="page-head">
+        <div><h1>数据看板</h1><p>账户用量、消耗与渠道运行状况一览</p></div>
+        <div class="right">
+          <div class="seg" data-tabs><button>今日</button><button class="on">近 7 天</button><button>近 30 天</button></div>
+          <button class="btn primary"><i data-icon="plus"></i>新建令牌</button>
+        </div>
+      </div>
+
+      <div class="grid kpis">
+        <div class="card kpi"><div class="label"><i data-icon="wallet"></i>当前余额</div><div class="value num">¥1,284.50</div><div class="foot">累计消耗 ¥8,412.30</div></div>
+        <div class="card kpi"><div class="label"><i data-icon="coins"></i>今日消耗</div><div class="value num">¥36.20</div><span class="delta up"><i data-icon="arrowUp"></i>12.4%</span> <span class="foot">较昨日</span></div>
+        <div class="card kpi"><div class="label"><i data-icon="zap"></i>今日请求</div><div class="value num">12,846</div><span class="delta up"><i data-icon="arrowUp"></i>8.1%</span> <span class="foot">RPM 38</span></div>
+        <div class="card kpi"><div class="label"><i data-icon="activity"></i>今日 Token</div><div class="value num">3,862<small> 万</small></div><span class="delta down"><i data-icon="arrowDown"></i>3.2%</span> <span class="foot">TPM 4.1 万</span></div>
+      </div>
+
+      <div class="grid row2">
+        <div class="card">
+          <div class="card-head"><h3>Token 用量趋势</h3><span class="sub">单位：万</span><div class="right legend"><span><i style="background:var(--accent)"></i>输入 + 输出</span></div></div>
+          <div class="card-body">
+            <svg class="chart" viewBox="0 0 664 220" preserveAspectRatio="none">
+              <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+              <g transform="translate(36,10)">
+                <line class="grid-line" x1="0" x2="600" y1="20" y2="20"/><line class="grid-line" x1="0" x2="600" y1="73" y2="73"/><line class="grid-line" x1="0" x2="600" y1="126" y2="126"/><line class="grid-line" x1="0" x2="600" y1="180" y2="180"/>
+                <text x="-8" y="24" text-anchor="end">4.5k</text><text x="-8" y="77" text-anchor="end">3k</text><text x="-8" y="130" text-anchor="end">1.5k</text><text x="-8" y="184" text-anchor="end">0</text>
+                <path d="M0,78 C50,78 50,69 100,69 C150,69 150,83 200,83 C250,83 250,53 300,53 C350,53 350,30 400,30 C450,30 450,60 500,60 C550,60 550,43 600,43 L600,180 L0,180Z" fill="url(#ga)"/>
+                <path d="M0,78 C50,78 50,69 100,69 C150,69 150,83 200,83 C250,83 250,53 300,53 C350,53 350,30 400,30 C450,30 450,60 500,60 C550,60 550,43 600,43" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="600" cy="43" r="4" fill="var(--panel)" stroke="currentColor" stroke-width="2"/>
+                <g text-anchor="middle"><text x="0" y="200">11/09</text><text x="100" y="200">11/10</text><text x="200" y="200">11/11</text><text x="300" y="200">11/12</text><text x="400" y="200">11/13</text><text x="500" y="200">11/14</text><text x="600" y="200">今日</text></g>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>模型分布</h3><span class="sub">按 Token</span></div>
+          <div class="card-body models">
+            <div class="model-row"><code>gpt-5.5</code><span class="pct num">42%</span><div class="bar"><span style="width:42%"></span></div></div>
+            <div class="model-row"><code>claude-opus-5-5</code><span class="pct num">28%</span><div class="bar"><span style="width:28%;opacity:.8"></span></div></div>
+            <div class="model-row"><code>gemini-3-pro</code><span class="pct num">16%</span><div class="bar"><span style="width:16%;opacity:.6"></span></div></div>
+            <div class="model-row"><code>deepseek-v4</code><span class="pct num">9%</span><div class="bar"><span style="width:9%;opacity:.45"></span></div></div>
+            <div class="model-row"><code>其他</code><span class="pct num">5%</span><div class="bar"><span style="width:5%;opacity:.3"></span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid row3">
+        <div class="card">
+          <div class="card-head"><h3>用量排行榜</h3><div class="right"><div class="seg" data-tabs><button class="on">日</button><button>周</button><button>月</button><button>年</button></div></div></div>
+          <ol class="rank">
+            <li><span class="medal">1</span><div class="who"><b>user_7f3a</b><span class="num">9.82 亿 Token</span></div><span class="reward">+¥50</span></li>
+            <li><span class="medal">2</span><div class="who"><b>deepdive</b><span class="num">7.41 亿 Token</span></div><span class="reward">+¥30</span></li>
+            <li><span class="medal">3</span><div class="who"><b>lumen</b><span class="num">5.06 亿 Token</span></div><span class="reward">+¥10</span></li>
+            <li><span class="medal">4</span><div class="who"><b>orbit42</b><span class="num">3.18 亿 Token</span></div><span></span></li>
+            <li><span class="medal">5</span><div class="who"><b>kite</b><span class="num">2.77 亿 Token</span></div><span></span></li>
+          </ol>
+          <div class="settle"><span>结算时间 今日 23:59</span><span>奖池 ¥90</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>渠道状态</h3><span class="sub">5 个渠道 · 1 个异常</span><div class="right"><button class="btn sm ghost"><i data-icon="filter"></i>筛选</button><button class="btn sm"><i data-icon="refresh"></i>全部测试</button></div></div>
+          <table>
+            <thead><tr><th>渠道</th><th>状态</th><th>响应</th><th>余额</th><th>优先级</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="ch"><div class="prov" style="background:#10a37f">O</div><div>OpenAI 主线<span>openai · 默认分组</span></div></div></td><td><span class="badge b-ok">正常</span></td><td class="num">412 ms</td><td class="num">$1,240.00</td><td class="num">10</td><td><button class="btn sm ghost" aria-label="更多"><i data-icon="more"></i></button></td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#d97757">A</div><div>Claude 中转 A<span>anthropic · vip</span></div></div></td><td><span class="badge b-ok">正常</span></td><td class="num">680 ms</td><td class="num">$532.18</td><td class="num">8</td><td><button class="btn sm ghost" aria-label="更多"><i data-icon="more"></i></button></td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#4285f4">G</div><div>Gemini Pro<span>gemini · 默认分组</span></div></div></td><td><span class="badge b-warn">响应慢</span></td><td class="num">1.92 s</td><td class="num">—</td><td class="num">5</td><td><button class="btn sm ghost" aria-label="更多"><i data-icon="more"></i></button></td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#4d6bfe">D</div><div>DeepSeek<span>deepseek · 默认分组</span></div></div></td><td><span class="badge b-ok">正常</span></td><td class="num">290 ms</td><td class="num">¥3,018.40</td><td class="num">5</td><td><button class="btn sm ghost" aria-label="更多"><i data-icon="more"></i></button></td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#0078d4">Z</div><div>Azure East<span>azure · 企业</span></div></div></td><td><span class="badge b-bad">已禁用</span></td><td class="num">超时</td><td class="num">$0.00</td><td class="num">1</td><td><button class="btn sm ghost" aria-label="更多"><i data-icon="more"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card controls">
+        <div class="card-head"><h3>基础控件</h3><span class="sub">按钮 / 输入 / 开关 / 徽标</span></div>
+        <div class="card-body">
+          <button class="btn primary">主要操作</button><button class="btn accent">强调</button><button class="btn">次要</button><button class="btn ghost">幽灵</button><button class="btn danger">删除</button>
+          <span class="vr"></span>
+          <input class="input" placeholder="sk-xxxxxxxx" />
+          <span class="switch" role="switch" aria-checked="true"></span>
+          <span class="vr"></span>
+          <span class="badge b-ok">正常</span><span class="badge b-warn">警告</span><span class="badge b-bad">错误</span><span class="badge b-off">默认分组</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

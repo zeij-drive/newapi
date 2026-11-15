@@ -23,15 +23,14 @@ import type {
   Table as TanStackTable,
 } from '@tanstack/react-table'
 import {
-  Check,
-  CheckCircle2,
-  Copy,
-  Gauge,
-  Info,
-  Loader2,
-  Settings,
-  Trash2,
-} from 'lucide-react'
+  CheckCircleIcon as CheckCircle2,
+  CopyIcon as Copy,
+  GaugeIcon as Gauge,
+  InfoIcon as Info,
+  GearIcon as Settings,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import { CheckIcon as Check, SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import {
   type ChangeEvent,
   useCallback,
@@ -1340,7 +1339,7 @@ function FailureDetailsSheet({
                 onClick={() => copyToClipboard(details.details)}
               >
                 {copiedText === details.details ? (
-                  <Check className='mr-2 h-4 w-4 text-green-600' />
+                  <Check className='mr-2 h-4 w-4 text-success' />
                 ) : (
                   <Copy className='mr-2 h-4 w-4' />
                 )}

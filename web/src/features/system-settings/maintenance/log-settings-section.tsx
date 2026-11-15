@@ -79,7 +79,10 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
-import { SettingsSection } from '../components/settings-section'
+import {
+  SettingsGroupHeading,
+  SettingsSection,
+} from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 import type { LogCleanupTask } from '../types'
 
@@ -375,7 +378,9 @@ export function LogSettingsSection({
 
           <SettingsControlGroup className='space-y-3'>
             <div>
-              <h4 className='text-sm font-medium'>{t('Clean history logs')}</h4>
+              <h4 className='font-heading text-sm font-semibold'>
+                {t('Clean history logs')}
+              </h4>
               <p className='text-muted-foreground text-sm'>
                 {t(
                   'Remove all log entries created before the selected timestamp.'
@@ -436,14 +441,12 @@ export function LogSettingsSection({
       <Separator />
 
       <div className='space-y-4'>
-        <div>
-          <h4 className='font-medium'>{t('Server Log Management')}</h4>
-          <p className='text-muted-foreground mt-1 text-xs'>
-            {t(
-              'Manage server log files. Log files accumulate over time; regular cleanup is recommended to free disk space.'
-            )}
-          </p>
-        </div>
+        <SettingsGroupHeading
+          title={t('Server Log Management')}
+          description={t(
+            'Manage server log files. Log files accumulate over time; regular cleanup is recommended to free disk space.'
+          )}
+        />
 
         {serverLogInfo !== null &&
           (serverLogInfo.enabled ? (

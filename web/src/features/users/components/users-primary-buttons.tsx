@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Plus } from 'lucide-react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'

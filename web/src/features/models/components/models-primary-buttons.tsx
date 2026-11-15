@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Plus, MoreHorizontal, List, AlertCircle } from 'lucide-react'
+import { WarningCircleIcon as AlertCircle } from '@phosphor-icons/react'
+import {
+  PlusIcon as Plus,
+  DotsThreeIcon as MoreHorizontal,
+  ListIcon as List,
+} from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'

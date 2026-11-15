@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方案 D · 新粗野（活力醒目）</title>
+<style>
+  :root {
+    --bg: #fff8e7; --card: #ffffff; --ink: #111111; --ink-2: #444; --ink-3: #777; --edge: #111111;
+    --yellow: #ffd23f; --blue: #4d7cff; --pink: #ff6b9a; --green: #2bd9a0; --orange: #ff8a3d; --purple: #a685ff;
+    --shadow: 4px 4px 0 var(--edge); --shadow-sm: 2px 2px 0 var(--edge);
+    --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "Cascadia Code", Consolas, monospace;
+  }
+  .dark {
+    --bg: #15141a; --card: #1f1d26; --ink: #f5f3ea; --ink-2: #cfcabb; --ink-3: #8f8a7e; --edge: #f5f3ea;
+    --yellow: #f2c230; --blue: #6b8fff; --pink: #ff7aa5; --green: #3be0ab;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 500 14px/1.5 var(--font); color: var(--ink); background: var(--bg); background-image: radial-gradient(var(--ink-3) .8px, transparent .8px); background-size: 20px 20px; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  .ic { width: 18px; height: 18px; flex: none; stroke-width: 2.2; }
+  .num { font-variant-numeric: tabular-nums; }
+  .box { background: var(--card); border: 2.5px solid var(--edge); border-radius: 14px; box-shadow: var(--shadow); }
+
+  .app { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px; padding: 20px; min-height: 100vh; }
+  aside { position: sticky; top: 20px; height: calc(100vh - 40px); display: flex; flex-direction: column; padding: 14px; background: var(--yellow); color: #111; }
+  .dark aside { color: #111; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; padding: 2px 6px 14px; letter-spacing: -.01em; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: #111; color: var(--yellow); display: grid; place-items: center; font-weight: 900; transform: rotate(-6deg); }
+  nav { flex: 1; overflow: auto; scrollbar-width: none; }
+  .nav-label { font-size: 11px; font-weight: 900; letter-spacing: .15em; padding: 10px 8px 4px; opacity: .6; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 2px 0; border-radius: 10px; font-weight: 700; font-size: 13.5px; border: 2px solid transparent; }
+  .nav-item:hover { border-color: #111; background: rgba(255,255,255,.4); }
+  .nav-item.active { background: #fff; border-color: #111; box-shadow: 3px 3px 0 #111; transform: translate(-1px,-1px); }
+  .me { display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid #111; border-radius: 12px; background: #fff; font-size: 12px; }
+  .me .av { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #111; background: var(--pink); display: grid; place-items: center; font-weight: 900; }
+  .me b { display: block; font-size: 13px; }
+
+  .main { min-width: 0; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; margin-bottom: 22px; }
+  .crumb { font-weight: 800; } .crumb span { color: var(--ink-3); font-weight: 600; }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; width: 290px; height: 38px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 10px; background: var(--bg); color: var(--ink-3); font-size: 13px; }
+  kbd { margin-left: auto; font: 700 11px var(--mono); padding: 1px 6px; border: 2px solid var(--edge); border-radius: 6px; color: var(--ink); background: var(--card); }
+  .icon-btn { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-sm); }
+  .icon-btn:active { transform: translate(2px,2px); box-shadow: none; }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 2.5px solid var(--edge); border-radius: 10px; font: 800 13.5px var(--font); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-sm); transition: transform .06s, box-shadow .06s; }
+  .btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--edge); }
+  .btn:active { transform: translate(2px,2px); box-shadow: none; }
+  .btn.primary { background: var(--blue); color: #fff; }
+  .btn.yellow { background: var(--yellow); color: #111; }
+  .btn.ghost { box-shadow: none; border-color: transparent; background: none; }
+  .btn.danger { background: var(--pink); color: #111; }
+  .btn.sm { height: 30px; padding: 0 10px; font-size: 12px; border-width: 2px; }
+
+  .notice { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin-bottom: 22px; background: var(--green); color: #111; }
+  .notice .tag { background: #111; color: var(--green); font-weight: 900; font-size: 12px; padding: 3px 10px; border-radius: 6px; transform: rotate(-2deg); }
+  .notice .actions { margin-left: auto; display: flex; gap: 8px; }
+  .notice .btn { color: #111; }
+
+  .hero { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+  h1 { margin: 0; font-size: 40px; font-weight: 900; letter-spacing: -.03em; line-height: 1; }
+  h1 mark { background: var(--pink); color: #111; padding: 0 8px; border: 2.5px solid var(--edge); border-radius: 8px; box-shadow: var(--shadow-sm); display: inline-block; transform: rotate(-1.5deg); }
+  .hero p { margin: 10px 0 0; color: var(--ink-2); }
+  .hero .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .seg { display: inline-flex; border: 2.5px solid var(--edge); border-radius: 10px; overflow: hidden; background: var(--card); box-shadow: var(--shadow-sm); }
+  .seg button { border: 0; border-right: 2px solid var(--edge); background: none; padding: 7px 14px; font: 800 12.5px var(--font); color: var(--ink); cursor: pointer; }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: var(--ink); color: var(--bg); }
+
+  .grid { display: grid; gap: 20px; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+  .kpi { padding: 16px 18px; color: #111; }
+  .kpi .label { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; }
+  .kpi .value { font-size: 32px; font-weight: 900; letter-spacing: -.03em; margin: 10px 0 6px; }
+  .kpi .value small { font-size: 16px; }
+  .kpi .delta { display: inline-block; font-weight: 900; font-size: 12px; padding: 1px 8px; border: 2px solid #111; border-radius: 6px; background: #fff; }
+  .kpi .foot { font-size: 12px; font-weight: 700; margin-left: 6px; opacity: .75; }
+
+  .row2 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); margin-bottom: 20px; }
+  .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 2.5px solid var(--edge); }
+  .card-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+  .card-head .sub { font-size: 12px; color: var(--ink-3); font-weight: 700; }
+  .card-head .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .card-body { padding: 18px; }
+  .chart { width: 100%; height: 220px; display: block; }
+  .chart text { fill: var(--ink-2); font: 700 11px var(--font); }
+  .chart rect { stroke: var(--edge); stroke-width: 2.5; }
+  .chart .base { stroke: var(--edge); stroke-width: 2.5; }
+
+  .mrow { display: grid; grid-template-columns: 130px 1fr 44px; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+  .mrow code { font-family: var(--mono); font-size: 12px; }
+  .mrow .bar { height: 18px; border: 2px solid var(--edge); border-radius: 6px; background: var(--bg); overflow: hidden; }
+  .mrow .bar span { display: block; height: 100%; border-right: 2px solid var(--edge); }
+  .mrow b { text-align: right; font-weight: 900; }
+
+  .rank { list-style: none; margin: 0; padding: 14px 18px 4px; display: flex; flex-direction: column; gap: 10px; }
+  .rank li { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); }
+  .rank .n { width: 36px; height: 36px; border: 2px solid var(--edge); border-radius: 10px; display: grid; place-items: center; font-weight: 900; font-size: 16px; background: var(--bg); color: var(--ink); }
+  .rank li:nth-child(1) { background: var(--yellow); color: #111; box-shadow: var(--shadow-sm); padding: 14px 12px; } .rank li:nth-child(1) .n { background: #111; color: var(--yellow); transform: rotate(-6deg); }
+  .rank li:nth-child(2) { background: #e6ecff; color: #111; } .rank li:nth-child(2) .n { background: var(--blue); color: #fff; }
+  .rank li:nth-child(3) { background: #ffe1ec; color: #111; } .rank li:nth-child(3) .n { background: var(--pink); color: #111; }
+  .rank li:nth-child(-n+3) .who span { color: #444; }
+  .rank .who b { font-weight: 900; } .rank .who span { display: block; font-size: 12px; color: var(--ink-3); font-weight: 700; }
+  .prize { font-weight: 900; padding: 3px 10px; border: 2px solid #111; border-radius: 8px; background: #fff; color: #111; }
+  .settle { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; padding: 10px 18px 16px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 12px; font-weight: 900; padding: 10px 18px; background: var(--ink); color: var(--bg); letter-spacing: .05em; }
+  td { padding: 12px 18px; border-bottom: 2px solid var(--edge); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--yellow) 25%, transparent); }
+  .ch { display: flex; gap: 10px; align-items: center; } .ch span { display: block; font-size: 12px; color: var(--ink-3); }
+  .prov { width: 32px; height: 32px; border-radius: 9px; border: 2px solid var(--edge); display: grid; place-items: center; font-weight: 900; color: #111; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 900; padding: 2px 10px; border: 2px solid #111; border-radius: 99px; color: #111; }
+  .p-ok { background: var(--green); } .p-warn { background: var(--orange); } .p-bad { background: var(--pink); } .p-off { background: var(--card); color: var(--ink); border-color: var(--edge); }
+
+  .controls { margin-top: 20px; } .controls .card-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .input { height: 40px; width: 230px; padding: 0 12px; border: 2.5px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--ink); font: 600 13px var(--font); }
+  .input:focus { outline: none; box-shadow: var(--shadow-sm); background: color-mix(in srgb, var(--yellow) 18%, var(--card)); }
+  .switch { width: 48px; height: 26px; border: 2.5px solid var(--edge); border-radius: 99px; background: var(--green); position: relative; } .switch::after { content: ""; position: absolute; top: 2px; left: 23px; width: 17px; height: 17px; border: 2px solid #111; border-radius: 50%; background: #fff; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="box">
+    <div class="brand"><div class="logo">N</div>NEW API</div>
+    <nav data-nav></nav>
+    <div class="me"><div class="av">A</div><div><b>admin</b>超级管理员</div></div>
+  </aside>
+  <div class="main">
+    <header class="box">
+      <div class="crumb"><span>常规 /</span> 数据看板</div>
+      <div class="search"><i data-icon="search"></i>搜点什么…<kbd>Ctrl K</kbd></div>
+      <button class="icon-btn" aria-label="通知"><i data-icon="bell"></i></button>
+      <button class="icon-btn" data-theme-toggle></button>
+    </header>
+
+    <div class="notice box">
+      <span class="tag">公告!</span>
+      <span>新增 <b>Claude Opus 5.5</b> 渠道；邀请返利比例调整为 <b>10%</b>，即日起生效。</span>
+      <div class="actions"><button class="btn sm ghost" data-dismiss=".notice">今日不再弹出</button><button class="btn sm">查看</button></div>
+    </div>
+
+    <div class="hero">
+      <div><h1>数据<mark>看板</mark></h1><p>过去 7 天共处理 8.9 万次请求，整体可用率 99.82%</p></div>
+      <div class="right">
+        <div class="seg" data-tabs><button>今日</button><button class="on">7 天</button><button>30 天</button></div>
+        <button class="btn primary"><i data-icon="plus"></i>新建令牌</button>
+      </div>
+    </div>
+
+    <div class="grid kpis">
+      <div class="box kpi" style="background:var(--yellow)"><div class="label"><i data-icon="wallet"></i>当前余额</div><div class="value num">¥1,284.50</div><span class="foot" style="margin:0">累计消耗 ¥8,412.30</span></div>
+      <div class="box kpi" style="background:var(--pink)"><div class="label"><i data-icon="coins"></i>今日消耗</div><div class="value num">¥36.20</div><span class="delta">↑ 12.4%</span><span class="foot">较昨日</span></div>
+      <div class="box kpi" style="background:#8fb0ff"><div class="label"><i data-icon="zap"></i>今日请求</div><div class="value num">12,846</div><span class="delta">↑ 8.1%</span><span class="foot">RPM 38</span></div>
+      <div class="box kpi" style="background:var(--green)"><div class="label"><i data-icon="activity"></i>今日 Token</div><div class="value num">3,862<small> 万</small></div><span class="delta">↓ 3.2%</span><span class="foot">TPM 4.1 万</span></div>
+    </div>
+
+    <div class="grid row2">
+      <div class="box">
+        <div class="card-head"><h3>Token 用量趋势</h3><span class="sub">单位：万</span></div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 640 220" preserveAspectRatio="none">
+            <g transform="translate(30,10)">
+              <rect x="12" y="78" width="62" height="102" rx="6" fill="var(--blue)"/><rect x="98" y="69" width="62" height="111" rx="6" fill="var(--blue)"/><rect x="184" y="83" width="62" height="97" rx="6" fill="var(--blue)"/><rect x="270" y="53" width="62" height="127" rx="6" fill="var(--blue)"/><rect x="356" y="30" width="62" height="150" rx="6" fill="var(--yellow)"/><rect x="442" y="60" width="62" height="120" rx="6" fill="var(--blue)"/><rect x="528" y="43" width="62" height="137" rx="6" fill="var(--pink)"/>
+              <line class="base" x1="0" x2="604" y1="180" y2="180"/>
+              <text x="387" y="22" text-anchor="middle" style="font-weight:900">峰值 4,210</text>
+              <g text-anchor="middle"><text x="43" y="200">11/09</text><text x="129" y="200">11/10</text><text x="215" y="200">11/11</text><text x="301" y="200">11/12</text><text x="387" y="200">11/13</text><text x="473" y="200">11/14</text><text x="559" y="200">今日</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="box">
+        <div class="card-head"><h3>模型分布</h3><span class="sub">按 Token</span></div>
+        <div class="card-body">
+          <div class="mrow"><code>gpt-5.5</code><div class="bar"><span style="width:42%;background:var(--blue)"></span></div><b>42%</b></div>
+          <div class="mrow"><code>claude-opus-5-5</code><div class="bar"><span style="width:28%;background:var(--orange)"></span></div><b>28%</b></div>
+          <div class="mrow"><code>gemini-3-pro</code><div class="bar"><span style="width:16%;background:var(--green)"></span></div><b>16%</b></div>
+          <div class="mrow"><code>deepseek-v4</code><div class="bar"><span style="width:9%;background:var(--purple)"></span></div><b>9%</b></div>
+          <div class="mrow"><code>其他</code><div class="bar"><span style="width:5%;background:var(--pink)"></span></div><b>5%</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid row3">
+      <div class="box">
+        <div class="card-head"><h3>🏆 用量排行榜</h3><div class="right"><div class="seg" data-tabs><button class="on">日</button><button>周</button><button>月</button><button>年</button></div></div></div>
+        <ol class="rank">
+          <li><span class="n">1</span><div class="who"><b>user_7f3a</b><span class="num">9.82 亿 Token</span></div><span class="prize">+¥50</span></li>
+          <li><span class="n">2</span><div class="who"><b>deepdive</b><span class="num">7.41 亿 Token</span></div><span class="prize">+¥30</span></li>
+          <li><span class="n">3</span><div class="who"><b>lumen</b><span class="num">5.06 亿 Token</span></div><span class="prize">+¥10</span></li>
+          <li><span class="n">4</span><div class="who"><b>orbit42</b><span class="num">3.18 亿 Token</span></div><span></span></li>
+        </ol>
+        <div class="settle"><span>⏰ 今日 23:59 结算</span><span>奖池 ¥90</span></div>
+      </div>
+      <div class="box" style="overflow:hidden">
+        <div class="card-head"><h3>渠道状态</h3><span class="sub">5 个渠道 · 1 个异常</span><div class="right"><button class="btn sm"><i data-icon="filter"></i>筛选</button><button class="btn sm yellow"><i data-icon="refresh"></i>全部测试</button></div></div>
+        <table>
+          <thead><tr><th>渠道</th><th>状态</th><th>响应</th><th>余额</th><th>优先级</th></tr></thead>
+          <tbody>
+            <tr><td><div class="ch"><div class="prov" style="background:#2bd9a0">O</div><div>OpenAI 主线<span>openai · 默认分组</span></div></div></td><td><span class="pill p-ok">正常</span></td><td class="num">412 ms</td><td class="num">$1,240.00</td><td class="num">10</td></tr>
+            <tr><td><div class="ch"><div class="prov" style="background:#ff8a3d">A</div><div>Claude 中转 A<span>anthropic · vip</span></div></div></td><td><span class="pill p-ok">正常</span></td><td class="num">680 ms</td><td class="num">$532.18</td><td class="num">8</td></tr>
+            <tr><td><div class="ch"><div class="prov" style="background:#8fb0ff">G</div><div>Gemini Pro<span>gemini · 默认分组</span></div></div></td><td><span class="pill p-warn">响应慢</span></td><td class="num">1.92 s</td><td class="num">—</td><td class="num">5</td></tr>
+            <tr><td><div class="ch"><div class="prov" style="background:#a685ff">D</div><div>DeepSeek<span>deepseek · 默认分组</span></div></div></td><td><span class="pill p-ok">正常</span></td><td class="num">290 ms</td><td class="num">¥3,018.40</td><td class="num">5</td></tr>
+            <tr><td><div class="ch"><div class="prov" style="background:#ffd23f">Z</div><div>Azure East<span>azure · 企业</span></div></div></td><td><span class="pill p-bad">已禁用</span></td><td class="num">超时</td><td class="num">$0.00</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box controls">
+      <div class="card-head"><h3>基础控件</h3><span class="sub">按钮 / 输入 / 开关 / 标签</span></div>
+      <div class="card-body">
+        <button class="btn primary">主要操作</button><button class="btn yellow">强调</button><button class="btn">次要</button><button class="btn ghost">幽灵</button><button class="btn danger">删除</button>
+        <input class="input" placeholder="sk-xxxxxxxx" />
+        <span class="switch" role="switch" aria-checked="true"></span>
+        <span class="pill p-ok">正常</span><span class="pill p-warn">警告</span><span class="pill p-bad">错误</span><span class="pill p-off">默认分组</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

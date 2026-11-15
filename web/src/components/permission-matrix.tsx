@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, ChevronDown, Info } from 'lucide-react'
+import { InfoIcon as Info } from '@phosphor-icons/react'
+import { CheckIcon as Check, CaretDownIcon as ChevronDown } from '@/components/glyph-icons'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 

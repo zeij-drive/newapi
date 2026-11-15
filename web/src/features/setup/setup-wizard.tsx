@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ErrorState } from '@/components/error-state'
+import { CheckIcon } from '@/components/glyph-icons'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { LoadingState } from '@/components/loading-state'
 import {
@@ -68,6 +69,20 @@ const STEPS = [
     descriptionKey: 'Confirm settings and finish setup',
   },
 ]
+
+type StepState = 'active' | 'done' | 'upcoming'
+
+const STEP_NUMERAL_CLASS: Record<StepState, string> = {
+  active: 'text-primary',
+  done: 'text-success',
+  upcoming: 'text-muted-foreground/45',
+}
+
+function getStepState(index: number, currentStep: number): StepState {
+  if (index === currentStep) return 'active'
+  if (index < currentStep) return 'done'
+  return 'upcoming'
+}
 
 const DEFAULT_FORM_VALUES: SetupFormValues = {
   username: '',
@@ -283,7 +298,7 @@ export function SetupWizard() {
   }
 
   return (
-    <div className='bg-muted/40 relative min-h-svh py-10'>
+    <div className='relative min-h-svh py-10'>
       <div className='absolute top-4 right-4 sm:top-6 sm:right-6'>
         <LanguageSwitcher />
       </div>
@@ -303,10 +318,14 @@ export function SetupWizard() {
           {systemConfigLoading ? (
             <Skeleton className='h-7 w-40' />
           ) : (
-            <h1 className='text-2xl font-semibold tracking-tight'>
+            <h1 className='font-heading text-3xl font-bold tracking-tight'>
               {t('Initialize')} {systemName}
             </h1>
           )}
+          <span
+            aria-hidden='true'
+            className='paper-title-rule bg-primary h-0.5 w-12 rounded-full'
+          />
           <p className='text-muted-foreground text-center text-sm sm:text-base'>
             {t(
               'Follow the guided steps to prepare your workspace before the first login.'
@@ -314,7 +333,7 @@ export function SetupWizard() {
           </p>
         </div>
 
-        <Card className='shadow-lg'>
+        <Card data-card-hover='false'>
           <CardHeader className='space-y-2'>
             <CardTitle className='text-xl font-semibold'>
               {t('System setup wizard')}
@@ -325,40 +344,50 @@ export function SetupWizard() {
           </CardHeader>
 
           <CardContent className='space-y-6'>
-            <ol className='grid gap-3 sm:grid-cols-4'>
+            <ol className='border-t-foreground border-b-border grid border-t-2 border-b sm:grid-cols-4'>
               {STEPS.map((step, index) => {
-                const isActive = currentStep === index
-                const isCompleted = currentStep > index
+                const state = getStepState(index, currentStep)
                 return (
                   <li
                     key={step.titleKey}
-                    className={cn('rounded-xl border p-3', {
-                      'border-primary ring-primary/20 ring-2': isActive,
-                      'border-primary/40 bg-primary/5':
-                        !isActive && isCompleted,
-                      'border-muted bg-card': !isActive && !isCompleted,
-                    })}
+                    aria-current={state === 'active' ? 'step' : undefined}
+                    className='border-border relative flex items-start gap-3 px-3 py-4 max-sm:not-last:border-b sm:not-last:border-e'
                   >
-                    <div className='flex items-start gap-3'>
+                    <span className='relative flex w-8 shrink-0 justify-center'>
                       <span
                         className={cn(
-                          'flex size-6 items-center justify-center rounded-md border text-xs font-semibold',
-                          isActive || isCompleted
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-muted-foreground/40 text-muted-foreground'
+                          'font-heading text-3xl leading-none font-bold italic tabular-nums transition-colors duration-300',
+                          STEP_NUMERAL_CLASS[state]
                         )}
                       >
                         {index + 1}
                       </span>
-                      <div className='space-y-1'>
-                        <p className='text-sm font-semibold'>
-                          {t(step.titleKey)}
-                        </p>
-                        <p className='text-muted-foreground text-xs'>
-                          {t(step.descriptionKey)}
-                        </p>
-                      </div>
+                      {state === 'done' && (
+                        <span className='bg-success text-success-foreground ring-card absolute -end-1 -bottom-1 flex size-4 items-center justify-center rounded-full ring-2'>
+                          <CheckIcon className='size-2.5' aria-hidden='true' />
+                          <span className='sr-only'>{t('Completed')}</span>
+                        </span>
+                      )}
+                    </span>
+                    <div className='min-w-0 space-y-1'>
+                      <p
+                        className={cn(
+                          'font-heading text-sm font-semibold',
+                          state === 'upcoming' && 'text-muted-foreground'
+                        )}
+                      >
+                        {t(step.titleKey)}
+                      </p>
+                      <p className='text-muted-foreground text-xs'>
+                        {t(step.descriptionKey)}
+                      </p>
                     </div>
+                    {state === 'active' && (
+                      <span
+                        aria-hidden='true'
+                        className='paper-title-rule bg-primary absolute inset-x-3 bottom-0 h-0.5 rounded-full'
+                      />
+                    )}
                   </li>
                 )
               })}

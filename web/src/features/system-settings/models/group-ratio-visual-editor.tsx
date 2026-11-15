@@ -17,14 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  AlertTriangle,
-  ChevronDown,
-  Search,
-  X,
-  Info,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+  WarningIcon as AlertTriangle,
+  MagnifyingGlassIcon as Search,
+  InfoIcon as Info,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import {
+  CaretDownIcon as ChevronDown,
+  XIcon as X,
+  PlusIcon as Plus,
+} from '@/components/glyph-icons'
 import { Reorder } from 'motion/react'
 import {
   useState,
@@ -1449,7 +1451,9 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
         {detail && (
           <div className={sideDrawerFormClassName('gap-5')}>
             <section className='space-y-2'>
-              <h3 className='text-sm font-semibold'>{t('Overview')}</h3>
+              <h3 className='font-heading text-sm font-semibold'>
+                {t('Overview')}
+              </h3>
               <dl className='space-y-1.5 text-sm'>
                 <div className='flex justify-between'>
                   <dt className='text-muted-foreground'>{t('Ratio')}</dt>
@@ -1495,7 +1499,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
             </section>
 
             <section className='space-y-2'>
-              <h3 className='text-sm font-semibold'>
+              <h3 className='font-heading text-sm font-semibold'>
                 {t('Legacy fixed ratio overrides for this billing group')}
               </h3>
               {detail.incomingOverrides.length === 0 ? (
@@ -1518,7 +1522,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
             </section>
 
             <section className='space-y-2'>
-              <h3 className='text-sm font-semibold'>
+              <h3 className='font-heading text-sm font-semibold'>
                 {t('Legacy fixed ratio overrides for this identity group')}
               </h3>
               {detail.outgoingOverrides.length === 0 ? (
@@ -1543,7 +1547,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
             </section>
 
             <section className='space-y-2'>
-              <h3 className='text-sm font-semibold'>
+              <h3 className='font-heading text-sm font-semibold'>
                 {t(
                   'Downstream adjustments applied when using this billing group'
                 )}
@@ -1581,7 +1585,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
             </section>
 
             <section className='space-y-2'>
-              <h3 className='text-sm font-semibold'>
+              <h3 className='font-heading text-sm font-semibold'>
                 {t('Downstream adjustments for users in this identity group')}
               </h3>
               {detail.outgoingAdjustments.length === 0 ? (
@@ -1621,7 +1625,7 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
             </section>
 
             <section className='space-y-2'>
-              <h3 className='text-sm font-semibold'>
+              <h3 className='font-heading text-sm font-semibold'>
                 {t('Special visibility rules')}
               </h3>
               {detail.visibilityRules.length === 0 ? (

@@ -410,6 +410,20 @@ For commercial licensing, please contact support@quantumnous.com
   --overview-accent-1: var(--chart-1);
   --overview-accent-2: var(--chart-2);
   --overview-accent-3: var(--chart-3);
+
+  /* Paper-only flourishes fall back to preset-derived values so the shared
+   * backdrop / shadows / display type follow whichever palette is active.
+   * Presets whose body font is already serif (Anthropic) keep serif titles
+   * because `--font-display` simply mirrors the body face. */
+  --font-display: var(--font-body);
+  --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --paper-shadow-lift: 0 6px 16px -6px rgb(0 0 0 / 0.14);
+  --paper-ink-blob-1: color-mix(in oklch, var(--primary) 14%, transparent);
+  --paper-ink-blob-2: color-mix(in oklch, var(--chart-2) 10%, transparent);
+  --paper-ink-blob-3: color-mix(in oklch, var(--chart-3) 10%, transparent);
+  --paper-glow: color-mix(in oklch, var(--primary) 10%, transparent);
+  --paper-grain-opacity: 0.16;
+  --paper-rule: color-mix(in oklch, var(--foreground) 4%, transparent);
 }
 
 /* ── Semantic surface bridge ──────────────────────────────────────────── */

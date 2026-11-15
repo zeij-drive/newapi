@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Tag as TagIcon } from 'lucide-react'
+import { TagIcon } from '@phosphor-icons/react'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -345,11 +345,11 @@ export function DynamicPricingBreakdown({
       <section className={cn('min-w-0', !compact && 'py-4')}>
         {!compact && (
           <div className='mb-3 flex items-center gap-2'>
-            <span className='inline-flex size-6 items-center justify-center rounded-lg bg-amber-100 text-amber-700 shadow-sm dark:bg-amber-500/20 dark:text-amber-300'>
+            <span className='inline-flex size-6 items-center justify-center rounded-lg bg-warning/12 text-warning'>
               <TagIcon className='size-3.5' />
             </span>
             <div>
-              <div className='text-foreground text-base font-medium'>
+              <div className='font-heading text-foreground text-base font-bold'>
                 {t('Special billing expression')}
               </div>
               <div className='text-muted-foreground text-xs'>
@@ -459,11 +459,11 @@ export function DynamicPricingBreakdown({
     <section className={cn('min-w-0', !compact && 'py-3 sm:py-4')}>
       {!compact && !usageSchema && (
         <div className='mb-3 flex items-start gap-2 sm:mb-4'>
-          <span className='mt-0.5 inline-flex size-6 items-center justify-center rounded-lg bg-amber-100 text-amber-700 shadow-sm dark:bg-amber-500/20 dark:text-amber-300'>
+          <span className='mt-0.5 inline-flex size-6 items-center justify-center rounded-lg bg-warning/12 text-warning'>
             <TagIcon className='size-3.5' />
           </span>
           <div>
-            <div className='text-foreground text-base font-medium'>
+            <div className='font-heading text-foreground text-base font-bold'>
               {t('Dynamic Pricing')}
             </div>
             <div className='text-muted-foreground text-xs'>
@@ -480,7 +480,7 @@ export function DynamicPricingBreakdown({
               className={
                 compact
                   ? 'text-muted-foreground mb-1.5 text-xs font-medium'
-                  : 'text-foreground mb-2 text-sm font-semibold'
+                  : 'font-heading text-foreground mb-2 text-sm font-bold'
               }
             >
               {t('Tiered price table')}
@@ -512,14 +512,14 @@ export function DynamicPricingBreakdown({
                   key={`tier-mobile-${rowKey}`}
                   className={cn(
                     'rounded-md border p-2',
-                    isMatched && 'border-emerald-500/40 bg-emerald-500/10'
+                    isMatched && 'border-success/40 bg-success/10'
                   )}
                 >
                   <div className='mb-1.5 flex flex-wrap items-center gap-1.5'>
                     {!usageSchema && (
                       <Badge
                         variant='secondary'
-                        className='bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                        className='bg-info/12 text-info'
                       >
                         {tier.label || t('Default')}
                       </Badge>
@@ -527,7 +527,7 @@ export function DynamicPricingBreakdown({
                     {isMatched && (
                       <Badge
                         variant='secondary'
-                        className='bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                        className='bg-success/12 text-success'
                       >
                         {t('Matched')}
                       </Badge>
@@ -601,7 +601,7 @@ export function DynamicPricingBreakdown({
               )
               return cn(
                 isMatched &&
-                  'bg-emerald-50/70 hover:bg-emerald-50/70 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/10'
+                  'bg-success/6 hover:bg-success/6'
               )
             }}
             columns={[
@@ -638,7 +638,7 @@ export function DynamicPricingBreakdown({
                         {!usageSchema && (
                           <Badge
                             variant='secondary'
-                            className='bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                            className='bg-info/12 text-info'
                           >
                             {tier.label || t('Default')}
                           </Badge>
@@ -646,7 +646,7 @@ export function DynamicPricingBreakdown({
                         {isMatched && (
                           <Badge
                             variant='secondary'
-                            className='bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                            className='bg-success/12 text-success'
                           >
                             {t('Matched')}
                           </Badge>
@@ -704,7 +704,7 @@ export function DynamicPricingBreakdown({
             className={
               compact
                 ? 'text-muted-foreground mb-1.5 text-xs font-medium'
-                : 'text-foreground mb-2 text-sm font-semibold'
+                : 'font-heading text-foreground mb-2 text-sm font-bold'
             }
           >
             {t('Conditional multipliers')}
@@ -721,7 +721,7 @@ export function DynamicPricingBreakdown({
                   key={`group-${rowKey}`}
                   className={cn(
                     'bg-muted/50 flex items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2',
-                    isMatched && 'border-emerald-500/40 bg-emerald-500/10'
+                    isMatched && 'border-success/40 bg-success/10'
                   )}
                 >
                   <span
@@ -735,9 +735,9 @@ export function DynamicPricingBreakdown({
                   <Badge
                     variant='secondary'
                     className={cn(
-                      'shrink-0 bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300',
+                      'shrink-0 bg-warning/12 text-warning',
                       isMatched &&
-                        'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                        'bg-success/12 text-success'
                     )}
                   >
                     {group.multiplier}x{isMatched && ` · ${t('Matched')}`}

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Plus } from 'lucide-react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import { type ChangeEvent, useRef, type SetStateAction, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -32,6 +32,7 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 
 import { SettingsSwitchField } from '../components/settings-form-layout'
+import { SettingsGroupHeading } from '../components/settings-section'
 
 export interface WaffoSettingsValues {
   WaffoEnabled: boolean
@@ -142,16 +143,13 @@ export function WaffoSettingsSection({
   return (
     <>
       <div className='space-y-4 pt-4'>
-        <div>
-          <h3 className='text-lg font-medium'>
-            {t('Waffo Aggregator Gateway')}
-          </h3>
-          <p className='text-muted-foreground text-sm'>
-            {t(
-              'Payment aggregator mode — onboard with your own registered company (offshore entity). Built for Enterprise.'
-            )}
-          </p>
-        </div>
+        <SettingsGroupHeading
+          as='h3'
+          title={t('Waffo Aggregator Gateway')}
+          description={t(
+            'Payment aggregator mode — onboard with your own registered company (offshore entity). Built for Enterprise.'
+          )}
+        />
         <Alert>
           <AlertDescription className='text-xs'>
             {t(
@@ -319,13 +317,15 @@ export function WaffoSettingsSection({
 
         <Separator />
 
-        <div className='flex items-center justify-between'>
-          <h4 className='font-medium'>{t('Payment Methods')}</h4>
-          <Button type='button' variant='outline' size='sm' onClick={openAdd}>
-            <Plus className='mr-1 h-3 w-3' />
-            {t('Add payment method')}
-          </Button>
-        </div>
+        <SettingsGroupHeading
+          title={t('Payment Methods')}
+          actions={
+            <Button type='button' variant='outline' size='sm' onClick={openAdd}>
+              <Plus className='mr-1 h-3 w-3' />
+              {t('Add payment method')}
+            </Button>
+          }
+        />
 
         <StaticDataTable
           data={payMethods}

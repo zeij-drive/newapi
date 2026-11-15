@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Plus, X } from 'lucide-react'
+import { PlusIcon as Plus, XIcon as X } from '@/components/glyph-icons'
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 

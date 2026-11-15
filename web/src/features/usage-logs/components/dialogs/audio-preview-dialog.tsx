@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ExternalLink, Copy, Music } from 'lucide-react'
+import { CopyIcon as Copy, MusicNoteIcon as Music } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon as ExternalLink } from '@/components/glyph-icons'
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

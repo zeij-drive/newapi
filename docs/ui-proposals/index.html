@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>New API · UI 风格提案</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; background: #f4f4f5; color: #18181b; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .lead { color: #71717a; margin: 0 0 32px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  a.card { display: block; color: inherit; text-decoration: none; background: #fff; border: 1px solid #e4e4e7; border-radius: 14px; overflow: hidden; transition: .15s; }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -12px rgba(0,0,0,.2); }
+  .preview { height: 168px; position: relative; overflow: hidden; }
+  .body { padding: 16px 18px 18px; }
+  .body h2 { margin: 0; font-size: 17px; } .body h2 small { font-weight: 500; color: #71717a; font-size: 13px; margin-left: 6px; }
+  .body p { margin: 6px 0 12px; color: #52525b; font-size: 13px; }
+  .sw { display: flex; gap: 6px; } .sw i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .tags span { font-size: 11.5px; padding: 1px 8px; border-radius: 99px; background: #f4f4f5; color: #52525b; }
+  /* 缩略示意 */
+  .m { position: absolute; inset: 16px; display: grid; grid-template-columns: 70px 1fr; gap: 10px; }
+  .m .s, .m .k, .m .c { border-radius: 6px; }
+  .m .r { display: grid; grid-template-rows: 22px 34px 1fr; gap: 8px; }
+  .m .ks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .note { margin-top: 32px; padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid #e4e4e7; color: #52525b; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>New API · UI 风格提案</h1>
+  <p class="lead">四个方向使用同一套内容（侧边栏、数据看板、排行榜、渠道表、公告、基础控件），点击卡片查看完整页面。每页右上角均可切换浅色 / 深色。</p>
+  <div class="grid">
+    <a class="card" href="a-graphite.html">
+      <div class="preview" style="background:#fafafa">
+        <div class="m"><div class="s" style="background:#fff;border:1px solid #e7e7ea"></div><div class="r"><div class="c" style="background:#fff;border:1px solid #e7e7ea"></div><div class="ks"><div class="k" style="background:#fff;border:1px solid #e7e7ea"></div><div class="k" style="background:#fff;border:1px solid #e7e7ea"></div><div class="k" style="background:#fff;border:1px solid #e7e7ea"></div><div class="k" style="background:#fff;border:1px solid #e7e7ea"></div></div><div class="c" style="background:#fff;border:1px solid #e7e7ea;border-top:3px solid #4f46e5"></div></div></div>
+      </div>
+      <div class="body"><h2>A · 石墨<small>极简专业</small></h2><p>中性灰加单一靛蓝强调色，细边框、信息密度高，接近 Linear / Vercel 的控制台气质。和现有代码结构最接近，迁移成本最低。</p><div class="sw"><i style="background:#18181b"></i><i style="background:#4f46e5"></i><i style="background:#e7e7ea"></i><i style="background:#fafafa"></i><i style="background:#16a34a"></i></div><div class="tags"><span>高密度</span><span>后台友好</span><span>浅色优先</span></div></div>
+    </a>
+    <a class="card" href="b-aurora.html">
+      <div class="preview" style="background:radial-gradient(200px 140px at 15% 10%,rgba(139,92,246,.5),transparent),radial-gradient(200px 140px at 90% 30%,rgba(34,211,238,.35),transparent),#07070d">
+        <div class="m"><div class="s" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px"></div><div class="r"><div class="c" style="background:rgba(255,255,255,.06);border-radius:10px"></div><div class="ks"><div class="k" style="background:rgba(255,255,255,.07);border-radius:10px"></div><div class="k" style="background:rgba(255,255,255,.07);border-radius:10px"></div><div class="k" style="background:rgba(255,255,255,.07);border-radius:10px"></div><div class="k" style="background:rgba(255,255,255,.07);border-radius:10px"></div></div><div class="c" style="background:rgba(255,255,255,.06);border-radius:12px;box-shadow:inset 0 -3px 0 #8b5cf6"></div></div></div>
+      </div>
+      <div class="body"><h2>B · 极光<small>玻璃科技</small></h2><p>深色背景、毛玻璃卡片、紫蓝青渐变和发光细节，AI 产品感最强。排行榜做成领奖台，最突出前三名。</p><div class="sw"><i style="background:#07070d"></i><i style="background:#8b5cf6"></i><i style="background:#3b82f6"></i><i style="background:#22d3ee"></i><i style="background:#f472b6"></i></div><div class="tags"><span>视觉冲击</span><span>深色优先</span><span>适合前台展示</span></div></div>
+    </a>
+    <a class="card" href="c-paper.html">
+      <div class="preview" style="background:#f6f2ea">
+        <div class="m"><div class="s" style="border-right:1px solid #e2d9c8"></div><div class="r"><div class="c" style="border-bottom:1px solid #e2d9c8"></div><div class="ks" style="border-top:2px solid #2a2520"><div class="k" style="border-right:1px solid #e2d9c8"></div><div class="k" style="border-right:1px solid #e2d9c8"></div><div class="k" style="border-right:1px solid #e2d9c8"></div><div class="k"></div></div><div class="c" style="background:linear-gradient(90deg,#c2603c 0 3px,#fbf8f2 3px)"></div></div></div>
+      </div>
+      <div class="body"><h2>C · 纸感<small>温润编辑</small></h2><p>米白纸张底色、宋体标题、陶土色点缀，用分隔线代替卡片，像一份财务简报。安静耐看，适合长时间阅读数据。</p><div class="sw"><i style="background:#f6f2ea"></i><i style="background:#2a2520"></i><i style="background:#c2603c"></i><i style="background:#5d7a4a"></i><i style="background:#b8862b"></i></div><div class="tags"><span>衬线排版</span><span>低饱和</span><span>个性鲜明</span></div></div>
+    </a>
+    <a class="card" href="d-brutal.html">
+      <div class="preview" style="background:#fff8e7">
+        <div class="m"><div class="s" style="background:#fff;border:2px solid #111;box-shadow:3px 3px 0 #111;border-radius:8px"></div><div class="r"><div class="c" style="background:#fff;border:2px solid #111;border-radius:6px"></div><div class="ks"><div class="k" style="background:#ffd23f;border:2px solid #111"></div><div class="k" style="background:#ff6b9a;border:2px solid #111"></div><div class="k" style="background:#8fb0ff;border:2px solid #111"></div><div class="k" style="background:#2bd9a0;border:2px solid #111"></div></div><div class="c" style="background:#fff;border:2px solid #111;box-shadow:3px 3px 0 #111;border-radius:8px"></div></div></div>
+      </div>
+      <div class="body"><h2>D · 新粗野<small>活力醒目</small></h2><p>粗黑描边、硬投影、高饱和色块，按钮有按压反馈。年轻、好玩、辨识度极高，适合社区化运营的站点。</p><div class="sw"><i style="background:#111"></i><i style="background:#ffd23f"></i><i style="background:#4d7cff"></i><i style="background:#ff6b9a"></i><i style="background:#2bd9a0"></i></div><div class="tags"><span>强辨识度</span><span>社区感</span><span>趣味交互</span></div></div>
+    </a>
+  </div>
+  <div class="note">可以直接选一个，也可以混搭，例如“A 的布局密度 + B 的深色配色”或“C 的排版 + A 的表格”。确定方向后，我会先把它落到 <code>web/src/styles</code> 的设计 token 和 <code>components/ui</code> 基础组件上，再逐个模块铺到全部页面。</div>
+</div>
+</body>
+</html>

@@ -19,28 +19,30 @@ For commercial licensing, please contact support@quantumnous.com
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  ArrowRight,
-  ArrowLeft,
-  ArrowRightLeft,
-  PanelLeftOpen,
-  AlertCircle,
-  ChevronDown,
-  ClipboardPaste,
-  Loader2,
-  Server,
-  Sparkles,
-  Trash2,
-  Copy,
-  FileText,
-  Eraser,
-  Eye,
-  RefreshCw,
-  Code,
-  Route,
-  Settings,
-  SlidersHorizontal,
-  Wand2,
-} from 'lucide-react'
+  SidebarSimpleIcon as PanelLeftOpen,
+  WarningCircleIcon as AlertCircle,
+  ClipboardIcon as ClipboardPaste,
+  HardDrivesIcon as Server,
+  SparkleIcon as Sparkles,
+  TrashIcon as Trash2,
+  CopyIcon as Copy,
+  FileTextIcon as FileText,
+  EraserIcon as Eraser,
+  EyeIcon as Eye,
+  CodeIcon as Code,
+  PathIcon as Route,
+  GearIcon as Settings,
+  SlidersHorizontalIcon as SlidersHorizontal,
+  MagicWandIcon as Wand2,
+} from '@phosphor-icons/react'
+import {
+  ArrowRightIcon as ArrowRight,
+  ArrowLeftIcon as ArrowLeft,
+  ArrowsLeftRightIcon as ArrowRightLeft,
+  CaretDownIcon as ChevronDown,
+  SpinnerGapIcon as Loader2,
+  ArrowsClockwiseIcon as RefreshCw,
+} from '@/components/glyph-icons'
 import {
   type ComponentProps,
   type ReactNode,
@@ -363,7 +365,7 @@ function CardHeading(props: {
           {props.icon}
         </IconBadge>
       )}
-      <h3 className='min-w-0 flex-1 text-sm font-semibold tracking-tight'>
+      <h3 className='font-heading min-w-0 flex-1 text-base font-bold tracking-tight'>
         {props.title}
       </h3>
       {props.status && (
@@ -2489,7 +2491,7 @@ export function ChannelMutateDrawer({
               </Alert>
             )}
             {modelMappingGuardrail.missingSourceModels.length > 0 && (
-              <Alert className='border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-50'>
+              <Alert className='border-warning/30 bg-warning/8 text-warning'>
                 <AlertDescription className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                   <span>
                     {t('Add')}{' '}
@@ -3217,7 +3219,7 @@ export function ChannelMutateDrawer({
                       </>
                     )}
                   {modelMappingGuardrail.exposedTargetModels.length > 0 && (
-                    <Alert className='border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-50'>
+                    <Alert className='border-warning/30 bg-warning/8 text-warning'>
                       <AlertDescription className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                         <span>
                           {t('The mapped upstream model(s)')}{' '}
@@ -3528,7 +3530,7 @@ export function ChannelMutateDrawer({
         )}
 
         {sensitiveLocked && (
-          <Alert className='border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-50'>
+          <Alert className='border-warning/30 bg-warning/8 text-warning'>
             <AlertDescription>
               {t('No permission to perform this action')}
             </AlertDescription>
@@ -4451,7 +4453,7 @@ export function ChannelMutateDrawer({
                       )}
                     </div>
                   </div>
-                  <Alert className='border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-50'>
+                  <Alert className='border-warning/30 bg-warning/8 text-warning'>
                     <AlertDescription>
                       {t(
                         "Disclaimer: Personal use only. Do not distribute or share any credentials. This channel has prerequisites and requires prior setup; use it only if you understand the flow and risks, and comply with OpenAI's terms and policies. Credentials and configuration are for Codex CLI integration only, and are not intended for any other client, platform, or channel."
@@ -4853,7 +4855,7 @@ export function ChannelMutateDrawer({
           )}
 
           {sensitiveLocked && (
-            <Alert className='border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-50'>
+            <Alert className='border-warning/30 bg-warning/8 text-warning'>
               <AlertDescription>
                 {t(
                   'Sensitive channel settings are read-only for your account.'

@@ -16,8 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { CaretRightIcon } from '@/components/glyph-icons'
 import { Reorder } from 'motion/react'
 import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -155,13 +154,10 @@ export function AutoGroupOrderEditor(props: AutoGroupOrderEditorProps) {
           {props.globalOptions.map((option, index) => (
             <li key={option.value} className='flex min-w-0 items-center gap-1'>
               {index > 0 && (
-                <HugeiconsIcon
-                  icon={ArrowRight01Icon}
-                  strokeWidth={2}
+                <CaretRightIcon
                   aria-hidden='true'
                   data-slot='global-auto-order-connector'
-                  className='text-muted-foreground size-3.5 shrink-0'
-                />
+                  className='text-muted-foreground size-3.5 shrink-0' />
               )}
               <span
                 data-slot='global-auto-order-chip'

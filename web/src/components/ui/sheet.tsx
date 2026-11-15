@@ -18,9 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 'use client'
 
+import { XIcon } from '@/components/glyph-icons'
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
-import { Cancel01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 import * as React from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -102,7 +101,7 @@ function SheetContent({
               />
             }
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <XIcon />
             <span className='sr-only'>Close</span>
           </SheetPrimitive.Close>
         )}

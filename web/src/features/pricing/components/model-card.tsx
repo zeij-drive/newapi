@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronRight } from 'lucide-react'
+import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
 import { memo, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -154,9 +154,9 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                       {label}
                     </span>
                   )}
-                  <span className='flex flex-wrap items-baseline gap-x-1 font-mono text-sm font-semibold tabular-nums'>
+                  <span className='font-heading flex flex-wrap items-baseline gap-x-1 text-[15px] font-bold tabular-nums'>
                     <span>{entry.formattedRange ?? entry.formatted}</span>
-                    <span className='text-muted-foreground text-xs font-normal whitespace-nowrap'>
+                    <span className='text-muted-foreground font-sans text-xs font-normal whitespace-nowrap'>
                       {' '}
                       / {unitLabel}
                     </span>
@@ -216,7 +216,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     priceSummary = prices.map((price) => (
       <div key={price.type} className='flex min-w-0 flex-col gap-1'>
         <span className='text-muted-foreground text-xs'>{price.label}</span>
-        <span className='font-mono text-sm font-semibold tabular-nums'>
+        <span className='font-heading text-[15px] font-bold tabular-nums'>
           {formatPrice(
             props.model,
             price.type,
@@ -226,7 +226,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             usdExchangeRate,
             props.selectedGroup
           )}
-          <span className='text-muted-foreground text-xs font-normal'>
+          <span className='text-muted-foreground font-sans text-xs font-normal'>
             {' '}
             / {tokenUnitLabel}
           </span>
@@ -236,7 +236,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   } else {
     priceSummary = (
       <div className='col-span-full flex min-w-0 flex-col gap-1'>
-        <span className='font-mono text-sm font-semibold tabular-nums'>
+        <span className='font-heading text-[15px] font-bold tabular-nums'>
           {formatRequestPrice(
             props.model,
             showRechargePrice,
@@ -244,7 +244,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             usdExchangeRate,
             props.selectedGroup
           )}
-          <span className='text-muted-foreground text-xs font-normal'>
+          <span className='text-muted-foreground font-sans text-xs font-normal'>
             {' '}
             / {t('request')}
           </span>
@@ -254,21 +254,21 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card className='hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
-      <CardHeader className='flex flex-row items-start gap-3'>
+    <Card className='h-full min-w-0 gap-3'>
+      <CardHeader className='border-border/70 flex flex-row items-start gap-3 border-b border-dashed'>
         <div
           aria-hidden
-          className='bg-muted/50 flex size-10 shrink-0 items-center justify-center rounded-lg'
+          className='bg-background ring-border flex size-10 shrink-0 items-center justify-center rounded-lg ring-1'
         >
           {modelIcon || (
-            <span className='text-muted-foreground text-sm font-bold'>
+            <span className='text-muted-foreground font-heading text-base font-bold'>
               {initial}
             </span>
           )}
         </div>
         <div className='min-w-0 flex-1'>
           <h3
-            className='line-clamp-2 font-mono text-[15px] leading-snug font-semibold [overflow-wrap:anywhere]'
+            className='font-heading line-clamp-2 text-base leading-snug font-bold tracking-tight [overflow-wrap:anywhere]'
             title={props.model.model_name}
           >
             {props.model.model_name}

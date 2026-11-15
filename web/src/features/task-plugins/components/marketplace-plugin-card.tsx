@@ -18,15 +18,16 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowUpCircle,
-  CheckCircle2,
-  Download,
-  TriangleAlert,
-} from 'lucide-react'
+  ArrowCircleUpIcon as ArrowUpCircle,
+  CheckCircleIcon as CheckCircle2,
+  DownloadSimpleIcon as Download,
+  WarningIcon as TriangleAlert,
+} from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { getChannelTypeLabel } from '@/features/channels/lib'
 import { resolveLocalizedText } from '@/lib/localized-text'
 
@@ -66,7 +67,7 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
       : null
 
   return (
-    <div className='flex h-full flex-col gap-2.5 rounded-xl border p-3'>
+    <Card className='h-full gap-2.5 p-3'>
       <div className='flex items-start justify-between gap-2'>
         <div className='flex min-w-0 flex-1 items-center gap-2.5'>
           <span className='mt-0.5 shrink-0'>
@@ -81,7 +82,9 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
             )}
           </span>
           <div className='min-w-0'>
-            <div className='truncate text-sm font-medium'>{plugin.name}</div>
+            <div className='font-heading truncate text-base leading-snug font-bold'>
+              {plugin.name}
+            </div>
             <div className='text-muted-foreground truncate font-mono text-xs'>
               {plugin.key}
             </div>
@@ -113,7 +116,9 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
         </div>
         <div className='min-w-0'>
           <div className={labelClass}>{t('Models')}</div>
-          <div className='truncate text-xs'>{plugin.models?.length ?? 0}</div>
+          <div className='truncate text-xs tabular-nums'>
+            {plugin.models?.length ?? 0}
+          </div>
         </div>
       </div>
 
@@ -136,7 +141,7 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
         </div>
       )}
 
-      <div className='mt-auto border-t pt-2'>
+      <div className='mt-auto border-t border-dashed pt-2'>
         <Button
           size='sm'
           variant={
@@ -149,7 +154,7 @@ export function MarketplacePluginCard(props: MarketplacePluginCardProps) {
           {t('Install')}
         </Button>
       </div>
-    </div>
+    </Card>
   )
 }
 

@@ -1,0 +1,364 @@
+/*
+Copyright (C) 2023-2026 QuantumNous
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as
+published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+For commercial licensing, please contact support@quantumnous.com
+*/
+
+/*
+ * Paper (纸感) design layer.
+ *
+ * Global effects that can't live in a single component:
+ *   1. Display typography for headings and title slots.
+ *   2. The animated paper backdrop (<PaperBackdrop />).
+ *   3. The ink-drop click ripple (<InkRipple />) shared by every button.
+ *   4. Motion defaults for native buttons that don't use <Button />.
+ *
+ * Every animation here is disabled under `prefers-reduced-motion: reduce`.
+ * Colors come from tokens in theme.css; named presets remap the `--paper-*`
+ * tokens in theme-presets.css, so nothing here hardcodes the Paper palette.
+ */
+
+/* ── 1. Display typography ────────────────────────────────────────────── */
+@layer base {
+  :is(h1, h2),
+  [data-slot='card-title'],
+  [data-slot='dialog-title'],
+  [data-slot='alert-dialog-title'],
+  [data-slot='sheet-title'],
+  [data-slot='drawer-title'] {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 24%, transparent);
+    color: var(--foreground);
+  }
+}
+
+/* ── 2. Paper backdrop ───────────────────────────────────────────────── */
+.paper-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.paper-backdrop__blob {
+  position: absolute;
+  width: 58vmax;
+  height: 58vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.paper-backdrop__blob--1 {
+  top: -22vmax;
+  left: -14vmax;
+  background: radial-gradient(
+    closest-side,
+    var(--paper-ink-blob-1),
+    transparent 100%
+  );
+  animation: paper-drift-1 46s ease-in-out infinite alternate;
+}
+
+.paper-backdrop__blob--2 {
+  right: -20vmax;
+  bottom: -26vmax;
+  background: radial-gradient(
+    closest-side,
+    var(--paper-ink-blob-2),
+    transparent 100%
+  );
+  animation: paper-drift-2 54s ease-in-out infinite alternate;
+}
+
+.paper-backdrop__blob--3 {
+  top: 28%;
+  left: 42%;
+  width: 40vmax;
+  height: 40vmax;
+  background: radial-gradient(
+    closest-side,
+    var(--paper-ink-blob-3),
+    transparent 100%
+  );
+  animation: paper-drift-3 62s ease-in-out infinite alternate;
+}
+
+/* Faint ledger rules, faded toward the edges so they read as texture. */
+.paper-backdrop__rules {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    var(--paper-rule) 31px 32px
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 35%,
+    #000 30%,
+    transparent 85%
+  );
+}
+
+/* Warm lamp light that trails the pointer; position is eased in JS. */
+.paper-backdrop__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    520px circle at var(--paper-pointer-x, 70%) var(--paper-pointer-y, 20%),
+    var(--paper-glow),
+    transparent 70%
+  );
+  transition: opacity 600ms ease;
+}
+
+.paper-backdrop[data-pointer='idle'] .paper-backdrop__glow {
+  opacity: 0.55;
+}
+
+/* Fibrous grain. Static noise tile — cheap and doesn't shimmer. */
+.paper-backdrop__grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--paper-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.29 0 0 0 0 0.21 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+.dark .paper-backdrop__grain {
+  mix-blend-mode: soft-light;
+}
+
+@keyframes paper-drift-1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12vw, 8vh, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(4vw, 18vh, 0) scale(0.96);
+  }
+}
+
+@keyframes paper-drift-2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-14vw, -10vh, 0) scale(0.94);
+  }
+  100% {
+    transform: translate3d(-6vw, -20vh, 0) scale(1.1);
+  }
+}
+
+@keyframes paper-drift-3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(-18vw, 10vh, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(10vw, -12vh, 0) scale(1);
+  }
+}
+
+/* Translucent desktop sidebar so the backdrop reads through the chrome. */
+[data-slot='sidebar-inner'] {
+  background: color-mix(in oklch, var(--sidebar) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+/* ── 3. Ink-drop ripple ──────────────────────────────────────────────── */
+.ink-ripple-host {
+  position: relative;
+}
+
+.ink-ripple-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    currentColor 0 45%,
+    color-mix(in oklch, currentColor 60%, transparent) 60%,
+    transparent 72%
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+  animation: ink-spread 620ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes ink-spread {
+  0% {
+    opacity: 0.26;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  55% {
+    opacity: 0.18;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ── 4. Motion defaults for every clickable control ──────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* Zero-specificity so any component utility still wins. */
+  :where(
+      button,
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='option'],
+      a[data-slot='button']
+    ):not(:disabled):not([aria-disabled='true']) {
+    transition-property:
+      color, background-color, border-color, box-shadow, opacity, translate,
+      scale, rotate;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  /* Tactile press — native buttons that don't use <Button /> included. */
+  :where(button, [role='button'], a[data-slot='button']):not(
+      :disabled
+    ):not([aria-disabled='true']):not([aria-haspopup]):active {
+    scale: 0.97;
+  }
+
+  /* Inputs settle into focus instead of snapping. */
+  :where(
+    [data-slot='input'],
+    [data-slot='textarea'],
+    [data-slot='select-trigger'],
+    [data-slot='input-group']
+  ) {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+
+  /* Small accent rule under page titles draws in on mount. */
+  .paper-title-rule {
+    transform-origin: left center;
+    animation: paper-rule-draw 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 120ms both;
+  }
+
+  /* Sparklines ink themselves in: pathLength=1 lets one dash cover the line. */
+  .paper-sparkline__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: paper-ink-line 1.4s cubic-bezier(0.45, 0.05, 0.25, 1) 200ms
+      forwards;
+  }
+  .paper-sparkline__area {
+    opacity: 0;
+    animation: paper-fade-in 900ms ease-out 700ms forwards;
+  }
+
+  /* Auth cover signature: the pen stroke writes itself once. */
+  .paper-signature path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: paper-ink-line 2.2s cubic-bezier(0.55, 0.1, 0.3, 1) 500ms
+      forwards;
+  }
+
+  /* Gentle stagger for direct children opting in via `.paper-stagger`. */
+  .paper-stagger > * {
+    animation: paper-rise 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+  .paper-stagger > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .paper-stagger > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .paper-stagger > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .paper-stagger > :nth-child(5) {
+    animation-delay: 200ms;
+  }
+  .paper-stagger > :nth-child(n + 6) {
+    animation-delay: 250ms;
+  }
+}
+
+@keyframes paper-rule-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes paper-ink-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes paper-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes paper-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-backdrop__blob,
+  .paper-sparkline__line,
+  .paper-sparkline__area,
+  .ink-ripple,
+  .paper-title-rule,
+  .paper-stagger > * {
+    animation: none !important;
+  }
+  .ink-ripple {
+    display: none;
+  }
+}

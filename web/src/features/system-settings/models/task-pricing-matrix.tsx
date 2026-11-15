@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AlertTriangle, ChevronDown, PaintBucket } from 'lucide-react'
+import {
+  WarningIcon as AlertTriangle,
+  PaintBucketIcon as PaintBucket,
+} from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDown } from '@/components/glyph-icons'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -363,7 +367,7 @@ function TaskMatrixTable(props: TaskMatrixTableProps) {
                     <TooltipTrigger
                       render={
                         <span
-                          className='inline-flex cursor-help text-amber-600 dark:text-amber-400'
+                          className='inline-flex cursor-help text-warning'
                           tabIndex={0}
                         />
                       }
@@ -428,7 +432,7 @@ function TaskMatrixGroup(props: TaskMatrixGroupProps) {
             {t('{{count}} combinations', { count: props.entries.length })}
           </span>
           {!props.allRowsFree && freeCount > 0 ? (
-            <span className='inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400'>
+            <span className='inline-flex items-center gap-1 text-xs text-warning'>
               <AlertTriangle aria-hidden='true' />
               {freeCount}
               <span className='sr-only'>
@@ -510,7 +514,7 @@ export function TaskPricingMatrix(props: TaskPricingMatrixProps) {
     <TooltipProvider>
       <div ref={containerRef} className='flex flex-col gap-3'>
         {allRowsFree ? (
-          <Alert className='border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'>
+          <Alert className='border-warning/40 bg-warning/10 text-warning'>
             <AlertTriangle aria-hidden='true' />
             <AlertDescription className='text-xs text-current'>
               {t(

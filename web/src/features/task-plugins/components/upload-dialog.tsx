@@ -17,7 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, CircleCheck, Power, Upload } from 'lucide-react'
+import {
+  WarningIcon as AlertTriangle,
+  CheckCircleIcon as CircleCheck,
+  PowerIcon as Power,
+  UploadSimpleIcon as Upload,
+} from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

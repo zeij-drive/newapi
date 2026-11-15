@@ -24,7 +24,8 @@ import type {
   SortingState,
   Row,
 } from '@tanstack/react-table'
-import { Eye, EyeOff, RefreshCw } from 'lucide-react'
+import { EyeIcon as Eye, EyeSlashIcon as EyeOff } from '@phosphor-icons/react'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useState, useMemo, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 

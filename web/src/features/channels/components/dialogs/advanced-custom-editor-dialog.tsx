@@ -17,23 +17,25 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  ArrowDown,
-  ArrowDownToLine,
-  ArrowRight,
-  ArrowUp,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  CircleDollarSign,
-  Code2,
-  Info,
-  ListTree,
-  Plus,
-  Send,
-  Shuffle,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react'
+  CurrencyCircleDollarIcon as CircleDollarSign,
+  CodeSimpleIcon as Code2,
+  InfoIcon as Info,
+  TreeStructureIcon as ListTree,
+  PaperPlaneTiltIcon as Send,
+  ShuffleIcon as Shuffle,
+  TrashIcon as Trash2,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
+import {
+  ArrowDownIcon as ArrowDown,
+  ArrowLineDownIcon as ArrowDownToLine,
+  ArrowRightIcon as ArrowRight,
+  ArrowUpIcon as ArrowUp,
+  CheckIcon as Check,
+  CaretDownIcon as ChevronDown,
+  CaretRightIcon as ChevronRight,
+  PlusIcon as Plus,
+} from '@/components/glyph-icons'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

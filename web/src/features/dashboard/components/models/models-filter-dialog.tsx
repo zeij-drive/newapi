@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Filter, RotateCcw, Calendar, Search } from 'lucide-react'
+import {
+  FunnelIcon as Filter,
+  CalendarIcon as Calendar,
+  MagnifyingGlassIcon as Search,
+} from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon as RotateCcw } from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

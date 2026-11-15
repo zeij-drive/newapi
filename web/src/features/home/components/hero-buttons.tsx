@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRightIcon as ArrowRight } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -34,7 +34,7 @@ export function HeroButtons({ isAuthenticated }: HeroButtonsProps) {
   if (isAuthenticated) {
     return (
       <Button size='lg' render={<Link to='/dashboard' />}>
-        {t('Go to Dashboard')} <ArrowRight className='ml-2 h-5 w-5' />
+        {t('Open dashboard')} <ArrowRight className='ml-2 h-5 w-5' />
       </Button>
     )
   }

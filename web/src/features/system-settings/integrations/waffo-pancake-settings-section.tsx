@@ -28,6 +28,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { handleServerError } from '@/lib/handle-server-error'
 
+import { SettingsGroupHeading } from '../components/settings-section'
 import { removeTrailingSlash } from './utils'
 import {
   type CatalogStore,
@@ -374,28 +375,27 @@ export function WaffoPancakeSettingsSection({
 
   return (
     <div className='space-y-4 pt-4'>
-      <div>
-        <h3 className='text-lg font-medium'>{t('Waffo Pancake MoR')}</h3>
-        <p className='text-muted-foreground text-sm'>
-          {t(
-            'Start collecting payments globally without registering a company. Built for indie developers, OPC sole proprietorships, and startups. Waffo Pancake acts as your Merchant of Record, taking on the compliance burden of global payment collection — consumption tax, invoicing, subscription management, refunds, and chargebacks. Solo developers can launch fast and stay focused on product instead of compliance. Onboard in minutes — one prompt to a full integration.'
-          )}
-        </p>
-      </div>
+      <SettingsGroupHeading
+        as='h3'
+        title={t('Waffo Pancake MoR')}
+        description={t(
+          'Start collecting payments globally without registering a company. Built for indie developers, OPC sole proprietorships, and startups. Waffo Pancake acts as your Merchant of Record, taking on the compliance burden of global payment collection — consumption tax, invoicing, subscription management, refunds, and chargebacks. Solo developers can launch fast and stay focused on product instead of compliance. Onboard in minutes — one prompt to a full integration.'
+        )}
+      />
       <div className='grid min-w-0 gap-x-5 gap-y-4 lg:grid-cols-2'>
         {/* Blue box — webhook configuration only. */}
-        <div className='rounded-md bg-blue-50 p-4 text-sm text-blue-900 lg:col-span-2 dark:bg-blue-950 dark:text-blue-100'>
+        <div className='rounded-md bg-info/8 p-4 text-sm text-info lg:col-span-2'>
           <p className='mb-2 font-medium'>{t('Webhook Configuration:')}</p>
           <ul className='list-inside list-disc space-y-1'>
             <li>
               {t('Webhook URL (Test):')}{' '}
-              <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+              <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
                 {'<ServerAddress>/api/waffo-pancake/webhook/test'}
               </code>
             </li>
             <li>
               {t('Webhook URL (Production):')}{' '}
-              <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+              <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
                 {'<ServerAddress>/api/waffo-pancake/webhook/prod'}
               </code>
             </li>
@@ -460,12 +460,10 @@ export function WaffoPancakeSettingsSection({
           to wonder which field belongs to which intent.
         */}
         <div className='space-y-4 pt-2 lg:col-span-2'>
-          <div>
-            <h4 className='font-medium'>
-              {t('Bind a Pancake store + product')}
-            </h4>
-            <p className='text-muted-foreground text-xs'>{bindStatusMessage}</p>
-          </div>
+          <SettingsGroupHeading
+            title={t('Bind a Pancake store + product')}
+            description={bindStatusMessage}
+          />
 
           {/*
               Operator-facing explainer: why only ONE store + product needs
@@ -473,7 +471,7 @@ export function WaffoPancakeSettingsSection({
               for. Subscriptions reuse the same Store but get their own
               per-plan product, configured in the Subscriptions admin.
             */}
-          <div className='rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100'>
+          <div className='rounded-md border border-info/30 bg-info/8 p-3 text-xs text-info'>
             <p className='mb-1 font-medium'>
               {t('Why only one store + product?')}
             </p>

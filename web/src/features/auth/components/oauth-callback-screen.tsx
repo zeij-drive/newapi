@@ -16,7 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Loader2, Send, Shield, UserRound, type LucideIcon } from 'lucide-react'
+import {
+  PaperPlaneTiltIcon as Send,
+  ShieldIcon as Shield,
+  UserCircleIcon as UserRound,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SiGithub, SiLinux, SiWechat } from 'react-icons/si'

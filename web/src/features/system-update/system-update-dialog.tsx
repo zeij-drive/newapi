@@ -123,16 +123,16 @@ export function SystemUpdateDialog(props: SystemUpdateDialogProps) {
         </>
       }
     >
-      <dl className='grid min-w-0 gap-3 text-sm sm:grid-cols-2'>
+      <dl className='border-t-foreground border-b-border grid min-w-0 gap-3 border-t-2 border-b py-3 text-sm sm:grid-cols-2'>
         <div className='min-w-0'>
           <dt className='text-muted-foreground'>{t('Current version')}</dt>
-          <dd className='font-medium break-all'>
+          <dd className='font-heading text-base font-bold break-all tabular-nums'>
             {update.currentVersion || t('Unknown version')}
           </dd>
         </div>
         <div className='min-w-0'>
           <dt className='text-muted-foreground'>{t('Latest version')}</dt>
-          <dd className='flex flex-wrap items-center gap-2 font-medium break-all'>
+          <dd className='font-heading flex flex-wrap items-center gap-2 text-base font-bold break-all tabular-nums'>
             {release?.tag_name || t('Unknown')}
             {isPrerelease && (
               <Badge variant='warning'>{t('Pre-release')}</Badge>

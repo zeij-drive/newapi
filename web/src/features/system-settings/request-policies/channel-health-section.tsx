@@ -56,7 +56,10 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
-import { SettingsSection } from '../components/settings-section'
+import {
+  SettingsGroupHeading,
+  SettingsSection,
+} from '../components/settings-section'
 import { useResetForm } from '../hooks/use-reset-form'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 import type { HealthSettings } from './defaults'
@@ -320,9 +323,7 @@ export function ChannelHealthSection({
           />
 
           <div className='flex min-w-0 flex-col gap-4'>
-            <h4 className='text-sm font-medium'>
-              {t('Channel health checks')}
-            </h4>
+            <SettingsGroupHeading title={t('Channel health checks')} />
             <SettingsFormGrid>
               <SettingsControlGroup>
                 <FormField
@@ -489,7 +490,7 @@ export function ChannelHealthSection({
           <Separator />
 
           <div className='flex min-w-0 flex-col gap-4'>
-            <h4 className='text-sm font-medium'>{t('Auto-disable rules')}</h4>
+            <SettingsGroupHeading title={t('Auto-disable rules')} />
             <SettingsFormGrid>
               <FormField
                 control={form.control}

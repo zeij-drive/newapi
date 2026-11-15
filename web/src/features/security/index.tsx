@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Link2 } from 'lucide-react'
+import { LinkSimpleIcon as Link2 } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,6 +39,23 @@ import { LoginSessionsCard } from './components/login-sessions-card'
 import { PasskeyCard } from './components/passkey-card'
 import { PrivacyCard } from './components/privacy-card'
 import { TwoFACard } from './components/two-fa-card'
+
+/**
+ * Paper-style section heading (serif title ruled off from its content). Kept
+ * local so each block stays a labelled landmark via `aria-labelledby`.
+ */
+function SecurityHeading(props: { id: string; children: ReactNode }) {
+  return (
+    <div className='border-border border-b pb-2.5'>
+      <h3
+        id={props.id}
+        className='font-heading truncate text-lg font-bold tracking-tight'
+      >
+        {props.children}
+      </h3>
+    </div>
+  )
+}
 
 export function Security() {
   const { t } = useTranslation()
@@ -73,15 +90,15 @@ export function Security() {
     )
   } else {
     content = (
-      <div className='grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start'>
-        <div className='min-w-0 space-y-4 sm:space-y-6'>
+      <div className='grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start xl:gap-10'>
+        <div className='min-w-0 space-y-8 sm:space-y-10'>
           <section
             aria-labelledby='security-authentication'
             className='space-y-3'
           >
-            <h3 id='security-authentication' className='text-sm font-semibold'>
+            <SecurityHeading id='security-authentication'>
               {t('Login & Authentication')}
-            </h3>
+            </SecurityHeading>
             <AccountActionCard
               action='password'
               username={profile.username}
@@ -100,35 +117,35 @@ export function Security() {
               <AccountBindings profile={profile} onUpdate={refreshProfile} />
             </TitledCard>
           </section>
-          <section aria-labelledby='security-access' className='space-y-4'>
-            <h3 id='security-access' className='text-sm font-semibold'>
+          <section aria-labelledby='security-access' className='space-y-3'>
+            <SecurityHeading id='security-access'>
               {t('Sessions & Access')}
-            </h3>
+            </SecurityHeading>
             <LoginSessionsCard />
             <AccessTokensCard />
           </section>
-          <section aria-labelledby='security-account' className='space-y-4'>
-            <h3 id='security-account' className='text-sm font-semibold'>
+          <section aria-labelledby='security-account' className='space-y-3'>
+            <SecurityHeading id='security-account'>
               {t('Account Actions')}
-            </h3>
+            </SecurityHeading>
             <AccountActionCard action='delete' username={profile.username} />
           </section>
         </div>
         <aside
           aria-labelledby='security-verification'
-          className='min-w-0 space-y-4 sm:space-y-6 xl:sticky xl:top-0'
+          className='min-w-0 space-y-8 sm:space-y-10 xl:sticky xl:top-0'
         >
           <div className='space-y-3'>
-            <h3 id='security-verification' className='text-sm font-semibold'>
+            <SecurityHeading id='security-verification'>
               {t('Security verification')}
-            </h3>
+            </SecurityHeading>
             <PasskeyCard loading={loading} />
             <TwoFACard loading={loading} />
           </div>
-          <section aria-labelledby='security-privacy' className='space-y-4'>
-            <h3 id='security-privacy' className='text-sm font-semibold'>
+          <section aria-labelledby='security-privacy' className='space-y-3'>
+            <SecurityHeading id='security-privacy'>
               {t('Privacy')}
-            </h3>
+            </SecurityHeading>
             <PrivacyCard profile={profile} onUpdate={refreshProfile} />
           </section>
         </aside>

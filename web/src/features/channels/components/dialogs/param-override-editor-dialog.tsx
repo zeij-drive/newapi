@@ -17,14 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  GripVertical,
-  Plus,
-  Search,
-  Trash2,
-} from 'lucide-react'
+  CopyIcon as Copy,
+  MagnifyingGlassIcon as Search,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import {
+  CaretDownIcon as ChevronDown,
+  CaretUpIcon as ChevronUp,
+  DotsSixVerticalIcon as GripVertical,
+  PlusIcon as Plus,
+} from '@/components/glyph-icons'
 import {
   type DragEvent,
   type KeyboardEvent,
@@ -580,19 +582,19 @@ const getOperationSummary = (
 
 const getModeTagTailwind = (mode: string): string => {
   if (mode.includes('header')) {
-    return 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/20'
+    return 'bg-info/15 text-info border-info/20'
   }
   if (mode.includes('replace') || mode.includes('trim')) {
-    return 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20'
+    return 'bg-chart-5/15 text-chart-5 border-chart-5/20'
   }
   if (mode.includes('copy') || mode.includes('move')) {
-    return 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20'
+    return 'bg-info/15 text-info border-info/20'
   }
   if (mode.includes('error') || mode.includes('prune')) {
-    return 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/20'
+    return 'bg-destructive/15 text-destructive border-destructive/20'
   }
   if (mode.includes('sync')) {
-    return 'bg-green-500/15 text-green-700 dark:text-green-300 border-green-500/20'
+    return 'bg-success/15 text-success border-success/20'
   }
   return 'bg-muted text-muted-foreground'
 }

@@ -17,8 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
+import { PencilSimpleIcon as Pencil } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
-import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -304,7 +304,7 @@ export function UsersMutateDrawer({
             >
               {/* Basic Information */}
               <SideDrawerSection>
-                <h3 className='text-sm font-medium'>
+                <h3 className='font-heading text-sm font-semibold'>
                   {t('Basic Information')}
                 </h3>
 
@@ -413,7 +413,9 @@ export function UsersMutateDrawer({
               {/* Group & Quota Settings (Update only) */}
               {isUpdate && (
                 <SideDrawerSection>
-                  <h3 className='text-sm font-medium'>{t('Group & Quota')}</h3>
+                  <h3 className='font-heading text-sm font-semibold'>
+                    {t('Group & Quota')}
+                  </h3>
 
                   <FormField
                     control={form.control}
@@ -503,7 +505,7 @@ export function UsersMutateDrawer({
                 targetIsAdmin &&
                 permissionCatalog.resources.length > 0 && (
                   <SideDrawerSection>
-                    <h3 className='text-sm font-medium'>
+                    <h3 className='font-heading text-sm font-semibold'>
                       {t('Admin Permissions')}
                     </h3>
                     <p className='text-muted-foreground text-xs'>
@@ -552,7 +554,7 @@ export function UsersMutateDrawer({
               {/* Binding Information (Read-only) */}
               {isUpdate && (
                 <SideDrawerSection>
-                  <h3 className='text-sm font-medium'>
+                  <h3 className='font-heading text-sm font-semibold'>
                     {t('Binding Information')}
                   </h3>
                   <p className='text-muted-foreground text-xs'>

@@ -16,15 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { CopyIcon as Copy, WarningIcon as AlertTriangle } from '@phosphor-icons/react'
 import {
-  Copy,
-  Check,
-  RefreshCw,
-  ChevronDown,
-  ChevronUp,
-  RotateCcw,
-  AlertTriangle,
-} from 'lucide-react'
+  CheckIcon as Check,
+  ArrowsClockwiseIcon as RefreshCw,
+  CaretDownIcon as ChevronDown,
+  CaretUpIcon as ChevronUp,
+  ArrowCounterClockwiseIcon as RotateCcw,
+} from '@/components/glyph-icons'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -436,7 +435,7 @@ const percentTextClassName: Record<
   grey: 'text-muted-foreground',
   indigo: 'text-chart-1',
   'light-blue': 'text-info',
-  'light-green': 'text-emerald-500 dark:text-emerald-300',
+  'light-green': 'text-success',
   lime: 'text-chart-3',
   orange: 'text-warning',
   pink: 'text-chart-5',
@@ -1103,7 +1102,7 @@ export function CodexUsageDialog({
     >
       <div className='flex flex-col gap-4'>
         {errorMessage && (
-          <div className='rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-400'>
+          <div className='rounded-lg border border-destructive/30 bg-destructive/8 px-4 py-3 text-sm text-destructive'>
             {errorMessage}
           </div>
         )}

@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { RotateCcw, Save } from 'lucide-react'
+import { FloppyDiskIcon as Save } from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon as RotateCcw } from '@/components/glyph-icons'
 import {
   createContext,
   useContext,

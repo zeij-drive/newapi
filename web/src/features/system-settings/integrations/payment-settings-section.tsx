@@ -18,7 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Code2, Eye, ShieldAlert } from 'lucide-react'
+import {
+  CodeSimpleIcon as Code2,
+  EyeIcon as Eye,
+  ShieldWarningIcon as ShieldAlert,
+} from '@phosphor-icons/react'
 import * as React from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -56,7 +60,10 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
-import { SettingsSection } from '../components/settings-section'
+import {
+  SettingsGroupHeading,
+  SettingsSection,
+} from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 import { AmountDiscountVisualEditor } from './amount-discount-visual-editor'
@@ -892,14 +899,13 @@ export function PaymentSettingsSection({
 
             <TabsContent value='general' className={paymentTabContentClassName}>
               <div className='space-y-4'>
-                <div>
-                  <h3 className='text-lg font-medium'>
-                    {t('General Settings')}
-                  </h3>
-                  <p className='text-muted-foreground text-sm'>
-                    {t('Shared configuration for all payment gateways')}
-                  </p>
-                </div>
+                <SettingsGroupHeading
+                  as='h3'
+                  title={t('General Settings')}
+                  description={t(
+                    'Shared configuration for all payment gateways'
+                  )}
+                />
 
                 <div className='grid gap-6 md:grid-cols-2'>
                   <FormField
@@ -1139,12 +1145,11 @@ export function PaymentSettingsSection({
 
             <TabsContent value='epay' className={paymentTabContentClassName}>
               <div className='space-y-4'>
-                <div>
-                  <h3 className='text-lg font-medium'>{t('Epay Gateway')}</h3>
-                  <p className='text-muted-foreground text-sm'>
-                    {t('Configuration for Epay payment integration')}
-                  </p>
-                </div>
+                <SettingsGroupHeading
+                  as='h3'
+                  title={t('Epay Gateway')}
+                  description={t('Configuration for Epay payment integration')}
+                />
 
                 <Alert>
                   <ShieldAlert className='h-4 w-4' />
@@ -1189,31 +1194,32 @@ export function PaymentSettingsSection({
 
             <TabsContent value='stripe' className={paymentTabContentClassName}>
               <div className='space-y-4'>
-                <div>
-                  <h3 className='text-lg font-medium'>{t('Stripe Gateway')}</h3>
-                  <p className='text-muted-foreground text-sm'>
-                    {t('Configuration for Stripe payment integration')}
-                  </p>
-                </div>
+                <SettingsGroupHeading
+                  as='h3'
+                  title={t('Stripe Gateway')}
+                  description={t(
+                    'Configuration for Stripe payment integration'
+                  )}
+                />
 
-                <div className='rounded-md bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100'>
+                <div className='rounded-md bg-info/8 p-4 text-sm text-info'>
                   <p className='mb-2 font-medium'>
                     {t('Webhook Configuration:')}
                   </p>
                   <ul className='list-inside list-disc space-y-1'>
                     <li>
                       {t('Webhook URL:')}{' '}
-                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
                         {'<ServerAddress>/api/stripe/webhook'}
                       </code>
                     </li>
                     <li>
                       {t('Required events:')}{' '}
-                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
                         {t('checkout.session.completed')}
                       </code>{' '}
                       {t('and')}{' '}
-                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
                         {t('checkout.session.expired')}
                       </code>
                     </li>
@@ -1381,21 +1387,20 @@ export function PaymentSettingsSection({
 
             <TabsContent value='creem' className={paymentTabContentClassName}>
               <div className='space-y-4'>
-                <div>
-                  <h3 className='text-lg font-medium'>{t('Creem Gateway')}</h3>
-                  <p className='text-muted-foreground text-sm'>
-                    {t('Configuration for Creem payment integration')}
-                  </p>
-                </div>
+                <SettingsGroupHeading
+                  as='h3'
+                  title={t('Creem Gateway')}
+                  description={t('Configuration for Creem payment integration')}
+                />
 
-                <div className='rounded-md bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100'>
+                <div className='rounded-md bg-info/8 p-4 text-sm text-info'>
                   <p className='mb-2 font-medium'>
                     {t('Webhook Configuration:')}
                   </p>
                   <ul className='list-inside list-disc space-y-1'>
                     <li>
                       {t('Webhook URL:')}{' '}
-                      <code className='rounded bg-blue-100 px-1 py-0.5 text-xs dark:bg-blue-900'>
+                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
                         {'<ServerAddress>/api/creem/webhook'}
                       </code>
                     </li>

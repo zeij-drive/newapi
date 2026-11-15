@@ -69,7 +69,7 @@ export function useTopNavLinks(): TopNavLink[] {
 
   // Console -> /dashboard (new console path)
   if (modules?.console !== false) {
-    links.push({ title: t('Console'), href: '/dashboard' })
+    links.push({ title: t('Open dashboard'), href: '/dashboard' })
   }
 
   // Infinite canvas is available to every authenticated user.

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>方案 B · 极光（玻璃科技）</title>
+<style>
+  :root {
+    --bg: #eef0f8; --glass: rgba(255,255,255,.62); --glass-2: rgba(255,255,255,.8); --stroke: rgba(15,23,42,.08); --stroke-2: rgba(15,23,42,.14);
+    --text: #0f172a; --muted: #5b6478; --faint: #8a93a6;
+    --v: #7c3aed; --c: #0891b2; --p: #db2777;
+    --grad: linear-gradient(135deg, #7c3aed, #2563eb 50%, #06b6d4);
+    --ok: #059669; --warn: #d97706; --bad: #e11d48;
+    --blob-a: rgba(124,58,237,.25); --blob-b: rgba(6,182,212,.22); --blob-c: rgba(219,39,119,.15);
+    --font: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  }
+  .dark {
+    --bg: #07070d; --glass: rgba(255,255,255,.045); --glass-2: rgba(255,255,255,.08); --stroke: rgba(255,255,255,.08); --stroke-2: rgba(255,255,255,.16);
+    --text: #eef0ff; --muted: #9aa0bd; --faint: #646a88;
+    --v: #a78bfa; --c: #22d3ee; --p: #f472b6;
+    --grad: linear-gradient(135deg, #8b5cf6, #3b82f6 50%, #22d3ee);
+    --ok: #34d399; --warn: #fbbf24; --bad: #fb7185;
+    --blob-a: rgba(139,92,246,.35); --blob-b: rgba(34,211,238,.22); --blob-c: rgba(244,114,182,.18);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 var(--font); color: var(--text); background: var(--bg); min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(600px 420px at 12% 8%, var(--blob-a), transparent 70%), radial-gradient(520px 400px at 88% 18%, var(--blob-b), transparent 70%), radial-gradient(640px 480px at 60% 100%, var(--blob-c), transparent 70%); }
+  body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(var(--stroke) 1px, transparent 1px), linear-gradient(90deg, var(--stroke) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%); }
+  a { color: inherit; text-decoration: none; }
+  .ic { width: 17px; height: 17px; flex: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .glass { background: var(--glass); border: 1px solid var(--stroke); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border-radius: 20px; }
+  .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 16px; padding: 16px; min-height: 100vh; }
+  aside { position: sticky; top: 16px; height: calc(100vh - 32px); display: flex; flex-direction: column; padding: 14px 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; font-weight: 700; font-size: 16px; letter-spacing: .01em; }
+  .logo { width: 30px; height: 30px; border-radius: 10px; background: var(--grad); display: grid; place-items: center; color: #fff; font-weight: 800; box-shadow: 0 6px 20px -6px var(--v); }
+  nav { overflow: auto; flex: 1; scrollbar-width: none; }
+  .nav-label { font-size: 11px; letter-spacing: .12em; color: var(--faint); padding: 12px 12px 6px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; color: var(--muted); font-size: 13.5px; position: relative; transition: .15s; }
+  .nav-item:hover { color: var(--text); background: var(--glass-2); }
+  .nav-item.active { color: var(--text); background: linear-gradient(90deg, color-mix(in srgb, var(--v) 22%, transparent), transparent); }
+  .nav-item.active::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--grad); box-shadow: 0 0 12px var(--v); }
+  .nav-item.active .ic { color: var(--v); }
+  .quota { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--glass-2); border: 1px solid var(--stroke); font-size: 12px; color: var(--muted); }
+  .quota b { display: block; font-size: 18px; color: var(--text); margin: 2px 0 8px; }
+  .meter { height: 6px; border-radius: 9px; background: var(--stroke); overflow: hidden; } .meter span { display: block; height: 100%; width: 64%; background: var(--grad); }
+
+  .main { min-width: 0; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 20px; margin-bottom: 20px; position: sticky; top: 16px; z-index: 5; }
+  .crumb { color: var(--muted); font-size: 13px; } .crumb b { color: var(--text); font-weight: 600; }
+  .search { margin-left: auto; display: flex; align-items: center; gap: 8px; width: 300px; height: 36px; padding: 0 12px; border-radius: 12px; background: var(--glass-2); border: 1px solid var(--stroke); color: var(--faint); font-size: 13px; }
+  kbd { margin-left: auto; font: 11px var(--mono); padding: 1px 6px; border-radius: 6px; border: 1px solid var(--stroke-2); }
+  .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--stroke); background: var(--glass-2); color: var(--muted); cursor: pointer; position: relative; }
+  .icon-btn:hover { color: var(--text); border-color: var(--stroke-2); }
+  .dot { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--p); box-shadow: 0 0 8px var(--p); }
+  .avatar { width: 36px; height: 36px; border-radius: 12px; background: conic-gradient(from 200deg, #8b5cf6, #22d3ee, #f472b6, #8b5cf6); padding: 2px; } .avatar span { display: block; width: 100%; height: 100%; border-radius: 10px; background: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+
+  .hero { display: flex; align-items: flex-end; gap: 16px; margin: 4px 4px 20px; }
+  h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .hero p { margin: 4px 0 0; color: var(--muted); }
+  .hero .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--glass); border: 1px solid var(--stroke); }
+  .seg button { border: 0; background: none; color: var(--muted); padding: 5px 12px; border-radius: 9px; font: 500 12.5px var(--font); cursor: pointer; }
+  .seg button.on { color: var(--text); background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--stroke-2); }
+
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 12px; font: 600 13px var(--font); border: 1px solid var(--stroke); background: var(--glass-2); color: var(--text); cursor: pointer; }
+  .btn.primary { border: 0; color: #fff; background: var(--grad); box-shadow: 0 8px 24px -8px var(--v), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+  .btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12px; border-radius: 9px; }
+
+  .notice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 20px; border-radius: 16px; position: relative; overflow: hidden; }
+  .notice::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--v) 18%, transparent), transparent 60%); pointer-events: none; }
+  .notice .pill { position: relative; font-size: 11px; font-weight: 700; color: #fff; background: var(--grad); padding: 3px 10px; border-radius: 99px; }
+  .notice .actions { margin-left: auto; display: flex; gap: 8px; position: relative; }
+
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+  .kpi { padding: 18px; position: relative; overflow: hidden; }
+  .kpi .chip { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff; margin-bottom: 14px; }
+  .kpi .label { color: var(--muted); font-size: 12.5px; }
+  .kpi .value { font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin: 2px 0 6px; }
+  .kpi .value small { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .kpi .glow { position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; border-radius: 50%; filter: blur(30px); opacity: .45; }
+  .delta { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+  .up { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); } .down { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+  .foot { font-size: 12px; color: var(--faint); margin-left: 6px; }
+
+  .row2 { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px 0; }
+  .card-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-head .sub { color: var(--faint); font-size: 12px; }
+  .card-head .right { margin-left: auto; display: flex; gap: 8px; }
+  .card-body { padding: 16px 18px 18px; }
+  .chart { width: 100%; height: 230px; display: block; }
+  .chart .gl { stroke: var(--stroke); }
+  .chart text { fill: var(--faint); font: 11px var(--font); }
+
+  .donut-wrap { display: flex; align-items: center; gap: 20px; }
+  .donut { width: 150px; height: 150px; border-radius: 50%; flex: none; position: relative;
+    background: conic-gradient(#8b5cf6 0 42%, #3b82f6 0 70%, #22d3ee 0 86%, #f472b6 0 95%, var(--stroke-2) 0); mask: radial-gradient(circle, transparent 52px, #000 53px); -webkit-mask: radial-gradient(circle, transparent 52px, #000 53px); }
+  .donut-center { position: absolute; width: 150px; height: 150px; display: grid; place-items: center; text-align: center; pointer-events: none; }
+  .donut-center b { font-size: 20px; display: block; } .donut-center span { font-size: 11px; color: var(--muted); }
+  .mlist { flex: 1; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+  .mlist div { display: flex; align-items: center; gap: 8px; } .mlist i { width: 8px; height: 8px; border-radius: 3px; } .mlist code { font-family: var(--mono); font-size: 12px; } .mlist span { margin-left: auto; color: var(--muted); }
+
+  .row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 10px; align-items: end; padding: 8px 18px 0; }
+  .pod { text-align: center; padding: 14px 8px 12px; border-radius: 16px 16px 6px 6px; border: 1px solid var(--stroke); background: var(--glass-2); position: relative; }
+  .pod .av { width: 44px; height: 44px; margin: -36px auto 8px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; border: 3px solid var(--bg); }
+  .pod b { display: block; font-size: 13px; } .pod span { font-size: 11.5px; color: var(--muted); display: block; }
+  .pod em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+  .pod.p1 { padding-top: 22px; background: linear-gradient(180deg, rgba(251,191,36,.18), var(--glass-2)); border-color: rgba(251,191,36,.35); }
+  .pod.p1 .av { width: 54px; height: 54px; margin-top: -48px; background: linear-gradient(135deg, #fde68a, #f59e0b); box-shadow: 0 0 24px rgba(251,191,36,.5); }
+  .pod.p1 em { background: rgba(251,191,36,.2); color: #f59e0b; }
+  .pod.p2 .av { background: linear-gradient(135deg, #e2e8f0, #94a3b8); } .pod.p2 em { background: rgba(148,163,184,.2); color: var(--muted); }
+  .pod.p3 .av { background: linear-gradient(135deg, #fdba74, #ea580c); } .pod.p3 em { background: rgba(234,88,12,.16); color: #f97316; }
+  .crown { position: absolute; top: -66px; left: 50%; transform: translateX(-50%); font-size: 18px; }
+  .rest { list-style: none; margin: 12px 0 0; padding: 0 18px; }
+  .rest li { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .rest li span:first-child { color: var(--faint); width: 16px; } .rest li span:last-child { margin-left: auto; color: var(--muted); }
+  .settle { margin: 6px 18px 16px; padding: 10px 12px; border-radius: 12px; background: var(--glass-2); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 13px; }
+  th { text-align: left; color: var(--faint); font-weight: 500; font-size: 12px; padding: 4px 14px; }
+  td { padding: 12px 14px; background: var(--glass-2); border-top: 1px solid var(--stroke); border-bottom: 1px solid var(--stroke); }
+  td:first-child { border-left: 1px solid var(--stroke); border-radius: 12px 0 0 12px; } td:last-child { border-right: 1px solid var(--stroke); border-radius: 0 12px 12px 0; }
+  .ch { display: flex; gap: 10px; align-items: center; } .ch span { display: block; font-size: 11.5px; color: var(--faint); }
+  .prov { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; }
+  .st { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; }
+  .st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+  .s-ok { color: var(--ok); } .s-warn { color: var(--warn); } .s-bad { color: var(--bad); }
+  .spark { display: flex; gap: 2px; align-items: flex-end; height: 18px; } .spark i { width: 4px; border-radius: 2px; background: var(--grad); }
+
+  .controls { margin-top: 16px; } .controls .card-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .input { height: 36px; width: 230px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--stroke); background: var(--glass-2); color: var(--text); font: 13px var(--font); }
+  .input:focus { outline: none; border-color: var(--v); box-shadow: 0 0 0 4px color-mix(in srgb, var(--v) 20%, transparent); }
+  .switch { width: 40px; height: 22px; border-radius: 99px; background: var(--grad); position: relative; box-shadow: 0 0 14px -2px var(--v); } .switch::after { content: ""; position: absolute; top: 3px; left: 21px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .tag { font-size: 12px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--stroke-2); color: var(--muted); }
+  .tag.v { color: var(--v); border-color: color-mix(in srgb, var(--v) 40%, transparent); background: color-mix(in srgb, var(--v) 10%, transparent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="glass">
+    <div class="brand"><div class="logo">N</div>New API</div>
+    <nav data-nav></nav>
+    <div class="quota">本月额度使用<b class="num">¥8,412 <small style="font-size:12px;color:var(--faint)">/ ¥13,000</small></b><div class="meter"><span></span></div></div>
+  </aside>
+  <div class="main">
+    <header class="glass">
+      <div class="crumb">常规 / <b>数据看板</b></div>
+      <div class="search"><i data-icon="search"></i>搜索或输入命令…<kbd>Ctrl K</kbd></div>
+      <button class="icon-btn" aria-label="通知"><i data-icon="bell"></i><span class="dot"></span></button>
+      <button class="icon-btn" data-theme-toggle></button>
+      <div class="avatar"><span>A</span></div>
+    </header>
+
+    <div class="notice glass">
+      <span class="pill">NEW</span>
+      <span style="position:relative">新增 <b>Claude Opus 5.5</b> 渠道；邀请返利比例调整为 10%，即日起生效。</span>
+      <div class="actions"><button class="btn sm ghost" data-dismiss=".notice">今日不再弹出</button><button class="btn sm">查看详情</button></div>
+    </div>
+
+    <div class="hero">
+      <div><h1>欢迎回来，<span class="grad-text">admin</span></h1><p>过去 7 天共处理 8.9 万次请求，整体可用率 99.82%</p></div>
+      <div class="right">
+        <div class="seg" data-tabs><button>今日</button><button class="on">7 天</button><button>30 天</button></div>
+        <button class="btn primary"><i data-icon="plus"></i>新建令牌</button>
+      </div>
+    </div>
+
+    <div class="grid kpis">
+      <div class="glass kpi"><div class="glow" style="background:#8b5cf6"></div><div class="chip" style="background:linear-gradient(135deg,#8b5cf6,#6366f1)"><i data-icon="wallet"></i></div><div class="label">当前余额</div><div class="value num">¥1,284.50</div><span class="foot" style="margin:0">累计消耗 ¥8,412.30</span></div>
+      <div class="glass kpi"><div class="glow" style="background:#f472b6"></div><div class="chip" style="background:linear-gradient(135deg,#f472b6,#e11d48)"><i data-icon="coins"></i></div><div class="label">今日消耗</div><div class="value num">¥36.20</div><span class="delta up">↑ 12.4%</span><span class="foot">较昨日</span></div>
+      <div class="glass kpi"><div class="glow" style="background:#3b82f6"></div><div class="chip" style="background:linear-gradient(135deg,#3b82f6,#2563eb)"><i data-icon="zap"></i></div><div class="label">今日请求</div><div class="value num">12,846</div><span class="delta up">↑ 8.1%</span><span class="foot">RPM 38</span></div>
+      <div class="glass kpi"><div class="glow" style="background:#22d3ee"></div><div class="chip" style="background:linear-gradient(135deg,#22d3ee,#0891b2)"><i data-icon="activity"></i></div><div class="label">今日 Token</div><div class="value num">3,862<small> 万</small></div><span class="delta down">↓ 3.2%</span><span class="foot">TPM 4.1 万</span></div>
+    </div>
+
+    <div class="grid row2">
+      <div class="glass">
+        <div class="card-head"><h3>Token 用量趋势</h3><span class="sub">单位：万</span><div class="right"><span class="tag v">输入 + 输出</span></div></div>
+        <div class="card-body">
+          <svg class="chart" viewBox="0 0 664 230" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+              <linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".35"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g transform="translate(36,12)">
+              <line class="gl" x1="0" x2="600" y1="20" y2="20"/><line class="gl" x1="0" x2="600" y1="73" y2="73"/><line class="gl" x1="0" x2="600" y1="126" y2="126"/><line class="gl" x1="0" x2="600" y1="180" y2="180"/>
+              <text x="-8" y="24" text-anchor="end">4.5k</text><text x="-8" y="77" text-anchor="end">3k</text><text x="-8" y="130" text-anchor="end">1.5k</text><text x="-8" y="184" text-anchor="end">0</text>
+              <path d="M0,78 C50,78 50,69 100,69 C150,69 150,83 200,83 C250,83 250,53 300,53 C350,53 350,30 400,30 C450,30 450,60 500,60 C550,60 550,43 600,43 L600,180 L0,180Z" fill="url(#gf)"/>
+              <path d="M0,78 C50,78 50,69 100,69 C150,69 150,83 200,83 C250,83 250,53 300,53 C350,53 350,30 400,30 C450,30 450,60 500,60 C550,60 550,43 600,43" fill="none" stroke="url(#gs)" stroke-width="3" filter="url(#glow)"/>
+              <line x1="400" x2="400" y1="30" y2="180" stroke="var(--stroke-2)" stroke-dasharray="3 4"/>
+              <circle cx="400" cy="30" r="5" fill="#fff" stroke="#3b82f6" stroke-width="3"/>
+              <g transform="translate(340,-8)"><rect width="120" height="28" rx="8" fill="var(--glass-2)" stroke="var(--stroke-2)"/><text x="60" y="18" text-anchor="middle" style="fill:var(--text);font-weight:600">11/13 · 4,210 万</text></g>
+              <g text-anchor="middle"><text x="0" y="204">11/09</text><text x="100" y="204">11/10</text><text x="200" y="204">11/11</text><text x="300" y="204">11/12</text><text x="400" y="204">11/13</text><text x="500" y="204">11/14</text><text x="600" y="204">今日</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="glass">
+        <div class="card-head"><h3>模型分布</h3><span class="sub">按 Token</span></div>
+        <div class="card-body donut-wrap">
+          <div style="position:relative"><div class="donut"></div><div class="donut-center" style="top:0"><div><b class="num">2.7 亿</b><span>7 天合计</span></div></div></div>
+          <div class="mlist">
+            <div><i style="background:#8b5cf6"></i><code>gpt-5.5</code><span>42%</span></div>
+            <div><i style="background:#3b82f6"></i><code>claude-opus-5-5</code><span>28%</span></div>
+            <div><i style="background:#22d3ee"></i><code>gemini-3-pro</code><span>16%</span></div>
+            <div><i style="background:#f472b6"></i><code>deepseek-v4</code><span>9%</span></div>
+            <div><i style="background:var(--stroke-2)"></i><code>其他</code><span>5%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid row3">
+      <div class="glass">
+        <div class="card-head"><h3><i data-icon="trophy" class="ic" style="vertical-align:-3px;color:#f59e0b"></i> 用量排行榜</h3><div class="right"><div class="seg" data-tabs><button class="on">日</button><button>周</button><button>月</button><button>年</button></div></div></div>
+        <div style="height:56px"></div>
+        <div class="podium">
+          <div class="pod p2"><div class="av">D</div><b>deepdive</b><span class="num">7.41 亿</span><em>+¥30</em></div>
+          <div class="pod p1"><div class="crown">👑</div><div class="av">U</div><b>user_7f3a</b><span class="num">9.82 亿</span><em>+¥50</em></div>
+          <div class="pod p3"><div class="av">L</div><b>lumen</b><span class="num">5.06 亿</span><em>+¥10</em></div>
+        </div>
+        <ul class="rest"><li><span>4</span>orbit42<span class="num">3.18 亿</span></li><li><span>5</span>kite<span class="num">2.77 亿</span></li></ul>
+        <div class="settle"><span>结算 今日 23:59</span><span>奖池 ¥90</span></div>
+      </div>
+      <div class="glass">
+        <div class="card-head"><h3>渠道状态</h3><span class="sub">5 个渠道 · 1 个异常</span><div class="right"><button class="btn sm ghost"><i data-icon="filter"></i>筛选</button><button class="btn sm"><i data-icon="refresh"></i>全部测试</button></div></div>
+        <div class="card-body" style="padding-top:8px">
+          <table>
+            <thead><tr><th>渠道</th><th>状态</th><th>近 1 小时</th><th>响应</th><th>余额</th></tr></thead>
+            <tbody>
+              <tr><td><div class="ch"><div class="prov" style="background:#10a37f">O</div><div>OpenAI 主线<span>openai · 优先级 10</span></div></div></td><td><span class="st s-ok">正常</span></td><td><div class="spark"><i style="height:60%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:65%"></i><i style="height:90%"></i><i style="height:75%"></i><i style="height:85%"></i></div></td><td class="num">412 ms</td><td class="num">$1,240.00</td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#d97757">A</div><div>Claude 中转 A<span>anthropic · 优先级 8</span></div></div></td><td><span class="st s-ok">正常</span></td><td><div class="spark"><i style="height:50%"></i><i style="height:65%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:80%"></i><i style="height:95%"></i></div></td><td class="num">680 ms</td><td class="num">$532.18</td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#4285f4">G</div><div>Gemini Pro<span>gemini · 优先级 5</span></div></div></td><td><span class="st s-warn">响应慢</span></td><td><div class="spark"><i style="height:40%"></i><i style="height:30%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:25%"></i><i style="height:45%"></i><i style="height:30%"></i><i style="height:40%"></i></div></td><td class="num">1.92 s</td><td class="num">—</td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#4d6bfe">D</div><div>DeepSeek<span>deepseek · 优先级 5</span></div></div></td><td><span class="st s-ok">正常</span></td><td><div class="spark"><i style="height:70%"></i><i style="height:75%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:90%"></i><i style="height:85%"></i><i style="height:95%"></i><i style="height:88%"></i></div></td><td class="num">290 ms</td><td class="num">¥3,018.40</td></tr>
+              <tr><td><div class="ch"><div class="prov" style="background:#0078d4">Z</div><div>Azure East<span>azure · 优先级 1</span></div></div></td><td><span class="st s-bad">已禁用</span></td><td><div class="spark" style="opacity:.3"><i style="height:10%"></i><i style="height:10%"></i><i style="height:10%"></i><i style="height:10%"></i><i style="height:10%"></i><i style="height:10%"></i><i style="height:10%"></i><i style="height:10%"></i></div></td><td class="num">超时</td><td class="num">$0.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass controls">
+      <div class="card-head"><h3>基础控件</h3><span class="sub">按钮 / 输入 / 开关 / 标签</span></div>
+      <div class="card-body">
+        <button class="btn primary">主要操作</button><button class="btn">次要</button><button class="btn ghost">幽灵</button><button class="btn danger">删除</button>
+        <input class="input" placeholder="sk-xxxxxxxx" />
+        <span class="switch" role="switch" aria-checked="true"></span>
+        <span class="tag v">vip 分组</span><span class="tag">默认分组</span><span class="st s-ok">在线</span><span class="st s-bad">离线</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="shared.js"></script>
+</body>
+</html>

@@ -16,9 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { CaretDownIcon, CaretUpIcon } from '@/components/glyph-icons'
 import { Accordion as AccordionPrimitive } from '@base-ui/react/accordion'
-import { ArrowDown01Icon, ArrowUp01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 
 import { cn } from '@/lib/utils'
 
@@ -58,18 +57,12 @@ function AccordionTrigger({
         {...props}
       >
         {children}
-        <HugeiconsIcon
-          icon={ArrowDown01Icon}
-          strokeWidth={2}
+        <CaretDownIcon
           data-slot='accordion-trigger-icon'
-          className='pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden'
-        />
-        <HugeiconsIcon
-          icon={ArrowUp01Icon}
-          strokeWidth={2}
+          className='pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden' />
+        <CaretUpIcon
           data-slot='accordion-trigger-icon'
-          className='pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline'
-        />
+          className='pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline' />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )

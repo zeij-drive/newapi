@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
-import { Bell, Megaphone } from 'lucide-react'
+import { BellIcon as Bell, MegaphoneIcon as Megaphone } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { RichContent } from '@/components/rich-content'

@@ -18,17 +18,16 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { Row } from '@tanstack/react-table'
 import {
-  Pencil,
-  Trash2,
-  Power,
-  PowerOff,
-  ArrowUp,
-  ArrowDown,
-  KeyRound,
-  ShieldAlert,
-  Link2,
-  CreditCard,
-} from 'lucide-react'
+  PencilSimpleIcon as Pencil,
+  TrashIcon as Trash2,
+  PowerIcon as Power,
+  PowerIcon as PowerOff,
+  KeyIcon as KeyRound,
+  ShieldWarningIcon as ShieldAlert,
+  LinkSimpleIcon as Link2,
+  CreditCardIcon as CreditCard,
+} from '@phosphor-icons/react'
+import { ArrowUpIcon as ArrowUp, ArrowDownIcon as ArrowDown } from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

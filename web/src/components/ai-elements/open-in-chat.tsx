@@ -16,11 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { ChatCircleIcon as MessageCircleIcon } from '@phosphor-icons/react'
 import {
-  ChevronDownIcon,
-  ExternalLinkIcon,
-  MessageCircleIcon,
-} from 'lucide-react'
+  CaretDownIcon as ChevronDownIcon,
+  ArrowSquareOutIcon as ExternalLinkIcon,
+} from '@/components/glyph-icons'
 import { type ComponentProps, createContext, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 

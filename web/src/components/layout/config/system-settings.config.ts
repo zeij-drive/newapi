@@ -18,15 +18,15 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
 import {
-  Box,
-  Route,
-  CreditCard,
-  Layout,
-  Settings,
-  Shield,
-  ShieldAlert,
-  Wrench,
-} from 'lucide-react'
+  CubeIcon as Box,
+  PathIcon as Route,
+  CreditCardIcon as CreditCard,
+  LayoutIcon as Layout,
+  GearIcon as Settings,
+  ShieldIcon as Shield,
+  ShieldWarningIcon as ShieldAlert,
+  WrenchIcon as Wrench,
+} from '@phosphor-icons/react'
 
 import { getAuthSectionNavItems } from '@/features/system-settings/auth/section-registry.tsx'
 import { getBillingSectionNavItems } from '@/features/system-settings/billing/section-registry.tsx'

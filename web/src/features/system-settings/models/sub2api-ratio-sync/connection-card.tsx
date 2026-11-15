@@ -18,12 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
-  ExternalLink,
-  KeyRound,
-  LoaderCircle,
-  LogIn,
-  LogOut,
-} from 'lucide-react'
+  KeyIcon as KeyRound,
+  SignInIcon as LogIn,
+  SignOutIcon as LogOut,
+} from '@phosphor-icons/react'
+import {
+  ArrowSquareOutIcon as ExternalLink,
+  CircleNotchIcon as LoaderCircle,
+} from '@/components/glyph-icons'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'

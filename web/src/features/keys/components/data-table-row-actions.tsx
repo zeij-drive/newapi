@@ -18,16 +18,18 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { Row } from '@tanstack/react-table'
 import {
-  Trash2,
-  Edit,
-  Power,
-  PowerOff,
-  ExternalLink,
-  ArrowRightLeft,
-  Copy,
-  Link,
-  Loader2,
-} from 'lucide-react'
+  TrashIcon as Trash2,
+  PencilSimpleIcon as Edit,
+  PowerIcon as Power,
+  PowerIcon as PowerOff,
+  CopyIcon as Copy,
+  LinkIcon as Link,
+} from '@phosphor-icons/react'
+import {
+  ArrowSquareOutIcon as ExternalLink,
+  ArrowsLeftRightIcon as ArrowRightLeft,
+  SpinnerGapIcon as Loader2,
+} from '@/components/glyph-icons'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -186,7 +188,7 @@ export function DataTableRowActions<TData>({
               className={
                 isEnabled
                   ? 'text-destructive hover:text-destructive'
-                  : 'text-emerald-600 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-400'
+                  : 'text-success hover:text-success'
               }
             />
           }

@@ -17,10 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
-import { BarChart3, Trophy } from 'lucide-react'
+import { TrophyIcon as Trophy } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { PaperSection } from '@/components/paper'
+import { usePaperChartColors } from '@/features/dashboard/hooks/use-paper-chart-colors'
 import { toIntlLocale } from '@/i18n/languages'
 import { useChartTheme } from '@/lib/use-chart-theme'
 import { VCHART_OPTION } from '@/lib/vchart'
@@ -30,6 +32,9 @@ import type { ModelHistorySeries, ModelRanking, RankingPeriod } from '../types'
 import { ModelLeaderboard } from './model-leaderboard'
 
 const TOOLTIP_MAX_ROWS = 10
+
+// Only used where theme colours cannot be resolved (SSR, tests).
+const DEFAULT_AXIS_COLORS = { text: 'gray', grid: 'lightgray' }
 
 type ModelsSectionProps = {
   history: ModelHistorySeries
@@ -46,14 +51,10 @@ export function ModelsSection(props: ModelsSectionProps) {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const { resolvedTheme, themeReady } = useChartTheme()
-  const chartTextColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.68)'
-      : 'rgba(15, 23, 42, 0.58)'
-  const chartGridColor =
-    resolvedTheme === 'dark'
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(15, 23, 42, 0.12)'
+  // VChart paints on a canvas, so it needs theme colours resolved to rgb().
+  const chartColors = usePaperChartColors()
+  const chartTextColor = chartColors.text ?? DEFAULT_AXIS_COLORS.text
+  const chartGridColor = chartColors.grid ?? DEFAULT_AXIS_COLORS.grid
 
   // Order points so the largest model appears at the bottom of every stack.
   const orderedPoints = useMemo(() => {
@@ -77,6 +78,9 @@ export function ModelsSection(props: ModelsSectionProps) {
       seriesField: 'model',
       stack: true,
       legends: { visible: false },
+      ...(chartColors.categorical
+        ? { color: { type: 'ordinal', range: chartColors.categorical } }
+        : {}),
       axes: [
         {
           orient: 'bottom',
@@ -155,58 +159,50 @@ export function ModelsSection(props: ModelsSectionProps) {
       },
       animationAppear: { duration: 500 },
     }
-  }, [chartGridColor, chartTextColor, orderedPoints, t, locale])
+  }, [
+    chartColors.categorical,
+    chartGridColor,
+    chartTextColor,
+    orderedPoints,
+    t,
+    locale,
+  ])
 
   return (
-    <section className='bg-card overflow-hidden rounded-lg border'>
-      {/* Chart block ----------------------------------------------------- */}
-      <header className='flex items-start justify-between gap-4 px-5 py-4'>
-        <div className='min-w-0 flex-1'>
-          <h2 className='text-foreground inline-flex items-center gap-2 text-base font-semibold'>
-            <BarChart3 className='text-primary size-4' />
-            {t('Top Models')}
-          </h2>
-        </div>
-      </header>
-
-      <div className='px-5 pb-5'>
-        <div className='h-60 sm:h-72'>
-          {themeReady && spec ? (
-            <VChart
-              key={`models-history-${resolvedTheme}-${props.period}`}
-              spec={{
-                ...spec,
-                theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-                background: 'transparent',
-              }}
-              option={VCHART_OPTION}
-            />
-          ) : (
-            <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
-              {t('No history data available')}
-            </div>
-          )}
-        </div>
+    <PaperSection title={t('Top Models')}>
+      <div className='h-60 sm:h-72'>
+        {themeReady && spec ? (
+          <VChart
+            key={`models-history-${resolvedTheme}-${props.period}`}
+            spec={{
+              ...spec,
+              theme: resolvedTheme === 'dark' ? 'dark' : 'light',
+              background: 'transparent',
+            }}
+            option={VCHART_OPTION}
+          />
+        ) : (
+          <div className='text-muted-foreground/80 flex h-full items-center justify-center text-xs'>
+            {t('No history data available')}
+          </div>
+        )}
       </div>
 
-      {/* Leaderboard block ----------------------------------------------- */}
-      <div className='border-t'>
-        <header className='px-5 pt-4 pb-2'>
-          <h3 className='text-foreground inline-flex items-center gap-2 text-sm font-semibold'>
-            <Trophy className='size-3.5 text-amber-500' />
-            {t('LLM Leaderboard')}
-          </h3>
-        </header>
+      <div className='mt-6'>
+        <h4 className='text-primary mb-1 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.22em] uppercase'>
+          <Trophy className='size-3.5' aria-hidden='true' />
+          {t('LLM Leaderboard')}
+        </h4>
         {props.rows.length === 0 ? (
-          <div className='text-muted-foreground/80 px-5 py-8 text-center text-sm'>
+          <div className='text-muted-foreground/80 border-t py-8 text-center text-sm'>
             {t('No models match the selected filters')}
           </div>
         ) : (
-          <div className='px-5 pt-1 pb-4'>
+          <div className='border-foreground border-t-2'>
             <ModelLeaderboard rows={props.rows} />
           </div>
         )}
       </div>
-    </section>
+    </PaperSection>
   )
 }

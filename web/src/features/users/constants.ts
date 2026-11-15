@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Shield, User, Users } from 'lucide-react'
+import { ShieldIcon as Shield, UserIcon as User, UsersIcon as Users } from '@phosphor-icons/react'
 
 import type { User as UserType } from './types'
 

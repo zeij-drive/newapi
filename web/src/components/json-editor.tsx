@@ -16,7 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Code, Table, Plus, Trash2 } from 'lucide-react'
+import {
+  CodeIcon as Code,
+  TableIcon as Table,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 

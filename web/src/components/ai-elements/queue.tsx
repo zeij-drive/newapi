@@ -18,7 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 'use client'
 
-import { ChevronDownIcon, PaperclipIcon } from 'lucide-react'
+import { PaperclipIcon } from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDownIcon } from '@/components/glyph-icons'
 import type { ComponentProps } from 'react'
 
 import { Button } from '@/components/ui/button'

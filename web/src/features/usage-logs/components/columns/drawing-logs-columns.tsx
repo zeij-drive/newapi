@@ -18,23 +18,23 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
 import {
-  Blend,
-  FileText,
-  HelpCircle,
+  IntersectIcon as Blend,
+  FileTextIcon as FileText,
+  QuestionIcon as HelpCircle,
   ImageIcon,
-  Maximize2,
-  Move,
-  Paintbrush,
-  RefreshCw,
-  Scissors,
-  Shuffle,
-  Upload,
-  UserRound,
-  Video,
-  WandSparkles,
-  ZoomIn,
-  type LucideIcon,
-} from 'lucide-react'
+  ArrowsOutIcon as Maximize2,
+  ArrowsOutCardinalIcon as Move,
+  PaintBrushIcon as Paintbrush,
+  ScissorsIcon as Scissors,
+  ShuffleIcon as Shuffle,
+  UploadSimpleIcon as Upload,
+  UserCircleIcon as UserRound,
+  VideoCameraIcon as Video,
+  MagicWandIcon as WandSparkles,
+  MagnifyingGlassPlusIcon as ZoomIn,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

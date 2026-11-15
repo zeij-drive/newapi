@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { FileCode2, FolderOpen, Upload } from 'lucide-react'
+import {
+  FileCodeIcon as FileCode2,
+  FolderOpenIcon as FolderOpen,
+  UploadSimpleIcon as Upload,
+} from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

@@ -17,17 +17,18 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
-import { PieChart as PieChartIcon } from 'lucide-react'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge } from '@/components/ui/icon-badge'
+import { PaperSection } from '@/components/paper'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useThemeCustomization } from '@/context/theme-customization-provider'
 import { useTheme } from '@/context/theme-provider'
 import {
   DEFAULT_TIME_GRANULARITY,
   MODEL_ANALYTICS_CHART_OPTIONS,
 } from '@/features/dashboard/constants'
+import { usePaperChartColors } from '@/features/dashboard/hooks/use-paper-chart-colors'
 import { processChartData } from '@/features/dashboard/lib'
 import type {
   ModelAnalyticsChartTab,
@@ -72,6 +73,7 @@ export function ModelCharts(props: ModelChartsProps) {
     (typeof import('@visactor/vchart'))['ThemeManager'] | null
   >(null)
   const timeGranularity = props.timeGranularity ?? DEFAULT_TIME_GRANULARITY
+  const chartColors = usePaperChartColors()
 
   useEffect(() => {
     if (props.defaultChartTab) setActiveTab(props.defaultChartTab)
@@ -102,9 +104,10 @@ export function ModelCharts(props: ModelChartsProps) {
         props.loading ? [] : props.data,
         timeGranularity,
         t,
-        chartRadius
+        chartRadius,
+        chartColors
       ),
-    [props.data, props.loading, timeGranularity, t, chartRadius]
+    [props.data, props.loading, timeGranularity, t, chartRadius, chartColors]
   )
 
   const spec = chartData[CHART_SPEC_KEYS[activeTab]]
@@ -119,39 +122,38 @@ export function ModelCharts(props: ModelChartsProps) {
   ].join('-')
 
   return (
-    <div className='overflow-hidden rounded-lg border'>
-      <div className='flex w-full flex-col gap-1.5 border-b px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
-        <div className='flex items-center gap-2'>
-          <IconBadge tone='chart-4' size='sm'>
-            <PieChartIcon />
-          </IconBadge>
-          <div className='text-sm font-semibold'>
-            {t('Model Call Analytics')}
-          </div>
-          <span className='text-muted-foreground text-xs'>
-            {t('Total:')} {chartData.totalCountDisplay}
+    <PaperSection
+      title={t('Model Call Analytics')}
+      description={
+        <>
+          {t('Total:')}{' '}
+          <span className='font-heading text-foreground font-semibold tabular-nums'>
+            {chartData.totalCountDisplay}
           </span>
-        </div>
-
-        <div className='bg-muted/60 inline-flex h-7 w-full overflow-x-auto rounded-lg border p-0.5 sm:h-8 sm:w-auto'>
-          {MODEL_ANALYTICS_CHART_OPTIONS.map((tab) => (
-            <button
-              key={tab.value}
-              type='button'
-              onClick={() => setActiveTab(tab.value)}
-              className={`shrink-0 rounded-md px-3 text-xs font-medium transition-colors ${
-                activeTab === tab.value
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {t(tab.labelKey)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className='h-[300px] p-1.5 sm:h-96 sm:p-2'>
+        </>
+      }
+      actions={
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) =>
+            setActiveTab(value as ModelAnalyticsChartTab)
+          }
+        >
+          <TabsList className='max-w-full overflow-x-auto'>
+            {MODEL_ANALYTICS_CHART_OPTIONS.map((tab) => (
+              <TabsTrigger
+                key={tab.value}
+                value={tab.value}
+                className='px-3 text-xs'
+              >
+                {t(tab.labelKey)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      }
+    >
+      <div className='h-[300px] sm:h-96'>
         {themeReady && spec && (
           <VChart
             key={chartKey}
@@ -164,6 +166,6 @@ export function ModelCharts(props: ModelChartsProps) {
           />
         )}
       </div>
-    </div>
+    </PaperSection>
   )
 }

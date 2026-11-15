@@ -18,7 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
 import type { Table } from '@tanstack/react-table'
-import { Eye, EyeOff, Trash2, Copy, Building2, Unlink } from 'lucide-react'
+import {
+  EyeIcon as Eye,
+  EyeSlashIcon as EyeOff,
+  TrashIcon as Trash2,
+  CopyIcon as Copy,
+  BuildingsIcon as Building2,
+  LinkBreakIcon as Unlink,
+} from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

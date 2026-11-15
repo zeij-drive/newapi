@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import type { ReactNode } from 'react'
+
 import { cn } from '@/lib/utils'
 
 import { useSuppressSettingsSectionHeader } from './settings-page-context'
@@ -38,16 +40,68 @@ export function SettingsSection({
   return (
     <section className={cn('flex flex-col gap-4', className)}>
       {!suppressHeader && (
-        <div className='flex flex-col gap-1'>
+        <header className='border-border flex flex-col gap-1 border-b pb-2.5'>
           <h3
             {...titleProps}
-            className={cn('text-base font-semibold', titleProps?.className)}
+            className={cn(
+              'font-heading text-lg font-bold tracking-tight',
+              titleProps?.className
+            )}
           >
             {title}
           </h3>
-        </div>
+        </header>
       )}
       {children}
     </section>
+  )
+}
+
+type SettingsGroupHeadingProps = {
+  title: ReactNode
+  /** Muted note under the title. */
+  description?: ReactNode
+  /** Right-aligned controls in the heading row. */
+  actions?: ReactNode
+  /** Heading level; groups inside a settings page default to `h4`. */
+  as?: 'h3' | 'h4'
+  id?: string
+  className?: string
+}
+
+/**
+ * Editorial heading for a group of settings inside a page: a serif title
+ * ruled off from the fields below it, with an optional note and actions.
+ * Spans the full width of `SettingsForm` / `SettingsFormGrid`.
+ */
+export function SettingsGroupHeading(props: SettingsGroupHeadingProps) {
+  const Heading = props.as ?? 'h4'
+
+  return (
+    <div
+      data-slot='settings-group-heading'
+      data-settings-form-span='full'
+      className={cn(
+        'border-border flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2 border-b pb-2.5',
+        props.className
+      )}
+    >
+      <div className='min-w-0 flex-1'>
+        <Heading
+          id={props.id}
+          className='font-heading text-base font-semibold tracking-tight'
+        >
+          {props.title}
+        </Heading>
+        {props.description != null && (
+          <p className='text-muted-foreground mt-1 text-xs leading-relaxed'>
+            {props.description}
+          </p>
+        )}
+      </div>
+      {props.actions != null && (
+        <div className='flex flex-wrap items-center gap-2'>{props.actions}</div>
+      )}
+    </div>
   )
 }

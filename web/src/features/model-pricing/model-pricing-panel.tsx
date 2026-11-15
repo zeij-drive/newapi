@@ -192,7 +192,7 @@ export function ModelPricingPanel(props: {
               aria-label={t('Current Billing')}
               className='space-y-3 border-b pb-3'
             >
-              <h3 className='text-muted-foreground text-xs'>
+              <h3 className='font-heading text-base font-bold'>
                 {t('Current Billing')}
               </h3>
               <div className='max-w-xs'>
@@ -215,7 +215,7 @@ export function ModelPricingPanel(props: {
                     {details.map((row) => (
                       <div key={row.key}>
                         <dt className='text-muted-foreground'>{row.label}</dt>
-                        <dd className='mt-1 font-mono tabular-nums'>
+                        <dd className='font-heading mt-1 text-sm font-semibold tabular-nums'>
                           {row.value}
                           {row.unit !== 'none' && ' / 1M'}
                         </dd>

@@ -18,16 +18,16 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import {
-  Mail,
-  Globe,
-  MessageCircle,
-  Send,
-  Link2,
-  Unlink,
-  Loader2,
-  Eye,
-  EyeOff,
-} from 'lucide-react'
+  EnvelopeIcon as Mail,
+  GlobeIcon as Globe,
+  ChatCircleIcon as MessageCircle,
+  PaperPlaneTiltIcon as Send,
+  LinkSimpleIcon as Link2,
+  LinkBreakIcon as Unlink,
+  EyeIcon as Eye,
+  EyeSlashIcon as EyeOff,
+} from '@phosphor-icons/react'
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SiGithub, SiDiscord } from 'react-icons/si'

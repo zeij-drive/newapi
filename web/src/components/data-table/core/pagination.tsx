@@ -18,11 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import type { Table } from '@tanstack/react-table'
 import {
-  ChevronLeft as ChevronLeftIcon,
-  ChevronRight as ChevronRightIcon,
-  ChevronsLeft as DoubleArrowLeftIcon,
-  ChevronsRight as DoubleArrowRightIcon,
-} from 'lucide-react'
+  CaretLeftIcon as ChevronLeftIcon,
+  CaretRightIcon as ChevronRightIcon,
+  CaretDoubleLeftIcon as DoubleArrowLeftIcon,
+  CaretDoubleRightIcon as DoubleArrowRightIcon,
+} from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'

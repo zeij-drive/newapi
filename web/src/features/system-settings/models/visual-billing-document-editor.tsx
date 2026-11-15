@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown } from 'lucide-react'
+import { CaretDownIcon as ChevronDown } from '@/components/glyph-icons'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -226,7 +226,7 @@ function PricingRuleCard(
           aria-label={t('Pricing tier {{name}}', { name })}
         />
       }
-      className='bg-background min-w-0 overflow-hidden rounded-xl border data-open:border-blue-300 dark:data-open:border-blue-800'
+      className='bg-background min-w-0 overflow-hidden rounded-xl border data-open:border-info/45'
     >
       <div className='flex items-start gap-1 p-3'>
         <CollapsibleTrigger

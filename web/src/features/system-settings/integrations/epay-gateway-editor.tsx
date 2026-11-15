@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { TrashIcon as Trash2 } from '@phosphor-icons/react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import { nanoid } from 'nanoid'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -100,7 +101,9 @@ export function EpayGatewayEditor() {
     <div className='space-y-4 rounded-lg border p-4'>
       <div className='flex items-center justify-between gap-3'>
         <div>
-          <h4 className='font-medium'>{t('Multiple Epay gateways')}</h4>
+          <h4 className='font-heading font-semibold'>
+            {t('Multiple Epay gateways')}
+          </h4>
           <p className='text-muted-foreground text-sm'>
             {t('Secret keys are encrypted and never shown again')}
           </p>

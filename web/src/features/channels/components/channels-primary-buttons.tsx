@@ -18,18 +18,20 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  Plus,
-  MoreHorizontal,
-  Settings2,
-  Trash2,
-  Tags,
-  TestTube,
-  DollarSign,
-  ListChecks,
-  SortAsc,
-  RefreshCw,
-  ArrowUpFromLine,
-} from 'lucide-react'
+  GearSixIcon as Settings2,
+  TrashIcon as Trash2,
+  TagSimpleIcon as Tags,
+  TestTubeIcon as TestTube,
+  CurrencyDollarIcon as DollarSign,
+  ListChecksIcon as ListChecks,
+  SortAscendingIcon as SortAsc,
+} from '@phosphor-icons/react'
+import {
+  PlusIcon as Plus,
+  DotsThreeIcon as MoreHorizontal,
+  ArrowsClockwiseIcon as RefreshCw,
+  ArrowLineUpIcon as ArrowUpFromLine,
+} from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ChevronDown, Settings } from 'lucide-react'
+import { GearIcon as Settings } from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDown } from '@/components/glyph-icons'
 /*
 Copyright (C) 2023-2026 QuantumNous
 

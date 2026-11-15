@@ -44,15 +44,13 @@ export const PAYMENT_TYPES = {
 export const DEFAULT_PAYMENT_TYPE = PAYMENT_TYPES.ALIPAY
 
 /**
- * Payment icon colors (HEX format for react-icons)
+ * Brand colors for third-party payment logos (react-icons). Only real brand
+ * marks keep their brand color; generic glyphs inherit the ink color.
  */
 export const PAYMENT_ICON_COLORS = {
   [PAYMENT_TYPES.ALIPAY]: '#1677FF',
   [PAYMENT_TYPES.WECHAT]: '#07C160',
   [PAYMENT_TYPES.STRIPE]: '#635BFF',
-  [PAYMENT_TYPES.CREEM]: '#6366F1',
-  [PAYMENT_TYPES.WAFFO]: '#2563EB',
-  [PAYMENT_TYPES.WAFFO_PANCAKE]: '#F97316',
 } as const
 
 /**

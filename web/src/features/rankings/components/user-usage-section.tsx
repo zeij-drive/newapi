@@ -1,20 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
-import { Medal, Trophy } from 'lucide-react'
+import { MedalIcon as Medal, TrophyIcon as Trophy } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { LoadingState } from '@/components/loading-state'
+import { PaperSection } from '@/components/paper'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Card, CardContent } from '@/components/ui/card'
 import { toIntlLocale } from '@/i18n/languages'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
 import { getUsageRanking } from '../api'
 import { formatTokens } from '../lib/format'
+import { getPodiumRuleClass, getPodiumToneClass } from '../lib/podium'
 import type { RankingPeriod } from '../types'
+import { RankNumeral } from './rank-numeral'
 import { UsageRankingRewards } from './usage-ranking-rewards'
 
 type UserUsageSectionProps = {
@@ -46,11 +48,11 @@ export function UserUsageSection(props: UserUsageSectionProps) {
     content = <EmptyState icon={Trophy} title={t('No usage data yet')} />
   } else {
     content = (
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-col gap-6'>
         <ol
           aria-label={t('User token leaderboard')}
           className={cn(
-            'grid grid-cols-1 items-end gap-3 sm:gap-4',
+            'grid grid-cols-1 items-end gap-x-8 gap-y-6',
             snapshot.users.length === 1 && 'mx-auto w-full max-w-md',
             snapshot.users.length === 2 && 'sm:grid-cols-2',
             snapshot.users.length >= 3 && 'sm:grid-cols-3'
@@ -73,73 +75,68 @@ export function UserUsageSection(props: UserUsageSectionProps) {
                   'sm:col-start-3 sm:row-start-1'
               )}
             >
-              <Card
+              <div
                 className={cn(
-                  'h-full',
-                  index === 0 && 'bg-primary/5 ring-primary/30'
+                  'flex h-full min-w-0 flex-col gap-4 border-t-2 pt-4 pb-2 sm:min-h-48',
+                  getPodiumRuleClass(index + 1),
+                  index === 0 && 'sm:min-h-56'
                 )}
               >
-                <CardContent
-                  className={cn(
-                    'flex min-w-0 flex-col gap-5 py-2 sm:min-h-48',
-                    index === 0 && 'sm:min-h-56'
-                  )}
-                >
-                  <div className='flex items-center justify-between gap-3'>
-                    <span
-                      className={cn(
-                        'text-sm font-semibold',
-                        index === 0 ? 'text-primary' : 'text-muted-foreground'
-                      )}
-                    >
+                <div className='flex items-start justify-between gap-3'>
+                  <div className='flex flex-col gap-1.5'>
+                    <span className='text-muted-foreground text-[11px] font-medium tracking-[0.22em] uppercase'>
                       {t('Rank {{rank}}', { rank: index + 1 })}
                     </span>
-                    {index === 0 ? (
-                      <Trophy aria-hidden className='text-primary size-6' />
-                    ) : (
-                      <Medal
-                        aria-hidden
-                        className='text-muted-foreground size-5'
-                      />
-                    )}
+                    <RankNumeral rank={index + 1} size='xl' />
                   </div>
-                  <div className='flex min-w-0 items-center gap-3 sm:mt-auto'>
-                    <Avatar size='lg' aria-hidden>
-                      <AvatarFallback>
-                        {[...user.name.trim()][0] || '#'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span
-                      className='min-w-0 truncate text-lg font-semibold'
-                      title={user.name}
-                    >
-                      {user.name}
-                    </span>
-                  </div>
-                  <p className='min-w-0 font-mono text-2xl font-semibold break-all tabular-nums sm:text-3xl'>
-                    {formatTokens(user.total_tokens, locale)}
-                    <span className='text-muted-foreground ml-2 font-sans text-sm font-normal'>
-                      {t('tokens')}
-                    </span>
-                  </p>
-                </CardContent>
-              </Card>
+                  {index === 0 ? (
+                    <Trophy
+                      aria-hidden
+                      className={cn('size-6', getPodiumToneClass(1))}
+                    />
+                  ) : (
+                    <Medal
+                      aria-hidden
+                      className={cn('size-5', getPodiumToneClass(index + 1))}
+                    />
+                  )}
+                </div>
+                <div className='flex min-w-0 items-center gap-3 sm:mt-auto'>
+                  <Avatar size='lg' aria-hidden>
+                    <AvatarFallback>
+                      {[...user.name.trim()][0] || '#'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span
+                    className='min-w-0 truncate text-lg font-semibold'
+                    title={user.name}
+                  >
+                    {user.name}
+                  </span>
+                </div>
+                <p className='font-heading min-w-0 text-2xl font-bold break-all tabular-nums sm:text-3xl'>
+                  {formatTokens(user.total_tokens, locale)}
+                  <span className='text-muted-foreground ml-2 font-sans text-sm font-normal'>
+                    {t('tokens')}
+                  </span>
+                </p>
+              </div>
             </li>
           ))}
         </ol>
         {snapshot.users.length > 3 && (
           <ol
             start={4}
-            className='bg-card divide-y rounded-xl border px-4 sm:px-5'
+            className='divide-border border-border divide-y border-y'
           >
             {snapshot.users.slice(3).map((user, index) => (
               <li
                 key={user.user_id}
                 aria-label={t('Rank {{rank}}', { rank: index + 4 })}
-                className='flex min-w-0 items-center gap-3 py-4 sm:gap-4'
+                className='flex min-w-0 items-center gap-3 py-3 sm:gap-4'
               >
-                <span className='text-muted-foreground w-7 shrink-0 text-right font-mono text-sm'>
-                  {index + 4}
+                <span className='flex w-8 shrink-0 justify-end'>
+                  <RankNumeral rank={index + 4} />
                 </span>
                 <span
                   className='min-w-0 flex-1 truncate font-medium'
@@ -147,7 +144,7 @@ export function UserUsageSection(props: UserUsageSectionProps) {
                 >
                   {user.name}
                 </span>
-                <span className='shrink-0 font-mono text-sm font-medium tabular-nums'>
+                <span className='font-heading shrink-0 text-base font-bold tabular-nums'>
                   {formatTokens(user.total_tokens, locale)}
                 </span>
               </li>
@@ -159,23 +156,22 @@ export function UserUsageSection(props: UserUsageSectionProps) {
   }
 
   return (
-    <section
-      className='flex flex-col gap-5'
-      aria-label={t('User token leaderboard')}
+    <PaperSection
+      title={t('User token leaderboard')}
+      contentClassName='flex flex-col gap-6'
     >
-      <h2 className='text-xl font-semibold'>{t('User token leaderboard')}</h2>
       {snapshot && (
-        <div className='flex flex-wrap items-center justify-between gap-3 border-y py-4'>
+        <div className='border-t-foreground border-b-border flex flex-wrap items-baseline justify-between gap-3 border-t-2 border-b py-4'>
           <span className='text-muted-foreground text-sm font-medium'>
             {t('Site-wide token usage')}
           </span>
-          <strong className='font-mono text-2xl font-semibold break-all tabular-nums sm:text-3xl'>
+          <strong className='font-heading text-3xl font-bold break-all tabular-nums sm:text-4xl'>
             {formatTokens(snapshot.total_tokens, locale)}
           </strong>
         </div>
       )}
       {snapshot?.reward && <UsageRankingRewards reward={snapshot.reward} />}
       {content}
-    </section>
+    </PaperSection>
   )
 }

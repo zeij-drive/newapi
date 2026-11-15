@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { MoreHorizontal } from 'lucide-react'
+import { DotsThreeIcon as MoreHorizontal } from '@/components/glyph-icons'
 import * as React from 'react'
 
 import { Button } from '@/components/ui/button'

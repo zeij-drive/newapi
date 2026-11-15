@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Download, History, TriangleAlert } from 'lucide-react'
+import {
+  DownloadSimpleIcon as Download,
+  ClockCounterClockwiseIcon as History,
+  WarningIcon as TriangleAlert,
+} from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'

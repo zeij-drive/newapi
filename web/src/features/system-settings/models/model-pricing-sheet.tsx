@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { AlertTriangle, Save } from 'lucide-react'
+import { WarningIcon as AlertTriangle, FloppyDiskIcon as Save } from '@phosphor-icons/react'
 import {
   forwardRef,
   useCallback,
@@ -842,7 +842,7 @@ export const ModelPricingEditorPanel = forwardRef<
         <div className='border-b p-4'>
           <div className='flex flex-wrap items-start justify-between gap-3'>
             <div className='min-w-0'>
-              <h3 className='truncate text-base font-medium'>
+              <h3 className='font-heading truncate text-base font-semibold'>
                 {isEditMode ? t('Edit model pricing') : t('Add model pricing')}
               </h3>
             </div>
@@ -942,7 +942,7 @@ export const ModelPricingEditorPanel = forwardRef<
                     </TabsList>
 
                     {pricingMode !== 'tiered_expr' && (
-                      <Alert className='border-amber-500/40 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-100'>
+                      <Alert className='border-warning/40 bg-warning/10 p-4 text-warning'>
                         <AlertTriangle aria-hidden='true' className='size-5' />
                         <AlertDescription className='space-y-3 text-sm text-inherit'>
                           <p className='font-medium'>
@@ -1185,7 +1185,7 @@ export const ModelPricingEditorPanel = forwardRef<
             </div>
           </div>
           {showActions && (
-            <div className='bg-background/95 supports-[backdrop-filter]:bg-background/80 shrink-0 border-t p-3 backdrop-blur'>
+            <div className='bg-card shrink-0 border-t p-3'>
               <div className='flex flex-col-reverse gap-2 sm:flex-row sm:justify-end'>
                 {onSave && (
                   <Button

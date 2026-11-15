@@ -17,7 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Play, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import {
+  PencilSimpleIcon as Pencil,
+  PlayIcon as Play,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import { PlusIcon as Plus, ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -28,6 +33,7 @@ import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { LoadingState } from '@/components/loading-state'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import {
@@ -132,10 +138,12 @@ export function ProbeSettings() {
 
   return (
     <>
-      <section className='bg-card overflow-hidden rounded-lg border shadow-xs'>
+      <Card data-card-hover='false' className='gap-0 py-0'>
         <div className='flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
           <div className='min-w-0'>
-            <h3 className='text-sm font-semibold'>{t('Probe settings')}</h3>
+            <h3 className='font-heading text-base font-bold tracking-tight'>
+              {t('Probe settings')}
+            </h3>
             <p className='text-muted-foreground mt-0.5 text-xs'>
               {t('Root administrators can configure and run channel probes.')}
             </p>
@@ -228,7 +236,7 @@ export function ProbeSettings() {
             </StaticDataTable>
           )}
         </div>
-      </section>
+      </Card>
       <ProbeEditor
         open={editorOpen}
         probe={editing}

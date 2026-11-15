@@ -17,14 +17,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Braces,
-  Database,
-  FileText,
-  ListFilter,
-  Plus,
-  RefreshCw,
-  Trash2,
-} from 'lucide-react'
+  BracketsCurlyIcon as Braces,
+  DatabaseIcon as Database,
+  FileTextIcon as FileText,
+  FunnelSimpleIcon as ListFilter,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import { PlusIcon as Plus, ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -211,7 +210,9 @@ export function ChannelAffinitySection(props: Props) {
       >
         <div className='flex flex-col gap-1.5 px-4 pt-5 sm:px-5'>
           <div className='flex items-center gap-2'>
-            <h3 className='text-base font-semibold'>{t('Session rules')}</h3>
+            <h3 className='font-heading text-base font-semibold'>
+              {t('Session rules')}
+            </h3>
             <Badge variant='secondary' className='tabular-nums'>
               {rules.length}
             </Badge>

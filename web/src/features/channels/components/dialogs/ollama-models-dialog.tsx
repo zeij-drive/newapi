@@ -17,7 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
-import { Loader2, RefreshCw, Trash2, Download, Search } from 'lucide-react'
+import {
+  TrashIcon as Trash2,
+  DownloadSimpleIcon as Download,
+  MagnifyingGlassIcon as Search,
+} from '@phosphor-icons/react'
+import {
+  SpinnerGapIcon as Loader2,
+  ArrowsClockwiseIcon as RefreshCw,
+} from '@/components/glyph-icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'

@@ -467,7 +467,7 @@ export function InferenceStatusDialog(props: InferenceStatusDialogProps) {
             ))}
           </dl>
           <section className='space-y-2' aria-label={t('Models')}>
-            <h3 className='font-medium'>{t('Models')}</h3>
+            <h3 className='font-heading font-bold'>{t('Models')}</h3>
             {snapshot.models.length === 0 && (
               <p className='text-muted-foreground text-sm'>
                 {snapshot.endpoints['/v1/models']?.error
@@ -499,7 +499,7 @@ export function InferenceStatusDialog(props: InferenceStatusDialogProps) {
               className='space-y-2'
               aria-label={group.title}
             >
-              <h3 className='font-medium'>{group.title}</h3>
+              <h3 className='font-heading font-bold'>{group.title}</h3>
               {group.hint && (
                 <p className='text-muted-foreground text-xs'>{group.hint}</p>
               )}

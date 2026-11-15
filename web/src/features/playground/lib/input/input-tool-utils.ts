@@ -20,9 +20,9 @@ import {
   CameraIcon,
   FileIcon,
   ImageIcon,
-  ScreenShareIcon,
-  type LucideIcon,
-} from 'lucide-react'
+  ScreencastIcon as ScreenShareIcon,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
 
 type AttachmentAction = {
   action: string

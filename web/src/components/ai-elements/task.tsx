@@ -18,7 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 'use client'
 
-import { ChevronDownIcon, SearchIcon } from 'lucide-react'
+import { MagnifyingGlassIcon as SearchIcon } from '@phosphor-icons/react'
+import { CaretDownIcon as ChevronDownIcon } from '@/components/glyph-icons'
 import type { ComponentProps } from 'react'
 
 import {

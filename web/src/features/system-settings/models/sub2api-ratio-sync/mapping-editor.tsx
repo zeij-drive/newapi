@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Plus, RefreshCcw, Save, Trash2 } from 'lucide-react'
+import { FloppyDiskIcon as Save, TrashIcon as Trash2 } from '@phosphor-icons/react'
+import {
+  PlusIcon as Plus,
+  ArrowsCounterClockwiseIcon as RefreshCcw,
+} from '@/components/glyph-icons'
 import { nanoid } from 'nanoid'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'

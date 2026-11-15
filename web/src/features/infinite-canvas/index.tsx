@@ -23,7 +23,13 @@ import {
   type NodeTypes,
   type ReactFlowInstance,
 } from '@xyflow/react'
-import { ImagePlus, Plus, Sparkles, Trash2, Workflow } from 'lucide-react'
+import {
+  ImageSquareIcon as ImagePlus,
+  SparkleIcon as Sparkles,
+  TrashIcon as Trash2,
+  FlowArrowIcon as Workflow,
+} from '@phosphor-icons/react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import {
   createContext,
   memo,
@@ -97,7 +103,7 @@ const NoteNode = memo(function NoteNode(props: NodeProps<CanvasNoteNode>) {
       }
     >
       <NodeHeader>
-        <NodeTitle className='flex items-center gap-2 text-xs tracking-wide uppercase'>
+        <NodeTitle className='text-primary flex items-center gap-2 text-[11px] font-medium tracking-[0.22em] uppercase'>
           <Workflow className='size-3.5' aria-hidden='true' />
           {t('Note')}
         </NodeTitle>
@@ -166,7 +172,7 @@ const ImageNode = memo(function ImageNode(props: NodeProps<CanvasImageNode>) {
           }
         >
           <NodeHeader>
-            <NodeTitle className='flex items-center gap-2 text-xs tracking-wide uppercase'>
+            <NodeTitle className='text-primary flex items-center gap-2 text-[11px] font-medium tracking-[0.22em] uppercase'>
               <ImagePlus className='size-3.5' aria-hidden='true' />
               {t('Image')}
             </NodeTitle>
@@ -354,7 +360,7 @@ function CanvasWorkspace(props: { userId: number }) {
           <CanvasUserContext.Provider value={props.userId}>
             <div
               ref={containerRef}
-              className='bg-muted/20 relative h-full min-h-0 overflow-hidden rounded-lg border'
+              className='bg-card relative h-full min-h-0 overflow-hidden rounded-lg border'
             >
               <Canvas<InfiniteCanvasNode, Edge>
                 nodes={nodes}
@@ -450,7 +456,7 @@ function CanvasWorkspace(props: { userId: number }) {
                     description={t(
                       'Add a note or image to start mapping your ideas.'
                     )}
-                    className='bg-background/85 min-h-0 max-w-sm rounded-lg border px-5 py-4 shadow-sm backdrop-blur'
+                    className='bg-card shadow-paper min-h-0 max-w-sm rounded-lg border px-5 py-4'
                   />
                 </div>
               )}

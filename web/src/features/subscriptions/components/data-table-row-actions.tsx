@@ -17,7 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Row } from '@tanstack/react-table'
-import { Pencil, Power, PowerOff, RotateCcw } from 'lucide-react'
+import {
+  PencilSimpleIcon as Pencil,
+  PowerIcon as Power,
+  PowerIcon as PowerOff,
+} from '@phosphor-icons/react'
+import { ArrowCounterClockwiseIcon as RotateCcw } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'

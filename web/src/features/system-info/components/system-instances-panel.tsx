@@ -18,18 +18,21 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  AlertTriangle,
-  Loader2,
-  RefreshCw,
-  ServerCog,
-  Trash2,
-} from 'lucide-react'
+  WarningIcon as AlertTriangle,
+  HardDrivesIcon as ServerCog,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import {
+  SpinnerGapIcon as Loader2,
+  ArrowsClockwiseIcon as RefreshCw,
+} from '@/components/glyph-icons'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ErrorState } from '@/components/error-state'
+import { PaperSection } from '@/components/paper'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -77,13 +80,13 @@ const INSTANCE_SKELETON_KEYS = [
 
 const STATUS_CLASS_NAME: Record<SystemInstanceStatus, string> = {
   online:
-    'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-  stale: 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    'bg-success/8 text-success',
+  stale: 'bg-warning/8 text-warning',
 }
 
 const STATUS_DOT_CLASS_NAME: Record<SystemInstanceStatus, string> = {
-  online: 'bg-emerald-500',
-  stale: 'bg-amber-500',
+  online: 'bg-success',
+  stale: 'bg-warning',
 }
 
 function roleLabel(instance: SystemInstance) {
@@ -138,9 +141,9 @@ function formatBytes(bytes?: number): string {
 
 function ringColorClass(percent: number | null) {
   if (percent === null) return 'text-muted-foreground/40'
-  if (percent >= 90) return 'text-red-500'
-  if (percent >= 70) return 'text-amber-500'
-  return 'text-emerald-500'
+  if (percent >= 90) return 'text-destructive'
+  if (percent >= 70) return 'text-warning'
+  return 'text-success'
 }
 
 type RingProgressProps = {
@@ -306,7 +309,7 @@ function SystemInstancesList(props: SystemInstancesTableProps) {
                             >
                               <Badge
                                 variant='outline'
-                                className='border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'
+                                className='border-warning/30 bg-warning/8 text-warning'
                               >
                                 <AlertTriangle
                                   className='size-3'
@@ -578,7 +581,7 @@ export function SystemInstancesPanel() {
   let instancesContent: ReactNode
   if (loading) {
     instancesContent = (
-      <div className='space-y-2 p-4 sm:p-5'>
+      <div className='space-y-2 py-2'>
         {INSTANCE_SKELETON_KEYS.map((key) => (
           <Skeleton key={key} className='h-9 w-full rounded-md' />
         ))}
@@ -601,7 +604,7 @@ export function SystemInstancesPanel() {
     )
   } else if (instances.length === 0) {
     instancesContent = (
-      <div className='px-4 py-10 text-center sm:px-5'>
+      <div className='rounded-md border border-dashed px-4 py-10 text-center sm:px-5'>
         <div className='bg-muted mx-auto mb-3 flex size-10 items-center justify-center rounded-lg'>
           <ServerCog
             className='text-muted-foreground size-5'
@@ -615,7 +618,7 @@ export function SystemInstancesPanel() {
     )
   } else {
     instancesContent = (
-      <div className='p-4 sm:p-5'>
+      <div className='pt-1'>
         <SystemInstancesList
           instances={instances}
           deletingNodeName={deletingNodeName}
@@ -630,24 +633,13 @@ export function SystemInstancesPanel() {
 
   return (
     <>
-      <section className='bg-card overflow-hidden rounded-lg border shadow-xs'>
-        <div className='flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5'>
-          <div className='min-w-0'>
-            <div className='flex items-center gap-2'>
-              <span className='bg-muted text-muted-foreground inline-flex size-7 items-center justify-center rounded-md'>
-                <ServerCog className='size-4' aria-hidden='true' />
-              </span>
-              <div className='min-w-0'>
-                <h3 className='text-sm font-semibold'>{t('Instances')}</h3>
-                <p className='text-muted-foreground mt-0.5 text-xs'>
-                  {t(
-                    'Nodes reporting from this deployment and their latest heartbeat.'
-                  )}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className='flex shrink-0 flex-wrap items-center gap-2 sm:justify-end'>
+      <PaperSection
+        title={t('Instances')}
+        description={t(
+          'Nodes reporting from this deployment and their latest heartbeat.'
+        )}
+        actions={
+          <>
             <span className='text-muted-foreground text-xs' aria-live='polite'>
               {t('Auto-refreshing every {{seconds}}s', {
                 seconds: INSTANCE_POLL_INTERVAL_MS / 1000,
@@ -694,11 +686,11 @@ export function SystemInstancesPanel() {
               />
               {refreshing ? t('Refreshing...') : t('Refresh')}
             </Button>
-          </div>
-        </div>
-
+          </>
+        }
+      >
         <div aria-busy={instancesQuery.isFetching}>{instancesContent}</div>
-      </section>
+      </PaperSection>
 
       <ConfirmDialog
         open={deleteAllConfirmOpen}

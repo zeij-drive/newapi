@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Activity, AlertCircle, CheckCircle2 } from 'lucide-react'
+import {
+  PulseIcon as Activity,
+  WarningCircleIcon as AlertCircle,
+  CheckCircleIcon as CheckCircle2,
+} from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -159,18 +163,18 @@ export function UptimeStatusRow(props: {
   }, [summary.uptime_pct])
 
   let StatusIcon = AlertCircle
-  let statusColour = 'text-rose-600 dark:text-rose-400'
+  let statusColour = 'text-destructive'
   let statusLabel = t('Significant outages detected')
   if (status === 'operational') {
     StatusIcon = CheckCircle2
-    statusColour = 'text-emerald-600 dark:text-emerald-400'
+    statusColour = 'text-success'
     statusLabel = t('All systems operational')
   } else if (status === 'minor') {
     StatusIcon = Activity
-    statusColour = 'text-emerald-600 dark:text-emerald-400'
+    statusColour = 'text-success'
     statusLabel = t('Minor blips in the last 30 days')
   } else if (status === 'degraded') {
-    statusColour = 'text-amber-600 dark:text-amber-400'
+    statusColour = 'text-warning'
     statusLabel = t('Degraded performance recently')
   }
 

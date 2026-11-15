@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Zap, ExternalLink, Gauge } from 'lucide-react'
+import { LightningIcon as Zap, GaugeIcon as Gauge } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon as ExternalLink } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'

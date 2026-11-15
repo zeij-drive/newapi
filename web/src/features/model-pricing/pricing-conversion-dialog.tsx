@@ -120,7 +120,7 @@ export function PricingConversionDialog(props: {
           aria-label={t('Before conversion')}
           className='min-w-0 space-y-4 rounded-lg border p-4'
         >
-          <h3 className='font-semibold'>{t('Before conversion')}</h3>
+          <h3 className='font-heading font-bold'>{t('Before conversion')}</h3>
           <dl className='space-y-3'>
             {beforeRows.map((row) => {
               let unitLabel =
@@ -147,7 +147,7 @@ export function PricingConversionDialog(props: {
           aria-label={t('After conversion')}
           className='border-primary/30 bg-primary/5 min-w-0 space-y-4 rounded-lg border p-4'
         >
-          <h3 className='font-semibold'>{t('After conversion')}</h3>
+          <h3 className='font-heading font-bold'>{t('After conversion')}</h3>
           <dl className='space-y-3'>
             {afterRows.map((row) => {
               let unitLabel =

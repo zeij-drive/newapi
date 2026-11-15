@@ -20,13 +20,15 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronRight,
-  ListOrdered,
-  Shuffle,
-  SlidersHorizontal,
-} from 'lucide-react'
+  WarningIcon as AlertTriangle,
+  ListNumbersIcon as ListOrdered,
+  ShuffleIcon as Shuffle,
+  SlidersHorizontalIcon as SlidersHorizontal,
+} from '@phosphor-icons/react'
+import {
+  CaretDownIcon as ChevronDown,
+  CaretRightIcon as ChevronRight,
+} from '@/components/glyph-icons'
 import { useState, useMemo, useContext, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -741,7 +743,7 @@ export function useChannelsColumns(
                       <Tooltip>
                         <TooltipTrigger
                           render={
-                            <AlertTriangle className='h-3.5 w-3.5 flex-shrink-0 text-amber-500' />
+                            <AlertTriangle className='h-3.5 w-3.5 flex-shrink-0 text-warning' />
                           }
                         />
                         <TooltipContent side='top'>

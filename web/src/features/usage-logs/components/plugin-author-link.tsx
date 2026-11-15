@@ -16,9 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { LinkSquare01Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 
+import { ArrowSquareOutIcon } from '@/components/glyph-icons'
 import { cn } from '@/lib/utils'
 
 import { getSafePluginAuthorUrl } from '../lib/task-artifacts'
@@ -48,12 +47,9 @@ export function PluginAuthorLink(props: PluginAuthorLinkProps) {
         className='inline-flex min-w-0 items-center gap-1 hover:underline'
       >
         <span className='truncate'>{authorName}</span>
-        <HugeiconsIcon
-          icon={LinkSquare01Icon}
+        <ArrowSquareOutIcon
           className='size-3 shrink-0'
-          strokeWidth={2}
-          aria-hidden='true'
-        />
+          aria-hidden='true' />
       </a>
       {props.showUrl ? (
         <span className='text-muted-foreground truncate font-mono text-[11px]'>

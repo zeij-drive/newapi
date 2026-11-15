@@ -78,7 +78,7 @@ function PluginCardComponent({ row }: { row: Row<TaskPluginListItem> }) {
             />
           </span>
           <div className='min-w-0'>
-            <div className='truncate text-sm font-medium'>
+            <div className='font-heading truncate text-base leading-snug font-bold'>
               {row.original.meta.name}
             </div>
             <div className='text-muted-foreground truncate font-mono text-xs'>

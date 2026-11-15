@@ -17,16 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Zap,
-  Shield,
-  Globe,
-  Code,
-  Gauge,
-  DollarSign,
-  Users,
-  HeartHandshake,
-  type LucideIcon,
-} from 'lucide-react'
+  LightningIcon as Zap,
+  ShieldIcon as Shield,
+  GlobeIcon as Globe,
+  CodeIcon as Code,
+  GaugeIcon as Gauge,
+  CurrencyDollarIcon as DollarSign,
+  UsersIcon as Users,
+  HandshakeIcon as HeartHandshake,
+  type Icon as LucideIcon,
+} from '@phosphor-icons/react'
 
 /**
  * Map of icon names to Lucide icon components

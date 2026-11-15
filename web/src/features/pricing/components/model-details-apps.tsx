@@ -16,12 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { TrophyIcon as Trophy } from '@phosphor-icons/react'
 import {
-  ArrowDownRight,
-  ArrowUpRight,
-  ExternalLink,
-  Trophy,
-} from 'lucide-react'
+  ArrowDownRightIcon as ArrowDownRight,
+  ArrowUpRightIcon as ArrowUpRight,
+  ArrowSquareOutIcon as ExternalLink,
+} from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,6 +29,7 @@ import {
   StaticDataTable,
   staticDataTableClassNames as tableStyles,
 } from '@/components/data-table'
+import { Ledger, LedgerItem } from '@/components/paper'
 import { cn } from '@/lib/utils'
 
 import {
@@ -48,11 +49,11 @@ function RankBadge(props: { rank: number }) {
   const isPodium = rank <= 3
   const palette =
     rank === 1
-      ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+      ? 'bg-warning/12 text-warning'
       : rank === 2
-        ? 'bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300'
+        ? 'bg-muted text-foreground'
         : rank === 3
-          ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
+          ? 'bg-warning/12 text-warning'
           : 'bg-muted text-muted-foreground'
   return (
     <span
@@ -71,9 +72,9 @@ function GrowthChip(props: { value: number }) {
   const isUp = value > 0
   const isDown = value < 0
   const palette = isUp
-    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+    ? 'bg-success/12 text-success'
     : isDown
-      ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+      ? 'bg-destructive/12 text-destructive'
       : 'bg-muted text-muted-foreground'
   const Icon = isUp ? ArrowUpRight : isDown ? ArrowDownRight : null
   const formatted = `${value > 0 ? '+' : ''}${value.toFixed(1)}%`
@@ -113,7 +114,7 @@ export function ModelDetailsApps(props: { model: PricingModel }) {
 
   if (apps.length === 0) {
     return (
-      <div className='text-muted-foreground rounded-lg border p-6 text-center text-sm'>
+      <div className='text-muted-foreground rounded-lg border border-dashed p-6 text-center text-sm'>
         {t('No app usage data available for this model.')}
       </div>
     )
@@ -123,42 +124,28 @@ export function ModelDetailsApps(props: { model: PricingModel }) {
   const top = apps[0]
   return (
     <div className='flex flex-col gap-4'>
-      <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
-        <div className='bg-muted/20 rounded-lg border p-3'>
-          <div className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
-            {t('Tracked apps')}
-          </div>
-          <div className='text-foreground mt-1 font-mono text-lg font-semibold tabular-nums'>
-            {apps.length}
-          </div>
-          <p className='text-muted-foreground/70 text-[11px]'>
-            {t('Top integrations using this model')}
-          </p>
-        </div>
-        <div className='bg-muted/20 rounded-lg border p-3'>
-          <div className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
-            {t('Monthly tokens')}
-          </div>
-          <div className='text-foreground mt-1 font-mono text-lg font-semibold tabular-nums'>
-            {COMPACT_NUMBER.format(totalMonthlyTokens)}
-          </div>
-          <p className='text-muted-foreground/70 text-[11px]'>
-            {t('Aggregated across the apps below')}
-          </p>
-        </div>
-        <div className='bg-muted/20 rounded-lg border p-3'>
-          <div className='text-muted-foreground text-[10px] font-medium tracking-wider uppercase'>
-            {t('#1 by usage')}
-          </div>
-          <div className='text-foreground mt-1 truncate text-base font-semibold'>
-            {top.name}
-          </div>
-          <p className='text-muted-foreground/70 truncate text-[11px]'>
-            {top.category} · {formatTokenVolume(top.monthly_tokens)}{' '}
-            {t('tokens / mo')}
-          </p>
-        </div>
-      </div>
+      <Ledger columns={3}>
+        <LedgerItem
+          label={t('Tracked apps')}
+          value={apps.length}
+          foot={t('Top integrations using this model')}
+        />
+        <LedgerItem
+          label={t('Monthly tokens')}
+          value={COMPACT_NUMBER.format(totalMonthlyTokens)}
+          foot={t('Aggregated across the apps below')}
+        />
+        <LedgerItem
+          label={t('#1 by usage')}
+          value={<span className='text-xl'>{top.name}</span>}
+          foot={
+            <>
+              {top.category} · {formatTokenVolume(top.monthly_tokens)}{' '}
+              {t('tokens / mo')}
+            </>
+          }
+        />
+      </Ledger>
 
       <StaticDataTable
         className='rounded-lg'

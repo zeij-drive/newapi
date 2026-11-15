@@ -34,6 +34,12 @@ import type {
 } from '@/features/dashboard/types'
 
 import { getDashboardChartColors } from './charts'
+import {
+  getPaperChartColors,
+  themeColor,
+  withAlpha,
+  type PaperChartColors,
+} from './theme-color'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type VChartSpec = Record<string, any>
@@ -98,7 +104,10 @@ const DEFAULT_FLOW_SANKEY_LABELS: FlowSankeyLabels = {
   share: 'Share',
 }
 
-const DEFAULT_FLOW_CHART_COLOR = '#1664FF'
+// Only used if the categorical palette is unexpectedly empty.
+function defaultFlowChartColor(): string {
+  return themeColor('var(--primary)', 'gray')
+}
 
 const FLOW_NODE_KINDS: readonly FlowNodeKind[] = [
   'user',
@@ -279,8 +288,8 @@ function flowPathForStages(
 function colorAt(index: number, palette?: readonly string[]): string {
   const colors =
     palette && palette.length > 0 ? palette : getDashboardChartColors(index + 1)
-  if (colors.length === 0) return DEFAULT_FLOW_CHART_COLOR
-  return colors[index % colors.length] ?? DEFAULT_FLOW_CHART_COLOR
+  if (colors.length === 0) return defaultFlowChartColor()
+  return colors[index % colors.length] ?? defaultFlowChartColor()
 }
 
 function colorPalette(
@@ -289,7 +298,7 @@ function colorPalette(
 ): readonly string[] {
   if (palette && palette.length > 0) return palette
   const colors = getDashboardChartColors(colorCount)
-  return colors.length > 0 ? colors : [DEFAULT_FLOW_CHART_COLOR]
+  return colors.length > 0 ? colors : [defaultFlowChartColor()]
 }
 
 function alphaColor(
@@ -297,6 +306,13 @@ function alphaColor(
   alpha: number
 ): { color: string; alpha: number } {
   const normalized = color.trim()
+  const rgb = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/i.exec(normalized)
+  if (rgb) {
+    return {
+      color: `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${alpha.toFixed(2)})`,
+      alpha: 1,
+    }
+  }
   const hex = normalized.startsWith('#') ? normalized.slice(1) : normalized
   if (!/^[0-9a-f]{6}$/i.test(hex)) {
     return { color: normalized, alpha }
@@ -1119,8 +1135,15 @@ export function buildFlowSankeySpec(
   flow: DashboardFlowGraph,
   title: string,
   valueFormatter: (value: number) => string = formatNumber,
-  labels: FlowSankeyLabels = DEFAULT_FLOW_SANKEY_LABELS
+  labels: FlowSankeyLabels = DEFAULT_FLOW_SANKEY_LABELS,
+  themeColors: PaperChartColors = getPaperChartColors()
 ): VChartSpec {
+  // Fallbacks only apply where theme colours cannot be resolved.
+  const ink = themeColors.ink ?? 'rgb(0, 0, 0)'
+  const labelColor = themeColors.text ?? 'rgb(100, 100, 100)'
+  const strongStroke = withAlpha(ink, 0.74)
+  const hoverStroke = withAlpha(ink, 0.68)
+  const quietStroke = withAlpha(labelColor, 0.45)
   return {
     type: 'sankey',
     data: [
@@ -1210,7 +1233,7 @@ export function buildFlowSankeySpec(
       limit: 220,
       interactive: false,
       style: {
-        fill: '#475569',
+        fill: labelColor,
         fontSize: 11,
         fontWeight: 600,
       },
@@ -1227,8 +1250,8 @@ export function buildFlowSankeySpec(
         },
         stroke: (datum: Record<string, unknown>) =>
           sankeyDatumFlag(datum, 'highlighted')
-            ? 'rgba(15, 23, 42, 0.74)'
-            : 'rgba(148, 163, 184, 0.45)',
+            ? strongStroke
+            : quietStroke,
         lineWidth: (datum: Record<string, unknown>) =>
           sankeyDatumFlag(datum, 'highlighted') ? 1.5 : 1,
         cursor: 'pointer',
@@ -1237,12 +1260,12 @@ export function buildFlowSankeySpec(
       state: {
         hover: {
           fillOpacity: 1,
-          stroke: 'rgba(15, 23, 42, 0.68)',
+          stroke: hoverStroke,
           lineWidth: 1.5,
         },
         selected: {
           fillOpacity: 1,
-          stroke: 'rgba(15, 23, 42, 0.68)',
+          stroke: hoverStroke,
           lineWidth: 1.5,
         },
         blur: {

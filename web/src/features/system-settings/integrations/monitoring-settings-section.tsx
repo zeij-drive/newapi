@@ -49,7 +49,10 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
-import { SettingsSection } from '../components/settings-section'
+import {
+  SettingsGroupHeading,
+  SettingsSection,
+} from '../components/settings-section'
 import { useResetForm } from '../hooks/use-reset-form'
 import { useUpdateOption } from '../hooks/use-update-option'
 import { safeNumberFieldProps } from '../utils/numeric-field'
@@ -209,14 +212,12 @@ export function MonitoringSettingsSection({
             )}
           />
 
-          <div>
-            <h4 className='font-medium'>{t('Model performance metrics')}</h4>
-            <p className='text-muted-foreground mt-1 text-xs'>
-              {t(
-                'Collect relay latency and success-rate metrics for the model square.'
-              )}
-            </p>
-          </div>
+          <SettingsGroupHeading
+            title={t('Model performance metrics')}
+            description={t(
+              'Collect relay latency and success-rate metrics for the model square.'
+            )}
+          />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
             <FormField

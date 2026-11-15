@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { Menu } from 'lucide-react'
+import { ListIcon as Menu } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 
 import { Button } from '@/components/ui/button'

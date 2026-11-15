@@ -16,7 +16,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, CircleAlert, CircleDashed } from 'lucide-react'
+import {
+  WarningCircleIcon as CircleAlert,
+  CircleDashedIcon as CircleDashed,
+} from '@phosphor-icons/react'
+import { CheckIcon as Check } from '@/components/glyph-icons'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

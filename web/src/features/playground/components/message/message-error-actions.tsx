@@ -16,7 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Edit, RefreshCw, Trash2 } from 'lucide-react'
+import { PencilSimpleIcon as Edit, TrashIcon as Trash2 } from '@phosphor-icons/react'
+import { ArrowsClockwiseIcon as RefreshCw } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import { MessageActionButton } from './message-action-button'

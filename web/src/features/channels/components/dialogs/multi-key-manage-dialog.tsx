@@ -17,7 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQueryClient } from '@tanstack/react-query'
-import { Loader2, RefreshCw, Trash2, Power, PowerOff } from 'lucide-react'
+import {
+  TrashIcon as Trash2,
+  PowerIcon as Power,
+  PowerIcon as PowerOff,
+} from '@phosphor-icons/react'
+import {
+  SpinnerGapIcon as Loader2,
+  ArrowsClockwiseIcon as RefreshCw,
+} from '@/components/glyph-icons'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -25,6 +33,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { StaticDataTable } from '@/components/data-table'
 import { Dialog } from '@/components/dialog'
+import { Ledger } from '@/components/paper'
 import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -268,7 +277,7 @@ export function MultiKeyManageDialog({
       >
         <div className='flex min-h-0 flex-1 flex-col space-y-4 overflow-hidden'>
           {/* Statistics */}
-          <div className='grid shrink-0 grid-cols-3 gap-3'>
+          <Ledger columns={3} className='shrink-0'>
             <StatisticsCard
               label={t('Enabled')}
               count={enabledCount}
@@ -284,7 +293,7 @@ export function MultiKeyManageDialog({
               count={autoDisabledCount}
               total={total}
             />
-          </div>
+          </Ledger>
 
           <Separator className='shrink-0' />
 

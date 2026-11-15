@@ -46,14 +46,14 @@ export function Profile() {
   return (
     <Main>
       <div className='min-h-0 flex-1 overflow-auto px-3 py-3 sm:px-4 sm:py-6'>
-        <CardStaggerContainer className='mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-6'>
+        <CardStaggerContainer className='mx-auto flex w-full max-w-7xl flex-col gap-8 sm:gap-10'>
           <CardStaggerItem>
             <ProfileHeader profile={profile} loading={loading} />
           </CardStaggerItem>
 
           <CardStaggerItem>
-            <div className='grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start'>
-              <div className='space-y-4 sm:space-y-6'>
+            <div className='grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start xl:gap-10'>
+              <div className='space-y-8 sm:space-y-10'>
                 <ProfileSettingsCard
                   profile={profile}
                   loading={loading}
@@ -65,7 +65,7 @@ export function Profile() {
                 />
               </div>
 
-              <div className='space-y-4 sm:space-y-6 xl:sticky xl:top-6'>
+              <div className='space-y-8 sm:space-y-10 xl:sticky xl:top-6'>
                 {checkinEnabled && (
                   <CheckinCalendarCard
                     checkinEnabled={checkinEnabled}

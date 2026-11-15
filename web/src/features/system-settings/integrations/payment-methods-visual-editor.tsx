@@ -16,7 +16,13 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Lightbulb, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import {
+  LightbulbIcon as Lightbulb,
+  PencilSimpleIcon as Pencil,
+  MagnifyingGlassIcon as Search,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 

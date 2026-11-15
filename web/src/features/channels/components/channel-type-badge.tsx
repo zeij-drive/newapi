@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Puzzle, Server } from 'lucide-react'
+import { PuzzlePieceIcon as Puzzle, HardDrivesIcon as Server } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { ProviderBadge } from '@/components/provider-badge'

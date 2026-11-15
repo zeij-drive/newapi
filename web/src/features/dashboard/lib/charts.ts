@@ -27,6 +27,12 @@ import type {
 import { getCurrencyDisplay } from '@/lib/currency'
 import { formatChartTime, type TimeGranularity } from '@/lib/time'
 
+import {
+  getPaperCategoricalColors,
+  getPaperChartColors,
+  type PaperChartColors,
+} from './theme-color'
+
 type TFunction = (key: string) => string
 type TooltipLineItem = {
   key: string
@@ -39,7 +45,17 @@ type TooltipLineItem = {
   shapeSize?: number
 }
 
-export function getDashboardChartColors(domainLength: number): string[] {
+/**
+ * Categorical chart colours. In the browser these come from the paper theme
+ * tokens (chart-1…5 and their ink-shifted variants); elsewhere (SSR, tests)
+ * VChart's built-in scheme is used.
+ */
+export function getDashboardChartColors(
+  domainLength: number,
+  paperColors: string[] | null = getPaperCategoricalColors()
+): string[] {
+  if (paperColors) return paperColors
+
   const scheme =
     vchartDefaultDataScheme.find(
       (item) => !item.maxDomainLength || domainLength <= item.maxDomainLength
@@ -71,7 +87,8 @@ export function processChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
   t?: TFunction,
-  chartCornerRadius?: number
+  chartCornerRadius?: number,
+  themeColors: PaperChartColors = getPaperChartColors()
 ): ProcessedChartData {
   const tt: TFunction = t ?? ((x) => x)
   const otherLabel = tt('Other')
@@ -270,10 +287,16 @@ export function processChartData(
     .map(([time]) => time)
   const sortedModels = [...allModels].sort()
   const modelColorDomain = [...new Set([...sortedModels, otherLabel])]
-  const modelColorRange = getDashboardChartColors(modelColorDomain.length)
+  const modelColorRange = getDashboardChartColors(
+    modelColorDomain.length,
+    themeColors.categorical
+  )
   const otherColor = modelColorRange[modelColorDomain.indexOf(otherLabel)]
   const otherTooltipColor =
-    typeof otherColor === 'string' ? otherColor : '#FF8A00'
+    typeof otherColor === 'string'
+      ? otherColor
+      : (themeColors.text ?? 'gray')
+  const emphasisStroke = themeColors.ink ?? 'black'
   const modelColor = {
     type: 'ordinal',
     domain: modelColorDomain,
@@ -468,8 +491,8 @@ export function processChartData(
         style:
           chartCornerRadius == null ? {} : { cornerRadius: chartCornerRadius },
         state: {
-          hover: { outerRadius: 0.85, stroke: '#000', lineWidth: 1 },
-          selected: { outerRadius: 0.85, stroke: '#000', lineWidth: 1 },
+          hover: { outerRadius: 0.85, stroke: emphasisStroke, lineWidth: 1 },
+          selected: { outerRadius: 0.85, stroke: emphasisStroke, lineWidth: 1 },
         },
       },
       title: {
@@ -504,7 +527,7 @@ export function processChartData(
       color: modelColor,
       bar: {
         state: {
-          hover: { stroke: '#000', lineWidth: 1 },
+          hover: { stroke: emphasisStroke, lineWidth: 1 },
         },
       },
       tooltip: {
@@ -671,7 +694,7 @@ export function processChartData(
       },
       bar: {
         state: {
-          hover: { stroke: '#000', lineWidth: 1 },
+          hover: { stroke: emphasisStroke, lineWidth: 1 },
         },
       },
       tooltip: {
@@ -693,26 +716,21 @@ export function processChartData(
   }
 }
 
-const USER_COLORS = [
-  '#5B8FF9',
-  '#5AD8A6',
-  '#F6BD16',
-  '#E8684A',
-  '#6DC8EC',
-  '#9270CA',
-  '#FF9D4D',
-  '#269A99',
-  '#FF99C3',
-  '#5D7092',
-]
+const USER_COLOR_COUNT = 10
 
 export function processUserChartData(
   data: QuotaDataItem[],
   timeGranularity: TimeGranularity = 'day',
   t?: TFunction,
-  limit = 10
+  limit = 10,
+  themeColors: PaperChartColors = getPaperChartColors()
 ): ProcessedUserChartData {
   const tt: TFunction = t ?? ((x) => x)
+  const userColors = getDashboardChartColors(
+    USER_COLOR_COUNT,
+    themeColors.categorical
+  )
+  const emphasisStroke = themeColors.ink ?? 'black'
   const { config } = getCurrencyDisplay()
   const quotaPerUnit = config.quotaPerUnit
 
@@ -732,7 +750,7 @@ export function processUserChartData(
         subtext: tt('No data available'),
       },
       legends: { visible: false },
-      color: { type: 'ordinal', range: USER_COLORS },
+      color: { type: 'ordinal', range: userColors },
       background: { fill: 'transparent' },
     },
     spec_user_trend: {
@@ -747,7 +765,7 @@ export function processUserChartData(
         subtext: tt('No data available'),
       },
       legends: { visible: true, selectMode: 'single' },
-      color: { type: 'ordinal', range: USER_COLORS },
+      color: { type: 'ordinal', range: userColors },
       point: { visible: false },
       background: { fill: 'transparent' },
     },
@@ -775,7 +793,7 @@ export function processUserChartData(
 
   const userColorMap = topUsers.reduce<Record<string, string>>(
     (acc, user, i) => {
-      acc[user] = USER_COLORS[i % USER_COLORS.length]
+      acc[user] = userColors[i % userColors.length]
       return acc
     },
     {}
@@ -835,7 +853,7 @@ export function processUserChartData(
       },
       legends: { visible: false },
       bar: {
-        state: { hover: { stroke: '#000', lineWidth: 1 } },
+        state: { hover: { stroke: emphasisStroke, lineWidth: 1 } },
       },
       label: {
         visible: true,

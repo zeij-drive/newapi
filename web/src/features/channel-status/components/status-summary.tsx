@@ -21,14 +21,8 @@ import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { LoadingState } from '@/components/loading-state'
+import { PaperSection } from '@/components/paper'
 import { StatusBadge } from '@/components/status-badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber, formatTimestampToDate } from '@/lib/format'
 import { getServerErrorMessage } from '@/lib/server-error-message'
@@ -81,50 +75,51 @@ export function StatusSummary(props: {
   }
 
   return (
-    <section aria-label={t('Group status')} className='space-y-3'>
-      <div className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>
-        {props.summary.groups.map((group) => (
-          <Card key={group.group} className='min-w-0'>
-            <CardHeader>
-              <CardTitle className='break-words'>
-                {group.group || t('Default')}
-              </CardTitle>
-              <CardDescription>
+    <div role='region' aria-label={t('Group status')}>
+      <PaperSection title={t('Group status')}>
+        <ul className='paper-stagger grid gap-x-8 gap-y-6 pt-1 sm:grid-cols-2 xl:grid-cols-3'>
+          {props.summary.groups.map((group) => (
+            <li
+              key={group.group}
+              className='border-t-foreground min-w-0 border-t-2 pt-3'
+            >
+              <div className='flex flex-wrap items-start justify-between gap-2'>
+                <h4 className='font-heading min-w-0 text-base leading-snug font-bold break-words'>
+                  {group.group || t('Default')}
+                </h4>
                 <ChannelHealthBadge status={group.status} />
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <dl className='space-y-2 text-sm'>
-                <div className='flex justify-between gap-3'>
+              </div>
+              <dl className='divide-border mt-3 divide-y border-t text-sm'>
+                <div className='flex justify-between gap-3 py-2'>
                   <dt className='text-muted-foreground'>
                     {t('Available channels')}
                   </dt>
-                  <dd className='tabular-nums'>
+                  <dd className='font-heading font-semibold tabular-nums'>
                     {formatNumber(group.available_channels, locale)} /{' '}
                     {formatNumber(group.total_channels, locale)}
                   </dd>
                 </div>
-                <div className='flex justify-between gap-3'>
+                <div className='flex justify-between gap-3 py-2'>
                   <dt className='text-muted-foreground'>
                     {t('Response time')}
                   </dt>
-                  <dd className='tabular-nums'>
+                  <dd className='font-heading font-semibold tabular-nums'>
                     {group.response_time_ms == null
                       ? '-'
                       : `${formatNumber(group.response_time_ms, locale)} ms`}
                   </dd>
                 </div>
-                <div className='flex flex-wrap justify-between gap-2'>
+                <div className='flex flex-wrap justify-between gap-2 py-2'>
                   <dt className='text-muted-foreground'>{t('Last checked')}</dt>
                   <dd className='tabular-nums'>
                     {formatTimestampToDate(group.last_checked_at ?? undefined)}
                   </dd>
                 </div>
               </dl>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </section>
+            </li>
+          ))}
+        </ul>
+      </PaperSection>
+    </div>
   )
 }

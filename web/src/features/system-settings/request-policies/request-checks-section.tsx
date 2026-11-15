@@ -44,7 +44,10 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
-import { SettingsSection } from '../components/settings-section'
+import {
+  SettingsGroupHeading,
+  SettingsSection,
+} from '../components/settings-section'
 import { useSavePolicy } from './use-save-policy'
 
 const sensitiveSchema = z.object({
@@ -97,12 +100,13 @@ export function RequestChecksSection({
       <p className='text-muted-foreground text-sm'>
         {t('Source: global settings. Changes take effect after saving.')}
       </p>
-      <h3 className='text-sm font-medium'>{t('Request text filtering')}</h3>
-      <p className='text-muted-foreground text-sm'>
-        {t(
+      <SettingsGroupHeading
+        as='h3'
+        title={t('Request text filtering')}
+        description={t(
           'Checks text extracted from supported requests against keywords, ignoring case. A match rejects the request before upstream processing and does not affect channel health. Images, audio and generated responses are not checked.'
         )}
-      </p>
+      />
       <Form {...form}>
         <SettingsForm onSubmit={form.handleSubmit(onSubmit)}>
           <SettingsPageFormActions

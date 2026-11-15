@@ -16,23 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Loading03Icon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
+import { type IconProps } from '@phosphor-icons/react'
+import { SpinnerGapIcon } from '@/components/glyph-icons'
 
 import { cn } from '@/lib/utils'
 
-type SpinnerProps = Omit<
-  React.ComponentProps<typeof HugeiconsIcon>,
-  'icon' | 'strokeWidth'
-> & {
-  strokeWidth?: number
-}
+type SpinnerProps = IconProps
 
-function Spinner({ className, strokeWidth = 2, ...props }: SpinnerProps) {
+function Spinner({ className, ...props }: SpinnerProps) {
   return (
-    <HugeiconsIcon
-      icon={Loading03Icon}
-      strokeWidth={strokeWidth}
+    <SpinnerGapIcon
+      weight='bold'
       role='status'
       aria-label='Loading'
       className={cn('size-4 animate-spin', className)}

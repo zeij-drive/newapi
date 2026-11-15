@@ -19,21 +19,23 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQueryClient } from '@tanstack/react-query'
 import type { Row } from '@tanstack/react-table'
 import {
-  MoreHorizontal,
-  Boxes,
-  Pencil,
-  PlugZap,
-  Gauge,
-  DollarSign,
-  Download,
-  Copy,
-  Power,
-  PowerOff,
-  Key,
-  Trash2,
-  RefreshCw,
-  Loader2,
-} from 'lucide-react'
+  PackageIcon as Boxes,
+  PencilSimpleIcon as Pencil,
+  PlugIcon as PlugZap,
+  GaugeIcon as Gauge,
+  CurrencyDollarIcon as DollarSign,
+  DownloadSimpleIcon as Download,
+  CopyIcon as Copy,
+  PowerIcon as Power,
+  PowerIcon as PowerOff,
+  KeyIcon as Key,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react'
+import {
+  DotsThreeIcon as MoreHorizontal,
+  ArrowsClockwiseIcon as RefreshCw,
+  SpinnerGapIcon as Loader2,
+} from '@/components/glyph-icons'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

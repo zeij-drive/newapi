@@ -37,7 +37,7 @@ export function ModelConnections(props: { model: Model }) {
       </p>
       <ModelSquareStatus model={props.model} detail />
       <section className='space-y-3'>
-        <h3 className='font-medium'>{t('Bound Channels')}</h3>
+        <h3 className='font-heading font-bold'>{t('Bound Channels')}</h3>
         {props.model.bound_channels?.length ? (
           <StaticDataTable
             data={props.model.bound_channels}
@@ -59,7 +59,7 @@ export function ModelConnections(props: { model: Model }) {
         )}
       </section>
       <section className='space-y-3'>
-        <h3 className='font-medium'>{t('Enable Groups')}</h3>
+        <h3 className='font-heading font-bold'>{t('Enable Groups')}</h3>
         <div className='flex flex-wrap gap-2'>
           {props.model.enable_groups?.map((group) => (
             <GroupBadge key={group} group={group} />
@@ -72,7 +72,7 @@ export function ModelConnections(props: { model: Model }) {
         </div>
       </section>
       <section className='space-y-3'>
-        <h3 className='font-medium'>{t('Supported endpoints')}</h3>
+        <h3 className='font-heading font-bold'>{t('Supported endpoints')}</h3>
         <div className='flex flex-wrap gap-2'>
           {props.model.supported_endpoints?.map((endpoint) => (
             <StatusBadge key={endpoint} variant='neutral' label={endpoint} />
@@ -86,7 +86,7 @@ export function ModelConnections(props: { model: Model }) {
       </section>
       {props.model.name_rule !== 0 && (
         <section className='space-y-3'>
-          <h3 className='font-medium'>{t('Matched models')}</h3>
+          <h3 className='font-heading font-bold'>{t('Matched models')}</h3>
           <div className='flex flex-wrap gap-2'>
             {props.model.matched_models?.map((name) => (
               <StatusBadge key={name} variant='neutral' label={name} />

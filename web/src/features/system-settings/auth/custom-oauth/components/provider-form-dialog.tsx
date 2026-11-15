@@ -258,7 +258,9 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
 
           {/* Basic Info */}
           <div className='space-y-4'>
-            <h4 className='text-sm font-medium'>{t('Basic Info')}</h4>
+            <h4 className='font-heading text-sm font-semibold'>
+              {t('Basic Info')}
+            </h4>
 
             <FormField
               control={form.control}
@@ -339,7 +341,9 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
 
           {/* Credentials */}
           <div className='space-y-4'>
-            <h4 className='text-sm font-medium'>{t('Credentials')}</h4>
+            <h4 className='font-heading text-sm font-semibold'>
+              {t('Credentials')}
+            </h4>
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
               <FormField
                 control={form.control}
@@ -425,7 +429,9 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
           {/* Endpoints */}
           <div className='space-y-4'>
             <div className='flex items-center justify-between'>
-              <h4 className='text-sm font-medium'>{t('Endpoints')}</h4>
+              <h4 className='font-heading text-sm font-semibold'>
+                {t('Endpoints')}
+              </h4>
               <DiscoveryButton form={form} />
             </div>
 
@@ -529,7 +535,9 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
 
           {/* Field Mapping */}
           <div className='space-y-4'>
-            <h4 className='text-sm font-medium'>{t('Field Mapping')}</h4>
+            <h4 className='font-heading text-sm font-semibold'>
+              {t('Field Mapping')}
+            </h4>
             <FormDescription>
               {t(
                 'Map fields from the user info response to local user attributes. Supports nested paths (e.g. ocs.data.id).'
@@ -599,7 +607,9 @@ export function ProviderFormDialog(props: ProviderFormDialogProps) {
 
           {/* Advanced */}
           <div className='space-y-4'>
-            <h4 className='text-sm font-medium'>{t('Advanced')}</h4>
+            <h4 className='font-heading text-sm font-semibold'>
+              {t('Advanced')}
+            </h4>
 
             <FormField
               control={form.control}

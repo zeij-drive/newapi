@@ -23,6 +23,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { toIntlLocale } from '@/i18n/languages'
 
 import { Main } from './main'
 import { PageFooterProvider } from './page-footer'
@@ -44,6 +47,11 @@ function SectionPageLayoutContent(_props: SlotProps) {
 }
 SectionPageLayoutContent.displayName = 'SectionPageLayout.Content'
 
+function SectionPageLayoutDescription(_props: SlotProps) {
+  return null
+}
+SectionPageLayoutDescription.displayName = 'SectionPageLayout.Description'
+
 function SectionPageLayoutBreadcrumb(_props: SlotProps) {
   return null
 }
@@ -64,6 +72,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   let actions: ReactNode = null
   let content: ReactNode = null
   let breadcrumb: ReactNode = null
+  let description: ReactNode = null
 
   Children.forEach(props.children, (node) => {
     if (!isValidElement(node)) return
@@ -75,17 +84,19 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
       content = child.props.children
     } else if (child.type === SectionPageLayoutBreadcrumb) {
       breadcrumb = child.props.children
+    } else if (child.type === SectionPageLayoutDescription) {
+      description = child.props.children
     }
   })
 
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <div className='shrink-0 px-3 pt-3 pb-2.5 sm:px-4 sm:pt-5 sm:pb-3'>
+        <header className='shrink-0 px-3 pt-4 sm:px-6 sm:pt-6'>
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
-          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
+          <div className='border-border/80 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b pb-3 sm:pb-4'>
             <div
               className={
                 props.stackActionsOnMobile
@@ -93,23 +104,33 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   : 'min-w-0 flex-1'
               }
             >
-              <h2 className='truncate text-base font-bold tracking-tight sm:text-lg'>
+              <Dateline />
+              <h2 className='font-heading truncate text-xl font-bold tracking-tight sm:text-[1.75rem] sm:leading-tight'>
                 {title}
               </h2>
+              <span
+                aria-hidden
+                className='paper-title-rule bg-primary mt-2 block h-0.5 w-10 rounded-full'
+              />
+              {description != null && (
+                <p className='text-muted-foreground mt-2 max-w-2xl text-sm'>
+                  {description}
+                </p>
+              )}
             </div>
             {actions != null && (
-              <div className='flex shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
+              <div className='flex shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-3'>
                 {actions}
               </div>
             )}
           </div>
-        </div>
+        </header>
 
         <div
           className={
             props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
-              : 'min-h-0 flex-1 overflow-auto px-3 pt-1 pb-3 sm:px-4 sm:pt-1.5 sm:pb-4'
+              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5'
+              : 'min-h-0 flex-1 overflow-auto px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5'
           }
         >
           {content}
@@ -117,7 +138,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-background shrink-0 border-t px-3 py-2.5 empty:hidden sm:px-4 sm:py-3'
+          className='bg-background/70 shrink-0 border-t border-dashed px-3 py-2.5 backdrop-blur-sm empty:hidden sm:px-6 sm:py-3'
         />
       </Main>
     </PageFooterProvider>
@@ -128,3 +149,18 @@ SectionPageLayout.Title = SectionPageLayoutTitle
 SectionPageLayout.Actions = SectionPageLayoutActions
 SectionPageLayout.Content = SectionPageLayoutContent
 SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb
+SectionPageLayout.Description = SectionPageLayoutDescription
+
+/** Newspaper-style dateline above page titles (e.g. 2026年11月15日 星期日). */
+function Dateline() {
+  const { i18n } = useTranslation()
+  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
+  const label = new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(
+    new Date()
+  )
+  return (
+    <p className='text-primary mb-1 text-[11px] font-medium tracking-[0.22em] uppercase'>
+      {label}
+    </p>
+  )
+}

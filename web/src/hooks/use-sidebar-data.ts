@@ -17,28 +17,26 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  Activity,
-  Box,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  FlaskConical,
-  Gift,
-  Key,
-  LayoutDashboard,
-  ListTodo,
-  MessageSquare,
-  PlugZap,
-  Radio,
-  ServerCog,
-  Settings,
-  ShieldCheck,
-  Ticket,
-  User,
-  Users,
-  Wallet,
-  Workflow,
-} from 'lucide-react'
+  PulseIcon as Activity,
+  CubeIcon as Box,
+  ClipboardTextIcon as ClipboardList,
+  CreditCardIcon as CreditCard,
+  FileTextIcon as FileText,
+  GiftIcon as Gift,
+  KeyIcon as Key,
+  SquaresFourIcon as LayoutDashboard,
+  ListChecksIcon as ListTodo,
+  PlugIcon as PlugZap,
+  BroadcastIcon as Radio,
+  HardDrivesIcon as ServerCog,
+  GearIcon as Settings,
+  ShieldCheckIcon as ShieldCheck,
+  TicketIcon as Ticket,
+  UserIcon as User,
+  UsersIcon as Users,
+  WalletIcon as Wallet,
+  FlowArrowIcon as Workflow,
+} from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import type { SidebarData } from '@/components/layout/types'
@@ -48,7 +46,8 @@ import { ROLE } from '@/lib/roles'
  * Root navigation groups for the application sidebar.
  *
  * These are shown when the URL does not match any nested sidebar view
- * registered in `layout/lib/sidebar-view-registry.ts`.
+ * registered in `layout/lib/sidebar-view-registry.ts`. The public "Site"
+ * links are prepended by the sidebar itself (see `SiteNavGroup`).
  */
 export function useSidebarData(): SidebarData {
   const { t } = useTranslation()
@@ -56,18 +55,15 @@ export function useSidebarData(): SidebarData {
   return {
     navGroups: [
       {
-        id: 'chat',
-        title: t('Chat'),
+        // The sidebar appends the public site links (model square,
+        // rankings…) to this group — see `SiteNavLinks`.
+        id: 'site',
+        title: t('Site'),
         items: [
           {
-            title: t('Playground'),
-            url: '/playground',
-            icon: FlaskConical,
-          },
-          {
-            title: t('Chat'),
-            icon: MessageSquare,
-            type: 'chat-presets',
+            title: t('My dashboard'),
+            url: '/dashboard/overview',
+            icon: Activity,
           },
         ],
       },
@@ -75,11 +71,6 @@ export function useSidebarData(): SidebarData {
         id: 'general',
         title: t('General'),
         items: [
-          {
-            title: t('Overview'),
-            url: '/dashboard/overview',
-            icon: Activity,
-          },
           {
             title: t('Dashboard'),
             url: '/dashboard/models',

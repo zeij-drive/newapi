@@ -18,14 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate } from '@tanstack/react-router'
 import {
-  AlertCircle,
-  CheckCircle2,
-  Circle,
-  Loader2,
-  Server,
-  Settings,
-  WifiOff,
-} from 'lucide-react'
+  WarningCircleIcon as AlertCircle,
+  CheckCircleIcon as CheckCircle2,
+  CircleIcon as Circle,
+  HardDrivesIcon as Server,
+  GearIcon as Settings,
+  WifiSlashIcon as WifiOff,
+} from '@phosphor-icons/react'
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -74,7 +74,7 @@ function LoadingStep({
       {status === 'loading' && (
         <Loader2 className='text-primary h-5 w-5 animate-spin' />
       )}
-      {status === 'done' && <CheckCircle2 className='h-5 w-5 text-green-500' />}
+      {status === 'done' && <CheckCircle2 className='h-5 w-5 text-success' />}
       {status === 'pending' && (
         <Circle className='text-muted-foreground/40 h-5 w-5' />
       )}
@@ -141,10 +141,10 @@ export function DeploymentAccessGuard({
     return (
       <div className='mx-auto mt-8 max-w-md'>
         <div className='text-center'>
-          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-900/20'>
-            <Server className='h-8 w-8 text-amber-600 dark:text-amber-400' />
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-warning/12'>
+            <Server className='h-8 w-8 text-warning' />
           </div>
-          <h3 className='mb-6 text-xl font-semibold'>
+          <h3 className='font-heading mb-6 text-xl font-bold tracking-tight'>
             {t('Model deployment service is disabled')}
           </h3>
         </div>
@@ -172,10 +172,10 @@ export function DeploymentAccessGuard({
     return (
       <div className='mx-auto mt-8 max-w-md'>
         <div className='text-center'>
-          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-900/20'>
-            <WifiOff className='h-8 w-8 text-red-600 dark:text-red-400' />
+          <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-destructive/12'>
+            <WifiOff className='h-8 w-8 text-destructive' />
           </div>
-          <h3 className='mb-6 text-xl font-semibold'>
+          <h3 className='font-heading mb-6 text-xl font-bold tracking-tight'>
             {t('Connection failed')}
           </h3>
         </div>

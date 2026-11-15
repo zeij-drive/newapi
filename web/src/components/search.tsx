@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SearchIcon } from 'lucide-react'
+import { MagnifyingGlassIcon as SearchIcon } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { useSearch } from '@/context/search-provider'

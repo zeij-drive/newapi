@@ -33,7 +33,7 @@ type SystemBrandProps = {
   defaultVersion?: string
   /**
    * Visual layout:
-   * - 'sidebar': stacked card style (used inside the sidebar header).
+   * - 'sidebar': editorial masthead at the top of the sidebar.
    * - 'inline': compact horizontal pill (used inside the top app bar).
    */
   variant?: 'sidebar' | 'inline'
@@ -43,7 +43,7 @@ type SystemBrandProps = {
  * System brand component
  * Displays current system logo + name.
  * - inline: compact pill in the top app bar; clicking navigates to home (/)
- * - sidebar: stacked card in the sidebar header (display only)
+ * - sidebar: editorial masthead in the sidebar header; links home
  */
 export function SystemBrand(props: SystemBrandProps) {
   const { t } = useTranslation()
@@ -82,19 +82,28 @@ export function SystemBrand(props: SystemBrandProps) {
       <SidebarMenuItem>
         <SidebarMenuButton
           size='lg'
-          className='hover:text-sidebar-foreground active:text-sidebar-foreground cursor-default hover:bg-transparent active:bg-transparent'
-          render={<div />}
+          tooltip={name}
+          className='group/brand gap-2.5 hover:bg-transparent active:bg-transparent data-active:bg-transparent'
+          render={<Link to='/' aria-label={t('Go to home')} />}
         >
-          <div className='flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg'>
+          <div className='ring-border/70 flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-card ring-1 transition-transform duration-300 group-hover/brand:-rotate-6 motion-reduce:group-hover/brand:rotate-0'>
             <img
               src={logo}
               alt={t('Logo')}
               className='size-full rounded-lg object-cover'
             />
           </div>
-          <div className='grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='truncate font-semibold'>{name}</span>
-            <span className='truncate text-xs'>{version}</span>
+          <div className='grid min-w-0 flex-1 text-start leading-tight group-data-[collapsible=icon]:hidden'>
+            <span className='font-heading flex items-baseline gap-1.5 truncate text-lg font-bold tracking-wide'>
+              <span className='truncate'>{name}</span>
+              <span
+                aria-hidden
+                className='bg-primary inline-block size-1.5 shrink-0 rounded-full transition-transform duration-300 group-hover/brand:scale-150'
+              />
+            </span>
+            <span className='text-muted-foreground truncate font-mono text-[11px]'>
+              {version}
+            </span>
           </div>
         </SidebarMenuButton>
       </SidebarMenuItem>

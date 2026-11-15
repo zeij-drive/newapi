@@ -16,13 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { WarningIcon as AlertTriangle, TrashIcon as Trash2 } from '@phosphor-icons/react'
 import {
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+  CaretDownIcon as ChevronDown,
+  CaretUpIcon as ChevronUp,
+  PlusIcon as Plus,
+} from '@/components/glyph-icons'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

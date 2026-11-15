@@ -16,18 +16,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Gift, ExternalLink, Loader2, Receipt, WalletCards } from 'lucide-react'
+import { GiftIcon as Gift, ReceiptIcon as Receipt } from '@phosphor-icons/react'
 import { useState, useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
+import {
+  ArrowSquareOutIcon as ExternalLink,
+  SpinnerGapIcon as Loader2,
+} from '@/components/glyph-icons'
+import { PaperSection } from '@/components/paper'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { IconBadge } from '@/components/ui/icon-badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { TitledCard } from '@/components/ui/titled-card'
 import {
   Tooltip,
   TooltipContent,
@@ -52,6 +54,16 @@ import type {
   WaffoPayMethod,
 } from '../types'
 import { CreemProductsSection } from './creem-products-section'
+
+const FIELD_LABEL_CLASS =
+  'text-muted-foreground text-[11px] font-medium tracking-[0.18em] uppercase'
+
+/** Paper tile shared by payment method choices (tokens only). */
+const PAYMENT_TILE_CLASS =
+  'border-border hover:border-primary/50 h-auto min-h-14 min-w-0 justify-start gap-2.5 rounded-lg px-3 py-2 text-left'
+
+const PAYMENT_ICON_MOUNT_CLASS =
+  'bg-muted group-hover/button:bg-accent flex size-8 shrink-0 items-center justify-center rounded-md transition-colors'
 
 interface RechargeFormCardProps {
   topupInfo: TopupInfo | null
@@ -145,76 +157,66 @@ export function RechargeFormCard({
 
   if (loading) {
     return (
-      <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
+      <section className='flex min-w-0 flex-col'>
+        <div className='border-border mb-3 flex flex-col gap-2 border-b pb-2.5'>
           <Skeleton className='h-6 w-32' />
-          <Skeleton className='mt-2 h-4 w-48' />
-        </CardHeader>
-        <CardContent className='space-y-4 p-3 sm:space-y-6 sm:p-5'>
-          <div className='space-y-4 sm:space-y-6'>
-            {/* Preset Amounts Skeleton */}
-            <div className='space-y-3'>
-              <Skeleton className='h-3 w-16' />
-              <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-                {Array.from({ length: 8 }, (_, index) => `preset-${index}`).map(
-                  (key) => (
-                    <Skeleton key={key} className='h-[72px] rounded-lg' />
-                  )
-                )}
-              </div>
+          <Skeleton className='h-4 w-48' />
+        </div>
+        <div className='space-y-5 pt-1 sm:space-y-6'>
+          {/* Preset Amounts Skeleton */}
+          <div className='space-y-3'>
+            <Skeleton className='h-3 w-16' />
+            <div className='grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4'>
+              {Array.from({ length: 8 }, (_, index) => `preset-${index}`).map(
+                (key) => (
+                  <Skeleton key={key} className='h-[72px] rounded-lg' />
+                )
+              )}
             </div>
+          </div>
 
-            {/* Custom Amount Input Skeleton */}
-            <div className='space-y-3'>
-              <Skeleton className='h-3 w-28' />
-              <Skeleton className='h-[42px] w-full' />
-            </div>
+          {/* Custom Amount Input Skeleton */}
+          <div className='space-y-3'>
+            <Skeleton className='h-3 w-28' />
+            <Skeleton className='h-10 w-full' />
+          </div>
 
-            {/* Payment Methods Skeleton */}
-            <div className='space-y-3'>
-              <Skeleton className='h-3 w-32' />
-              <div className='flex flex-wrap gap-3'>
-                {['primary', 'secondary', 'tertiary'].map((key) => (
-                  <Skeleton key={key} className='h-10 w-24 rounded-lg' />
-                ))}
-              </div>
+          {/* Payment Methods Skeleton */}
+          <div className='space-y-3'>
+            <Skeleton className='h-3 w-32' />
+            <div className='grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3'>
+              {['primary', 'secondary', 'tertiary'].map((key) => (
+                <Skeleton key={key} className='h-14 rounded-lg' />
+              ))}
             </div>
           </div>
 
           {/* Redemption Code Section Skeleton */}
-          <div className='space-y-3 border-t pt-8'>
+          <div className='border-border space-y-3 border-t border-dashed pt-5 sm:pt-6'>
             <Skeleton className='h-3 w-24' />
             <div className='flex gap-2'>
-              <Skeleton className='h-10 flex-1' />
-              <Skeleton className='h-10 w-20' />
+              <Skeleton className='h-9 flex-1' />
+              <Skeleton className='h-9 w-20' />
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     )
   }
 
   return (
-    <TitledCard
+    <PaperSection
       title={t('Add Funds')}
       description={t('Choose an amount and payment method')}
-      icon={<WalletCards className='h-4 w-4' />}
-      iconTone='success'
-      disableHoverEffect
-      action={
+      actions={
         onOpenBilling ? (
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={onOpenBilling}
-            className='w-full gap-2 sm:w-auto'
-          >
-            <Receipt className='h-4 w-4' />
+          <Button variant='outline' size='sm' onClick={onOpenBilling}>
+            <Receipt data-icon='inline-start' />
             {t('Order History')}
           </Button>
-        ) : null
+        ) : undefined
       }
-      contentClassName='space-y-4 sm:space-y-6'
+      contentClassName='space-y-5 pt-1 sm:space-y-6'
     >
       {/* Online Topup Section */}
       {hasAnyTopup ? (
@@ -223,10 +225,8 @@ export function RechargeFormCard({
             <>
               {presetAmounts.length > 0 && (
                 <div className='space-y-2.5 sm:space-y-3'>
-                  <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
-                    {t('Amount')}
-                  </Label>
-                  <div className='grid grid-cols-2 gap-1.5 sm:gap-3 md:grid-cols-4'>
+                  <Label className={FIELD_LABEL_CLASS}>{t('Amount')}</Label>
+                  <div className='grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4'>
                     {presetAmounts.map((preset) => {
                       const discount =
                         preset.discount ||
@@ -243,29 +243,36 @@ export function RechargeFormCard({
                         discount,
                         usdExchangeRate
                       )
+                      const selected = selectedPreset === preset.value
                       return (
                         <Button
                           key={preset.value}
                           variant='outline'
+                          aria-pressed={selected}
                           className={cn(
-                            'flex min-h-16 flex-col items-start rounded-lg px-3 py-2.5 text-left whitespace-normal sm:min-h-[72px] sm:p-4',
-                            selectedPreset === preset.value
-                              ? 'border-foreground bg-foreground/5 dark:border-foreground dark:bg-foreground/10'
-                              : 'border-muted'
+                            'flex h-auto min-h-16 flex-col items-start rounded-lg px-3 py-2.5 text-left whitespace-normal sm:min-h-[72px] sm:px-4 sm:py-3',
+                            selected
+                              ? 'border-primary! bg-primary/8! ring-primary/40 ring-1'
+                              : 'border-border hover:border-primary/50'
                           )}
                           onClick={() => onSelectPreset(preset)}
                         >
-                          <div className='flex w-full items-center justify-between'>
-                            <div className='text-base font-semibold sm:text-lg'>
+                          <div className='flex w-full items-center justify-between gap-2'>
+                            <div
+                              className={cn(
+                                'font-heading text-lg leading-tight font-bold tabular-nums sm:text-xl',
+                                selected && 'text-primary'
+                              )}
+                            >
                               {formatNumber(displayValue)}
                             </div>
                             {hasDiscount && (
-                              <div className='text-xs font-medium text-green-600'>
+                              <div className='bg-success/12 text-success rounded-sm px-1.5 py-0.5 text-[11px] font-medium'>
                                 {getDiscountLabel(discount, t)}
                               </div>
                             )}
                           </div>
-                          <div className='text-muted-foreground mt-1.5 w-full text-xs sm:mt-2'>
+                          <div className='text-muted-foreground mt-1 w-full text-xs font-normal sm:mt-1.5'>
                             {hasDiscount && savedAmount > 0 ? (
                               <Trans
                                 t={t}
@@ -275,7 +282,7 @@ export function RechargeFormCard({
                                   saved: formatCurrency(savedAmount),
                                 }}
                                 components={{
-                                  savings: <span className='text-green-600' />,
+                                  savings: <span className='text-success' />,
                                 }}
                               />
                             ) : (
@@ -292,10 +299,7 @@ export function RechargeFormCard({
               )}
 
               <div className='space-y-2.5 sm:space-y-3'>
-                <Label
-                  htmlFor='topup-amount'
-                  className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-                >
+                <Label htmlFor='topup-amount' className={FIELD_LABEL_CLASS}>
                   {t('Custom Amount')}
                 </Label>
                 <div className='grid grid-cols-[minmax(0,1fr)_minmax(110px,0.55fr)] gap-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center'>
@@ -308,14 +312,14 @@ export function RechargeFormCard({
                     placeholder={t('Minimum {{amount}}', { amount: minTopup })}
                     className='h-9 text-base sm:h-10 sm:text-lg'
                   />
-                  <div className='bg-muted/30 flex min-h-9 items-center justify-between gap-2 rounded-md border px-3 lg:min-w-52'>
+                  <div className='border-border flex min-h-9 items-center justify-between gap-2 rounded-md border border-dashed px-3 sm:min-h-10 lg:min-w-52'>
                     <span className='text-muted-foreground truncate text-xs'>
                       {t('Amount to pay:')}
                     </span>
                     {calculating ? (
                       <Skeleton className='h-5 w-16' />
                     ) : (
-                      <span className='text-sm font-semibold'>
+                      <span className='font-heading text-base font-bold tabular-nums'>
                         {formatCurrency(paymentAmount)}
                       </span>
                     )}
@@ -324,11 +328,11 @@ export function RechargeFormCard({
               </div>
 
               <div className='space-y-2.5 sm:space-y-3'>
-                <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                <Label className={FIELD_LABEL_CLASS}>
                   {t('Payment Method')}
                 </Label>
                 {hasStandardPaymentMethods ? (
-                  <div className='grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-3'>
+                  <div className='grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3'>
                     {topupInfo?.pay_methods?.map((method) => {
                       const minTopup = Math.max(
                         method.min_topup || 0,
@@ -356,18 +360,21 @@ export function RechargeFormCard({
                               ? `${method.name}. ${disabledReason}`
                               : method.name
                           }
-                          className='min-h-14 min-w-0 justify-start gap-2 rounded-lg px-3 py-2 text-left'
+                          className={PAYMENT_TILE_CLASS}
                         >
-                          {paymentLoading === `${method.gateway_id || 'default'}-${method.type}` ? (
-                            <Loader2 className='h-4 w-4 animate-spin' />
-                          ) : (
-                            getPaymentIcon(
-                              method.type,
-                              'h-4 w-4',
-                              method.icon,
-                              method.name
-                            )
-                          )}
+                          <span className={PAYMENT_ICON_MOUNT_CLASS}>
+                            {paymentLoading ===
+                            `${method.gateway_id || 'default'}-${method.type}` ? (
+                              <Loader2 className='h-4 w-4 animate-spin' />
+                            ) : (
+                              getPaymentIcon(
+                                method.type,
+                                'h-4 w-4',
+                                method.icon,
+                                method.name
+                              )
+                            )}
+                          </span>
                           <span className='flex min-w-0 flex-col items-start gap-0.5'>
                             <span className='max-w-full truncate'>
                               {method.name}
@@ -382,7 +389,9 @@ export function RechargeFormCard({
                       )
 
                       return disabled ? (
-                        <TooltipProvider key={`${method.gateway_id || 'default'}-${method.type}`}>
+                        <TooltipProvider
+                          key={`${method.gateway_id || 'default'}-${method.type}`}
+                        >
                           <Tooltip>
                             <TooltipTrigger render={button} />
                             <TooltipContent>{disabledReason}</TooltipContent>
@@ -409,10 +418,10 @@ export function RechargeFormCard({
                 hasWaffoPaymentMethods &&
                 onWaffoMethodSelect && (
                   <div className='space-y-2.5 sm:space-y-3'>
-                    <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
+                    <Label className={FIELD_LABEL_CLASS}>
                       {t('Waffo Payment')}
                     </Label>
-                    <div className='grid grid-cols-2 gap-1.5 sm:gap-3 lg:grid-cols-3'>
+                    <div className='grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3'>
                       {waffoPayMethods?.map((method, index) => {
                         const loadingKey = `waffo-${index}`
                         const methodKey = `${method.payMethodType ?? 'unknown'}-${method.payMethodName ?? method.name}`
@@ -454,9 +463,11 @@ export function RechargeFormCard({
                                 ? `${method.name}. ${disabledReason}`
                                 : method.name
                             }
-                            className='min-h-14 min-w-0 justify-start gap-2 rounded-lg px-3 py-2 text-left'
+                            className={PAYMENT_TILE_CLASS}
                           >
-                            {methodIcon}
+                            <span className={PAYMENT_ICON_MOUNT_CLASS}>
+                              {methodIcon}
+                            </span>
                             <span className='flex min-w-0 flex-col items-start gap-0.5'>
                               <span className='max-w-full truncate'>
                                 {method.name}
@@ -502,10 +513,8 @@ export function RechargeFormCard({
         Array.isArray(creemProducts) &&
         creemProducts.length > 0 &&
         onCreemProductSelect && (
-          <div className='space-y-2.5 border-t pt-4 sm:space-y-3 sm:pt-6'>
-            <Label className='text-muted-foreground text-xs font-medium tracking-wider uppercase'>
-              {t('Creem Payment')}
-            </Label>
+          <div className='border-border space-y-2.5 border-t border-dashed pt-5 sm:space-y-3 sm:pt-6'>
+            <Label className={FIELD_LABEL_CLASS}>{t('Creem Payment')}</Label>
             <CreemProductsSection
               products={creemProducts}
               onProductSelect={onCreemProductSelect}
@@ -515,15 +524,10 @@ export function RechargeFormCard({
 
       {/* Redemption Code Section */}
       {redemptionEnabled ? (
-        <div className='space-y-2.5 border-t pt-4 sm:space-y-3 sm:pt-6'>
-          <div className='flex items-center gap-2'>
-            <IconBadge tone='warning' size='xs'>
-              <Gift />
-            </IconBadge>
-            <Label
-              htmlFor='redemption-code'
-              className='text-muted-foreground text-xs font-medium tracking-wider uppercase'
-            >
+        <div className='border-border space-y-2.5 border-t border-dashed pt-5 sm:space-y-3 sm:pt-6'>
+          <div className='flex items-center gap-1.5'>
+            <Gift className='text-primary size-3.5' aria-hidden='true' />
+            <Label htmlFor='redemption-code' className={FIELD_LABEL_CLASS}>
               {t('Have a Code?')}
             </Label>
           </div>
@@ -541,7 +545,9 @@ export function RechargeFormCard({
               variant='outline'
               className='h-9 px-4'
             >
-              {redeeming && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
+              {redeeming && (
+                <Loader2 data-icon='inline-start' className='animate-spin' />
+              )}
               {t('Redeem')}
             </Button>
           </div>
@@ -569,6 +575,6 @@ export function RechargeFormCard({
           </AlertDescription>
         </Alert>
       )}
-    </TitledCard>
+    </PaperSection>
   )
 }

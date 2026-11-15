@@ -35,26 +35,27 @@ type AuthenticatedLayoutProps = {
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
 
+  // Editorial shell: the sidebar runs the full height on the left and owns
+  // branding + navigation; the header sits only above the page column.
   return (
     <LayoutProvider>
       <SearchProvider>
         <SystemAnnouncementPrompt />
-        <SidebarProvider defaultOpen={defaultOpen} className='flex-col'>
+        <SidebarProvider defaultOpen={defaultOpen}>
           <SkipToMain />
-          <AppHeader />
-          <div className='flex min-h-0 w-full flex-1'>
-            <AppSidebar />
-            <SidebarInset
-              className={cn(
-                '@container/content',
-                'h-[calc(100svh-var(--app-header-height,0px))]',
-                'min-h-0 overflow-hidden',
-                'peer-data-[variant=inset]:h-[calc(100svh-var(--app-header-height,0px)-(var(--spacing)*4))]'
-              )}
-            >
+          <AppSidebar />
+          <SidebarInset
+            className={cn(
+              '@container/content',
+              'h-svh min-h-0 overflow-hidden',
+              'peer-data-[variant=inset]:h-[calc(100svh-(var(--spacing)*4))]'
+            )}
+          >
+            <AppHeader />
+            <div className='flex min-h-0 flex-1 flex-col'>
               {props.children ?? <AnimatedOutlet />}
-            </SidebarInset>
-          </div>
+            </div>
+          </SidebarInset>
         </SidebarProvider>
       </SearchProvider>
     </LayoutProvider>

@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 'use client'
 
-import { ChevronDownIcon } from 'lucide-react'
+import { CaretDownIcon as ChevronDownIcon } from '@/components/glyph-icons'
 import {
   type ComponentProps,
   createContext,

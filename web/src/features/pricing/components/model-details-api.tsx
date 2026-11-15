@@ -16,14 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import {
-  ChevronRight,
-  Gauge,
-  KeyRound,
-  ScrollText,
-  Sigma,
-  Zap,
-} from 'lucide-react'
+import { LightningIcon as Zap } from '@phosphor-icons/react'
+import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BundledLanguage } from 'shiki/bundle/web'
@@ -36,6 +30,7 @@ import {
   StaticDataTable,
   staticDataTableClassNames as tableStyles,
 } from '@/components/data-table'
+import { PaperSection } from '@/components/paper'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useStatus } from '@/hooks/use-status'
@@ -496,8 +491,7 @@ function CodeSamplesSection(props: {
   })
 
   return (
-    <section>
-      <SectionTitle icon={ScrollText}>{t('Code samples')}</SectionTitle>
+    <PaperSection title={t('Code samples')}>
 
       <div className='flex flex-wrap items-center gap-2'>
         {endpoints.length > 1 && (
@@ -544,7 +538,7 @@ function CodeSamplesSection(props: {
         </code>{' '}
         {t('with the API key from your token settings.')}
       </p>
-    </section>
+    </PaperSection>
   )
 }
 
@@ -562,8 +556,7 @@ function SupportedParametersSection(props: { model: PricingModel }) {
   if (params.length === 0) return null
 
   return (
-    <section>
-      <SectionTitle icon={Sigma}>{t('Supported parameters')}</SectionTitle>
+    <PaperSection title={t('Supported parameters')}>
       <StaticDataTable
         className={tableStyles.sectionContainer}
         headerRowClassName={tableStyles.mutedHeaderRow}
@@ -582,7 +575,7 @@ function SupportedParametersSection(props: { model: PricingModel }) {
                 {p.required && (
                   <Badge
                     variant='outline'
-                    className='h-6 border-rose-500/40 px-2 text-sm text-rose-600 dark:text-rose-400'
+                    className='h-6 border-destructive/40 px-2 text-sm text-destructive'
                   >
                     {t('required')}
                   </Badge>
@@ -620,7 +613,7 @@ function SupportedParametersSection(props: { model: PricingModel }) {
           },
         ]}
       />
-    </section>
+    </PaperSection>
   )
 }
 
@@ -672,8 +665,7 @@ function RateLimitsSection(props: { model: PricingModel }) {
   if (limits.length === 0) return null
 
   return (
-    <section>
-      <SectionTitle icon={Gauge}>{t('Rate limits')}</SectionTitle>
+    <PaperSection title={t('Rate limits')}>
       <StaticDataTable
         className={tableStyles.sectionContainer}
         headerRowClassName={tableStyles.mutedHeaderRow}
@@ -716,7 +708,7 @@ function RateLimitsSection(props: { model: PricingModel }) {
           'RPM = requests per minute, TPM = tokens per minute, RPD = requests per day. Limits apply per token group.'
         )}
       </p>
-    </section>
+    </PaperSection>
   )
 }
 
@@ -727,9 +719,8 @@ function RateLimitsSection(props: { model: PricingModel }) {
 function AuthSection() {
   const { t } = useTranslation()
   return (
-    <section>
-      <SectionTitle icon={KeyRound}>{t('Authentication')}</SectionTitle>
-      <div className='border-border/60 bg-muted/20 flex items-start gap-2 rounded-lg border p-3'>
+    <PaperSection title={t('Authentication')}>
+      <div className='border-primary/40 flex items-start gap-2 border-s-2 py-1 ps-3'>
         <ChevronRight className='text-muted-foreground mt-0.5 size-3.5 shrink-0' />
         <div className='space-y-1.5 text-xs leading-relaxed'>
           <p>
@@ -750,7 +741,7 @@ function AuthSection() {
           </p>
         </div>
       </div>
-    </section>
+    </PaperSection>
   )
 }
 
@@ -775,19 +766,6 @@ export function ModelDetailsApi(props: {
 // ---------------------------------------------------------------------------
 // Local UI helpers
 // ---------------------------------------------------------------------------
-
-function SectionTitle(props: {
-  children: React.ReactNode
-  icon: React.ComponentType<{ className?: string }>
-}) {
-  const Icon = props.icon
-  return (
-    <h3 className='text-foreground mb-3 flex items-center gap-1.5 text-sm font-semibold'>
-      <Icon className='text-muted-foreground/70 size-3.5' />
-      {props.children}
-    </h3>
-  )
-}
 
 // Re-export so the parent can keep its own SectionTitle if it wants:
 export { Zap as ApiTabIcon }

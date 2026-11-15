@@ -24,7 +24,8 @@ import type {
   VisibilityState,
   SortingState,
 } from '@tanstack/react-table'
-import { Copy, Plus } from 'lucide-react'
+import { CopyIcon as Copy } from '@phosphor-icons/react'
+import { PlusIcon as Plus } from '@/components/glyph-icons'
 import {
   useState,
   useMemo,

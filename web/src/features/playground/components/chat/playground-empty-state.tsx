@@ -17,12 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import {
-  BarChartIcon,
-  CodeSquareIcon,
+  ChartBarIcon as BarChartIcon,
+  CodeBlockIcon as CodeSquareIcon,
   GraduationCapIcon,
-  MessageSquarePlusIcon,
-  NotepadTextIcon,
-} from 'lucide-react'
+  ChatTeardropTextIcon as MessageSquarePlusIcon,
+  NotepadIcon as NotepadTextIcon,
+} from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -46,14 +46,18 @@ export function PlaygroundEmptyState({
   return (
     <div className='flex min-h-[min(520px,calc(100svh-18rem))] items-center justify-center px-1 py-8 md:py-12'>
       <div className='grid w-full max-w-2xl gap-5 text-center'>
-        <div className='bg-muted/50 text-muted-foreground mx-auto flex size-11 items-center justify-center rounded-xl border'>
+        <div className='bg-card text-primary shadow-paper mx-auto flex size-11 items-center justify-center rounded-xl border'>
           <MessageSquarePlusIcon className='size-5' aria-hidden='true' />
         </div>
 
         <div className='grid gap-2'>
-          <h2 className='text-xl font-semibold tracking-tight text-balance md:text-2xl'>
+          <h2 className='font-heading text-xl font-bold tracking-tight text-balance md:text-2xl'>
             {t('Start a playground chat')}
           </h2>
+          <span
+            aria-hidden='true'
+            className='paper-title-rule bg-primary mx-auto h-0.5 w-10 rounded-full'
+          />
           <p className='text-muted-foreground mx-auto max-w-lg text-sm leading-6 text-balance'>
             {t(
               'Test a model with a starter prompt, or write your own request below.'

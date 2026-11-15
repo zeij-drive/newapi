@@ -17,7 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { type Column } from '@tanstack/react-table'
-import { Check as CheckIcon, PlusCircle as PlusCircledIcon } from 'lucide-react'
+import { PlusCircleIcon as PlusCircledIcon } from '@phosphor-icons/react'
+import { CheckIcon } from '@/components/glyph-icons'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 

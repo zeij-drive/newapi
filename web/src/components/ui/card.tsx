@@ -30,7 +30,7 @@ function Card({
       data-slot='card'
       data-size={size}
       className={cn(
-        'group/card bg-card text-card-foreground ring-foreground/10 flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm ring-1 has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
+        'group/card bg-card text-card-foreground ring-foreground/10 shadow-paper flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm ring-1 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.2,0.7,0.3,1)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 sm:not-data-[card-hover=false]:hover:-translate-y-0.5 sm:not-data-[card-hover=false]:hover:shadow-paper-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='card-title'
       className={cn(
-        'text-base leading-snug font-medium group-data-[size=sm]/card:text-sm',
+        'font-heading text-base leading-snug font-semibold group-data-[size=sm]/card:text-sm',
         className
       )}
       {...props}
@@ -102,7 +102,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot='card-footer'
       className={cn(
-        'bg-muted/50 flex items-center rounded-b-xl border-t p-4 group-data-[size=sm]/card:p-3',
+        'bg-muted/40 flex items-center rounded-b-xl border-t border-dashed p-4 group-data-[size=sm]/card:p-3',
         className
       )}
       {...props}

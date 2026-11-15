@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Construction } from 'lucide-react'
+import { BarricadeIcon as Construction } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
@@ -25,8 +25,15 @@ import { RichContent } from '@/components/rich-content'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isHttpUrl, isLikelyHtml } from '@/lib/content-format'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 
 import { getAboutContent } from './api'
+
+const EDITORIAL_PROSE_CLASS = cn(
+  'text-base leading-relaxed',
+  '[&_h1]:font-heading [&_h2]:font-heading [&_h3]:font-heading [&_h4]:font-heading',
+  '[&_h2]:border-border [&_h2]:border-b [&_h2]:pb-2'
+)
 
 function EmptyAboutState() {
   const { t } = useTranslation()
@@ -36,17 +43,23 @@ function EmptyAboutState() {
     <div className='flex min-h-[60vh] items-center justify-center p-8'>
       <div className='max-w-2xl space-y-6 text-center'>
         <div className='flex justify-center'>
-          <Construction className='text-muted-foreground h-24 w-24' />
+          <Construction className='text-muted-foreground size-16' />
         </div>
-        <div className='space-y-2'>
-          <h2 className='text-2xl font-bold'>{t('No About Content Set')}</h2>
-          <p className='text-muted-foreground'>
+        <div className='flex flex-col items-center gap-3'>
+          <h2 className='font-heading text-2xl font-bold tracking-tight'>
+            {t('No About Content Set')}
+          </h2>
+          <span
+            aria-hidden='true'
+            className='paper-title-rule bg-primary h-0.5 w-12 rounded-full'
+          />
+          <p className='text-muted-foreground max-w-prose leading-relaxed'>
             {t(
               'The administrator has not configured any about content yet. You can set it in the settings page, supporting HTML or URL.'
             )}
           </p>
         </div>
-        <div className='space-y-4 text-sm'>
+        <div className='border-border space-y-4 border-t pt-6 text-sm'>
           <p>
             {t('New API Project Repository:')}{' '}
             <a
@@ -128,7 +141,7 @@ export function About() {
   if (isLoading) {
     return (
       <PublicLayout>
-        <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
+        <div className='mx-auto flex max-w-prose flex-col gap-4 py-12'>
           <Skeleton className='h-8 w-[45%]' />
           <Skeleton className='h-4 w-full' />
           <Skeleton className='h-4 w-[90%]' />
@@ -166,7 +179,7 @@ export function About() {
           mode='html'
           htmlVariant='isolated'
           content={rawContent}
-          className='prose-neutral dark:prose-invert max-w-none'
+          className='max-w-none'
         />
       </PublicLayout>
     )
@@ -174,13 +187,13 @@ export function About() {
 
   return (
     <PublicLayout>
-      <div className='mx-auto max-w-6xl px-4 py-8'>
+      <article className='mx-auto max-w-prose px-4 py-12'>
         <RichContent
           mode='markdown'
           content={rawContent}
-          className='prose-neutral dark:prose-invert max-w-none'
+          className={EDITORIAL_PROSE_CLASS}
         />
-      </div>
+      </article>
     </PublicLayout>
   )
 }

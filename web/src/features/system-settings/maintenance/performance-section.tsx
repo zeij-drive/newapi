@@ -59,7 +59,10 @@ import {
   SettingsSwitchItem,
 } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
-import { SettingsSection } from '../components/settings-section'
+import {
+  SettingsGroupHeading,
+  SettingsSection,
+} from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 
@@ -332,14 +335,12 @@ export function PerformanceSection(props: Props) {
             isSaving={updateOption.isPending}
           />
           {/* Disk Cache Settings */}
-          <div>
-            <h4 className='font-medium'>{t('Disk Cache Settings')}</h4>
-            <p className='text-muted-foreground mt-1 text-xs'>
-              {t(
-                'When enabled, large request bodies are temporarily stored on disk instead of memory, significantly reducing memory usage. SSD recommended.'
-              )}
-            </p>
-          </div>
+          <SettingsGroupHeading
+            title={t('Disk Cache Settings')}
+            description={t(
+              'When enabled, large request bodies are temporarily stored on disk instead of memory, significantly reducing memory usage. SSD recommended.'
+            )}
+          />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
             <FormField
@@ -448,16 +449,12 @@ export function PerformanceSection(props: Props) {
           <Separator />
 
           {/* System Performance Monitor */}
-          <div>
-            <h4 className='font-medium'>
-              {t('System Performance Monitoring')}
-            </h4>
-            <p className='text-muted-foreground mt-1 text-xs'>
-              {t(
-                'When performance monitoring is enabled and system resource usage exceeds the set threshold, new Relay requests will be rejected.'
-              )}
-            </p>
-          </div>
+          <SettingsGroupHeading
+            title={t('System Performance Monitoring')}
+            description={t(
+              'When performance monitoring is enabled and system resource usage exceeds the set threshold, new Relay requests will be rejected.'
+            )}
+          />
 
           <div className='grid grid-cols-1 gap-4 md:grid-cols-4'>
             <FormField
@@ -544,8 +541,10 @@ export function PerformanceSection(props: Props) {
 
       {/* Performance Stats Dashboard */}
       <div className='space-y-4'>
-        <div className='flex items-center gap-2'>
-          <h4 className='font-medium'>{t('Performance Monitor')}</h4>
+        <div className='border-border flex flex-wrap items-center gap-2 border-b pb-2.5'>
+          <h4 className='font-heading me-auto text-base font-semibold tracking-tight'>
+            {t('Performance Monitor')}
+          </h4>
           <Button variant='outline' size='sm' onClick={fetchStats}>
             {t('Refresh Stats')}
           </Button>

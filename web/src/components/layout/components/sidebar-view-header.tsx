@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link } from '@tanstack/react-router'
-import { ChevronLeft } from 'lucide-react'
+import { CaretLeftIcon as ChevronLeft } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
 import {
