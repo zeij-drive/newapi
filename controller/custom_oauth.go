@@ -142,6 +142,8 @@ type FetchCustomOAuthDiscoveryRequest struct {
 
 // FetchCustomOAuthDiscovery fetches OIDC discovery document via backend (root-only route)
 func FetchCustomOAuthDiscovery(c *gin.Context) {
+	const maxDiscoveryDocumentBytes = 1 << 20
+
 	var req FetchCustomOAuthDiscoveryRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		common.ApiErrorMsg(c, "无效的请求参数: "+err.Error())
@@ -178,8 +180,7 @@ func FetchCustomOAuthDiscovery(c *gin.Context) {
 	}
 	httpReq.Header.Set("Accept", "application/json")
 
-	client := &http.Client{Timeout: 20 * time.Second}
-	resp, err := client.Do(httpReq)
+	resp, err := service.GetSSRFProtectedHTTPClient().Do(httpReq)
 	if err != nil {
 		common.ApiErrorMsg(c, "获取 Discovery 配置失败: "+err.Error())
 		return
@@ -196,8 +197,13 @@ func FetchCustomOAuthDiscovery(c *gin.Context) {
 		return
 	}
 
+	discoveryBytes, err := io.ReadAll(io.LimitReader(resp.Body, maxDiscoveryDocumentBytes+1))
+	if err != nil || len(discoveryBytes) > maxDiscoveryDocumentBytes {
+		common.ApiErrorMsg(c, "Discovery 配置超过允许的大小")
+		return
+	}
 	var discovery map[string]any
-	if err = common.DecodeJson(resp.Body, &discovery); err != nil {
+	if err = common.Unmarshal(discoveryBytes, &discovery); err != nil {
 		common.ApiErrorMsg(c, "解析 Discovery 配置失败: "+err.Error())
 		return
 	}

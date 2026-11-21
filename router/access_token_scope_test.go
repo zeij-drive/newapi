@@ -68,6 +68,8 @@ var accessTokenExemptRoutes = []string{
 	"POST /api/subscription/epay/notify",
 	"GET /api/subscription/epay/return",
 	"POST /api/subscription/epay/return",
+	// The browser login helper posts encrypted credentials to this HMAC-authenticated callback.
+	"POST /api/sub2api-ratio-sync/pair",
 
 	// API key authentication (TokenAuthReadOnly).
 	"GET /api/usage/token/",
@@ -142,6 +144,35 @@ func TestAccessTokenRouteRulesCoverEveryDashboardRoute(t *testing.T) {
 		require.True(t, ok, key)
 		assert.Equal(t, "scope", rule.Kind(), key)
 		assert.Equal(t, service.AccessTokenScopeOf(permission), rule.Scope(), key)
+	}
+}
+
+func TestSub2APIRatioSyncAccessTokenScopes(t *testing.T) {
+	newAccessTokenScopeTestEngine(t)
+
+	for key, expectedScope := range map[string]string{
+		"GET /api/option/sub2api-ratio-sync":                   "option:read",
+		"PUT /api/option/sub2api-ratio-sync/settings":          "option:write",
+		"PUT /api/option/sub2api-ratio-sync/mappings":          "option:write",
+		"POST /api/option/sub2api-ratio-sync/tokens":           "option:write",
+		"DELETE /api/option/sub2api-ratio-sync/tokens":         "option:write",
+		"POST /api/option/sub2api-ratio-sync/tokens/login":     "option:write",
+		"POST /api/option/sub2api-ratio-sync/tokens/login/2fa": "option:write",
+		"POST /api/option/sub2api-ratio-sync/tokens/logout":    "option:write",
+		"POST /api/option/sub2api-ratio-sync/groups/refresh":   "option:write",
+		"POST /api/option/sub2api-ratio-sync/preview":          "option:write",
+		"POST /api/option/sub2api-ratio-sync/sync":             "option:write",
+		"POST /api/option/sub2api-ratio-sync/monitor/start":    "option:write",
+		"POST /api/option/sub2api-ratio-sync/monitor/stop":     "option:write",
+		"GET /api/option/sub2api-ratio-sync/pair/login-helper": "option:write",
+		"POST /api/option/sub2api-ratio-sync/pair":             "option:write",
+		"POST /api/option/sub2api-ratio-sync/pair/status":      "option:read",
+		"GET /api/option/sub2api-ratio-sync/backups/:id":       "option:read",
+	} {
+		rule, ok := middleware.AccessTokenRouteRule(key)
+		require.True(t, ok, "missing route rule for %s", key)
+		assert.Equal(t, "scope", rule.Kind(), key)
+		assert.Equal(t, expectedScope, rule.Scope(), key)
 	}
 }
 

@@ -16,10 +16,33 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { lazy, Suspense } from 'react'
+
 import { HtmlContent, type HtmlContentVariant } from '@/components/html-content'
-import { Markdown } from '@/components/ui/markdown'
+import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
+
+const Markdown = lazy(() =>
+  import('@/components/ui/markdown').then((module) => ({
+    default: module.Markdown,
+  }))
+)
 
 type RichContentMode = 'markdown' | 'html'
+
+function RichContentFallback(props: { className?: string }) {
+  return (
+    <div
+      className={cn('space-y-2', props.className)}
+      aria-busy='true'
+      aria-hidden='true'
+    >
+      <Skeleton className='h-4 w-full' />
+      <Skeleton className='h-4 w-5/6' />
+      <Skeleton className='h-4 w-2/3' />
+    </div>
+  )
+}
 
 interface RichContentProps {
   content: string
@@ -41,8 +64,10 @@ export function RichContent(props: RichContentProps) {
   }
 
   return (
-    <Markdown breaks={props.breaks} className={props.className}>
-      {props.content}
-    </Markdown>
+    <Suspense fallback={<RichContentFallback className={props.className} />}>
+      <Markdown breaks={props.breaks} className={props.className}>
+        {props.content}
+      </Markdown>
+    </Suspense>
   )
 }

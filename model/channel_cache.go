@@ -148,40 +148,38 @@ func GetRandomSatisfiedChannel(
 		return nil, fmt.Errorf("数据库一致性错误，渠道# %d 不存在，请联系管理员修复", channels[0])
 	}
 
-	uniquePriorities := make(map[int]bool)
+	var targetPriority int64
+	priorityIndex := -1
+	var previousPriority int64
+	hasTargetPriority := false
+	targetChannelCount := 0
+	sumWeight := 0
 	for _, channelId := range channels {
 		if channel, ok := channelsIDM[channelId]; ok {
-			uniquePriorities[int(channel.GetPriority())] = true
-		} else {
-			return nil, fmt.Errorf("数据库一致性错误，渠道# %d 不存在，请联系管理员修复", channelId)
-		}
-	}
-	var sortedUniquePriorities []int
-	for priority := range uniquePriorities {
-		sortedUniquePriorities = append(sortedUniquePriorities, priority)
-	}
-	sort.Sort(sort.Reverse(sort.IntSlice(sortedUniquePriorities)))
-
-	if retry >= len(uniquePriorities) {
-		retry = len(uniquePriorities) - 1
-	}
-	targetPriority := int64(sortedUniquePriorities[retry])
-
-	// get the priority for the given retry number
-	var sumWeight = 0
-	var targetChannels []*Channel
-	for _, channelId := range channels {
-		if channel, ok := channelsIDM[channelId]; ok {
-			if channel.GetPriority() == targetPriority {
+			priority := channel.GetPriority()
+			if priorityIndex == -1 || priority != previousPriority {
+				priorityIndex++
+				previousPriority = priority
+				// The cache indexes channels in descending priority order and
+				// filterCandidateIDs preserves that order. Keep the requested
+				// priority tier without allocating and sorting a set per request.
+				if !hasTargetPriority || priorityIndex <= retry {
+					targetPriority = priority
+					targetChannelCount = 0
+					sumWeight = 0
+					hasTargetPriority = true
+				}
+			}
+			if hasTargetPriority && priority == targetPriority {
 				sumWeight += channel.GetWeight()
-				targetChannels = append(targetChannels, channel)
+				targetChannelCount++
 			}
 		} else {
 			return nil, fmt.Errorf("数据库一致性错误，渠道# %d 不存在，请联系管理员修复", channelId)
 		}
 	}
 
-	if len(targetChannels) == 0 {
+	if targetChannelCount == 0 {
 		return nil, errors.New(fmt.Sprintf("no channel found, group: %s, model: %s, priority: %d", group, model, targetPriority))
 	}
 
@@ -192,9 +190,9 @@ func GetRandomSatisfiedChannel(
 	if sumWeight == 0 {
 		// when all channels have weight 0, set sumWeight to the number of channels and set smoothing adjustment to 100
 		// each channel's effective weight = 100
-		sumWeight = len(targetChannels) * 100
+		sumWeight = targetChannelCount * 100
 		smoothingAdjustment = 100
-	} else if sumWeight/len(targetChannels) < 10 {
+	} else if sumWeight/targetChannelCount < 10 {
 		// when the average weight is less than 10, set smoothing factor to 100
 		smoothingFactor = 100
 	}
@@ -206,7 +204,11 @@ func GetRandomSatisfiedChannel(
 	randomWeight := rand.Intn(totalWeight)
 
 	// Find a channel based on its weight
-	for _, channel := range targetChannels {
+	for _, channelId := range channels {
+		channel := channelsIDM[channelId]
+		if channel.GetPriority() != targetPriority {
+			continue
+		}
 		randomWeight -= channel.GetWeight()*smoothingFactor + smoothingAdjustment
 		if randomWeight < 0 {
 			return channel, nil
