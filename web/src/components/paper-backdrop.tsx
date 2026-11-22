@@ -30,18 +30,20 @@ const GLOW_IDLE_MS = 2400
  *
  * Layers (bottom → top): drifting ink-wash blobs, faint ledger rules, a warm
  * lamp glow that eases toward the pointer, and a static fibrous grain. The
- * drift is pure CSS (see `paper.css`); this component only feeds pointer
- * coordinates into CSS variables with a rAF loop that sleeps while idle.
+ * drift is pure CSS (see `paper.css`); this component only moves the glow
+ * orb with a rAF loop that sleeps while idle.
  *
  * Motion is skipped entirely for `prefers-reduced-motion` and coarse
  * pointers, where the glow simply stays at its default position.
  */
 export function PaperBackdrop() {
   const ref = useRef<HTMLDivElement>(null)
+  const glowRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const el = ref.current
-    if (!el || typeof window === 'undefined') return
+    const glow = glowRef.current
+    if (!el || !glow || typeof window === 'undefined') return
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const finePointer = window.matchMedia('(pointer: fine)')
@@ -55,8 +57,7 @@ export function PaperBackdrop() {
     const paint = () => {
       current.x += (target.x - current.x) * GLOW_EASING
       current.y += (target.y - current.y) * GLOW_EASING
-      el.style.setProperty('--paper-pointer-x', `${current.x}px`)
-      el.style.setProperty('--paper-pointer-y', `${current.y}px`)
+      glow.style.transform = `translate3d(${current.x}px, ${current.y}px, 0) translate(-50%, -50%)`
 
       const settled =
         Math.abs(target.x - current.x) < GLOW_REST_DISTANCE &&
@@ -89,7 +90,9 @@ export function PaperBackdrop() {
       <div className='paper-backdrop__blob paper-backdrop__blob--2' />
       <div className='paper-backdrop__blob paper-backdrop__blob--3' />
       <div className='paper-backdrop__rules' />
-      <div className='paper-backdrop__glow' />
+      <div className='paper-backdrop__glow'>
+        <div ref={glowRef} className='paper-backdrop__glow-orb' />
+      </div>
       <div className='paper-backdrop__grain' />
     </div>
   )

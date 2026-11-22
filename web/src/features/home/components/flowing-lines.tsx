@@ -18,14 +18,9 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useRef } from 'react'
 
+import { createFlowingLineGeometry } from './flowing-line-geometry'
 import { cn } from '@/lib/utils'
 
-/** Number of silk strands in the ribbon. */
-const STRAND_COUNT = 26
-/** Every Nth strand is inked in the primary (clay) color. */
-const ACCENT_EVERY = 9
-/** Horizontal sampling step in CSS px. */
-const SAMPLE_STEP = 8
 /** Radians advanced per millisecond — a slow, breathing drift. */
 const SPEED = 0.00018
 
@@ -56,6 +51,7 @@ export function FlowingLines(props: FlowingLinesProps) {
     let accent = '#c2603c'
     let frame = 0
     let visible = true
+    let geometry = createFlowingLineGeometry(0, 8)
     const start = performance.now()
 
     const readColors = () => {
@@ -66,9 +62,10 @@ export function FlowingLines(props: FlowingLinesProps) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       width = rect.width
       height = rect.height
+      geometry = createFlowingLineGeometry(width, width >= 1200 ? 12 : 8)
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(height * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -79,28 +76,42 @@ export function FlowingLines(props: FlowingLinesProps) {
       const t = (time - start) * SPEED
       const mid = height * 0.58
       const amplitude = Math.min(height * 0.2, 150)
+      const phaseOneSin = Math.sin(t)
+      const phaseOneCos = Math.cos(t)
+      const phaseTwo = t * 0.7
+      const phaseTwoSin = Math.sin(phaseTwo)
+      const phaseTwoCos = Math.cos(phaseTwo)
+      const twistPhase = t * 0.5
+      const twistPhaseSin = Math.sin(twistPhase)
+      const twistPhaseCos = Math.cos(twistPhase)
+      const { sampleXs, strands, twistSin, twistCos } = geometry
 
-      for (let i = 0; i < STRAND_COUNT; i++) {
-        const spread = (i - STRAND_COUNT / 2) / STRAND_COUNT // -0.5..0.5
-        const isAccent = i % ACCENT_EVERY === ACCENT_EVERY - 1
+      for (const strand of strands) {
         ctx.beginPath()
-        for (let x = -SAMPLE_STEP; x <= width + SAMPLE_STEP; x += SAMPLE_STEP) {
-          const u = x / Math.max(width, 1)
-          // Two travelling waves plus a strand-dependent twist make the
-          // ribbon fold over itself like fabric.
-          const wave =
-            Math.sin(u * 5.2 + t + spread * 1.8) * 0.62 +
-            Math.sin(u * 2.3 - t * 0.7 + spread * 3.1) * 0.38
-          const twist = Math.sin(u * 3.4 + t * 0.5) * spread * 1.6
-          const y = mid + (wave + twist) * amplitude + spread * 70
-          if (x === -SAMPLE_STEP) ctx.moveTo(x, y)
+        for (let point = 0; point < sampleXs.length; point++) {
+          const waveOne =
+            strand.waveOneSin[point] * phaseOneCos +
+            strand.waveOneCos[point] * phaseOneSin
+          const waveTwo =
+            strand.waveTwoSin[point] * phaseTwoCos -
+            strand.waveTwoCos[point] * phaseTwoSin
+          const twist =
+            twistSin[point] * twistPhaseCos + twistCos[point] * twistPhaseSin
+          const spread = strand.spread
+          const x = sampleXs[point]
+          const y =
+            mid +
+            (waveOne * 0.62 + waveTwo * 0.38 + twist * spread * 1.6) *
+              amplitude +
+            spread * 70
+          if (point === 0) ctx.moveTo(x, y)
           else ctx.lineTo(x, y)
         }
-        ctx.strokeStyle = isAccent ? accent : ink
-        ctx.globalAlpha = isAccent
+        ctx.strokeStyle = strand.isAccent ? accent : ink
+        ctx.globalAlpha = strand.isAccent
           ? 0.35
-          : 0.05 + (1 - Math.abs(spread) * 2) * 0.11
-        ctx.lineWidth = isAccent ? 1.1 : 0.8
+          : 0.05 + (1 - Math.abs(strand.spread) * 2) * 0.11
+        ctx.lineWidth = strand.isAccent ? 1.1 : 0.8
         ctx.stroke()
       }
       ctx.globalAlpha = 1

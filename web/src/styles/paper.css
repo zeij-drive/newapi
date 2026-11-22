@@ -122,12 +122,26 @@ For commercial licensing, please contact support@quantumnous.com
 .paper-backdrop__glow {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  transition: opacity 600ms ease;
+}
+
+.paper-backdrop__glow-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1040px;
+  height: 1040px;
+  transform: translate3d(70vw, 20vh, 0) translate(-50%, -50%);
   background: radial-gradient(
-    520px circle at var(--paper-pointer-x, 70%) var(--paper-pointer-y, 20%),
+    circle 520px at center,
     var(--paper-glow),
     transparent 70%
   );
-  transition: opacity 600ms ease;
+}
+
+.paper-backdrop[data-pointer='active'] .paper-backdrop__glow-orb {
+  will-change: transform;
 }
 
 .paper-backdrop[data-pointer='idle'] .paper-backdrop__glow {
