@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ArrowDownIcon, ArrowRightIcon } from '@/components/glyph-icons'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 import { FlowingLines } from '../flowing-lines'
 import { UptimeCounter } from '../uptime-counter'
@@ -50,18 +51,35 @@ export function Hero(props: HeroProps) {
   ]
 
   const scrollToContent = () => {
-    document
-      .querySelector('#home-connect')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    document.querySelector('#home-connect')?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
   }
 
   return (
-    <section className='relative z-10 flex min-h-[calc(100svh-2rem)] flex-col overflow-hidden px-6 pt-28 pb-10 md:pt-32'>
+    <section
+      className={cn(
+        'home-hero relative z-10 flex min-h-[calc(100svh-2rem)] flex-col overflow-hidden px-6 pt-28 pb-10 md:pt-32',
+        props.className
+      )}
+    >
       <FlowingLines />
 
-      <div className='relative mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center text-center'>
+      <div
+        className={cn(
+          'relative mx-auto flex w-full flex-1 flex-col justify-center',
+          'max-w-2xl items-center text-center lg:mx-0 lg:items-start lg:text-left'
+        )}
+      >
         <p
-          className='landing-animate-fade-up text-primary mb-7 inline-flex items-center gap-3 text-xs font-medium tracking-[0.28em] uppercase opacity-0'
+          className={cn(
+            'landing-animate-fade-up text-primary mb-7 inline-flex items-center gap-3 text-xs font-medium tracking-[0.28em] uppercase opacity-0',
+            'lg:mb-6'
+          )}
           style={{ animationDelay: '0ms' }}
         >
           <span className='relative flex size-1.5'>
@@ -72,7 +90,10 @@ export function Hero(props: HeroProps) {
         </p>
 
         <h1
-          className='landing-animate-fade-up text-[clamp(2.6rem,7vw,5rem)] leading-[1.08] font-bold tracking-tight opacity-0'
+          className={cn(
+            'landing-animate-fade-up leading-[1.08] font-bold tracking-tight opacity-0',
+            'text-[clamp(2.5rem,4.5vw,4.25rem)]'
+          )}
           style={{ animationDelay: '80ms' }}
         >
           {t('One account,')}
@@ -104,7 +125,10 @@ export function Hero(props: HeroProps) {
           {t('OpenAI-compatible API, ready the moment you sign up.')}
         </p>
         <p
-          className='landing-animate-fade-up text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed opacity-0 md:text-base'
+          className={cn(
+            'landing-animate-fade-up text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed opacity-0 md:text-base',
+            'w-full lg:w-auto'
+          )}
           style={{ animationDelay: '200ms' }}
         >
           {t(
@@ -113,7 +137,10 @@ export function Hero(props: HeroProps) {
         </p>
 
         <div
-          className='landing-animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3 opacity-0'
+          className={cn(
+            'landing-animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3 opacity-0',
+            'lg:justify-start'
+          )}
           style={{ animationDelay: '260ms' }}
         >
           <Button
@@ -121,7 +148,10 @@ export function Hero(props: HeroProps) {
             className='h-11 px-6 text-sm'
             render={
               props.isAuthenticated ? (
-                <Link to='/dashboard/$section' params={{ section: 'overview' }} />
+                <Link
+                  to='/dashboard/$section'
+                  params={{ section: 'overview' }}
+                />
               ) : (
                 <Link to='/sign-up' />
               )
@@ -141,7 +171,10 @@ export function Hero(props: HeroProps) {
         </div>
 
         <ul
-          className='landing-animate-fade-up text-muted-foreground mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs opacity-0'
+          className={cn(
+            'landing-animate-fade-up text-muted-foreground mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs opacity-0',
+            'lg:justify-start'
+          )}
           style={{ animationDelay: '320ms' }}
         >
           {promises.map(({ icon: Icon, label }) => (

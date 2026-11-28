@@ -161,6 +161,38 @@ For commercial licensing, please contact support@quantumnous.com
   mix-blend-mode: soft-light;
 }
 
+/* Console shell finish for the shared sidebar and content surface. */
+[data-slot='sidebar-wrapper'] [data-slot='sidebar-inner'] {
+  background: color-mix(in oklch, var(--sidebar) 94%, var(--primary) 6%);
+  transition: background-color 240ms ease;
+}
+
+[data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button'] {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button']:hover {
+  translate: 2px 0;
+}
+
+[data-slot='sidebar-wrapper'] [data-slot='sidebar-inset'] {
+  background: color-mix(in oklch, var(--background) 97%, var(--primary) 3%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='sidebar-wrapper'] [data-slot='sidebar-inner'],
+  [data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button'] {
+    transition: none;
+  }
+
+  [data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button']:hover {
+    translate: 0;
+  }
+}
+
 @keyframes paper-drift-1 {
   0% {
     transform: translate3d(0, 0, 0) scale(1);

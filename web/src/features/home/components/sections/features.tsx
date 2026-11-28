@@ -65,7 +65,10 @@ export function Features(_props: FeaturesProps) {
   ]
 
   return (
-    <section className='relative z-10 px-6 py-20 md:py-28'>
+    <section
+      id='home-features'
+      className='relative z-10 scroll-mt-24 px-6 py-20 md:py-28'
+    >
       <div className='border-border mx-auto grid max-w-6xl gap-12 border-t pt-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-20'>
         <AnimateInView className='md:sticky md:top-28 md:self-start'>
           <p className='text-primary mb-4 inline-flex items-center gap-3 text-xs font-medium tracking-[0.25em] uppercase'>
@@ -88,7 +91,7 @@ export function Features(_props: FeaturesProps) {
                 as='li'
                 delay={i * 120}
                 animation='fade-up'
-                className='group/feature grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 py-8 first:pt-0'
+                className='home-feature-row group/feature grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 py-8 first:pt-0'
               >
                   <span className='font-heading text-primary text-4xl leading-none font-bold italic tabular-nums transition-transform duration-300 group-hover/feature:-translate-y-1 motion-reduce:group-hover/feature:translate-y-0'>
                     {f.num}

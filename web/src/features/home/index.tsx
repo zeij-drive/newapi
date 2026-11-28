@@ -26,6 +26,8 @@ import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
+import './home-layout.css'
+
 import {
   Care,
   Connect,
@@ -129,14 +131,19 @@ export function Home() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <Hero isAuthenticated={isAuthenticated} />
-      <Connect />
-      <Features />
-      <HowItWorks />
-      <QuickStart isAuthenticated={isAuthenticated} />
-      <Care />
-      <CTA isAuthenticated={isAuthenticated} />
+    <PublicLayout
+      showMainContainer={false}
+      headerProps={{ showHomeSectionLinks: true }}
+    >
+      <div className='home-layout'>
+        <Hero isAuthenticated={isAuthenticated} />
+        <Connect />
+        <Features />
+        <HowItWorks />
+        <QuickStart isAuthenticated={isAuthenticated} />
+        <Care />
+        <CTA isAuthenticated={isAuthenticated} />
+      </div>
       <Footer />
     </PublicLayout>
   )

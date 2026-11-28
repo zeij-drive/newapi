@@ -50,6 +50,7 @@ export interface PublicHeaderProps {
   /** @deprecated The public header no longer renders site navigation. */
   showNavigation?: boolean
   showAuthButtons?: boolean
+  showHomeSectionLinks?: boolean
   /** @deprecated Notifications live in the console. */
   showNotifications?: boolean
   className?: string
@@ -164,6 +165,23 @@ export function PublicHeader(props: PublicHeaderProps) {
         <div className='flex min-w-0 items-center gap-2'>
           {props.leftContent ?? (isHome ? brand : backToDashboard)}
         </div>
+
+        {isHome && props.showHomeSectionLinks && (
+          <nav
+            aria-label={t('Header navigation')}
+            className='home-nav hidden items-center gap-7 md:flex'
+          >
+            <a className='home-nav__link' href='#home-connect'>
+              {t('See all models')}
+            </a>
+            <a className='home-nav__link' href='#home-features'>
+              {t('Why choose us')}
+            </a>
+            <a className='home-nav__link' href='#home-quick-start'>
+              {t('Quick start')}
+            </a>
+          </nav>
+        )}
 
         <div className='flex shrink-0 items-center gap-2'>
           {props.rightContent ?? (

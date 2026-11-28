@@ -59,7 +59,10 @@ export function QuickStart(props: { isAuthenticated?: boolean }) {
   }
 
   return (
-    <section className='relative z-10 px-6 py-20 md:py-28'>
+    <section
+      id='home-quick-start'
+      className='relative z-10 scroll-mt-24 px-6 py-20 md:py-28'
+    >
       <div className='border-border mx-auto grid max-w-6xl items-center gap-12 border-t pt-14 md:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16'>
         <AnimateInView>
           <p className='text-primary mb-4 inline-flex items-center gap-3 text-xs font-medium tracking-[0.25em] uppercase'>
