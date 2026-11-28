@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -423,7 +422,7 @@ func RequestEpay(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"message": "error", "data": "回调地址配置错误"})
 		return
 	}
-	notifyUrl, err := url.Parse(callBackAddress + "/api/user/epay/notify")
+	notifyUrl, err := buildEpayNotifyURL(callBackAddress)
 	if err != nil {
 		c.JSON(http.StatusOK, gin.H{"message": "error", "data": "回调地址配置错误"})
 		return

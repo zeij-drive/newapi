@@ -17,12 +17,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CodeSimpleIcon as Code2,
   EyeIcon as Eye,
   ShieldWarningIcon as ShieldAlert,
 } from '@phosphor-icons/react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import * as React from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -68,8 +68,9 @@ import { useUpdateOption } from '../hooks/use-update-option'
 import { safeNumberFieldProps } from '../utils/numeric-field'
 import { AmountDiscountVisualEditor } from './amount-discount-visual-editor'
 import { AmountOptionsVisualEditor } from './amount-options-visual-editor'
-import { EpayGatewayEditor } from './epay-gateway-editor'
 import { CreemProductsVisualEditor } from './creem-products-visual-editor'
+import { EpayGatewayEditor } from './epay-gateway-editor'
+import { isHttpOriginUrl } from './payment-callback-address'
 import { PaymentMethodsVisualEditor } from './payment-methods-visual-editor'
 import {
   formatJsonForEditor,
@@ -89,20 +90,6 @@ import {
   type WaffoSettingsValues,
 } from './waffo-settings-section'
 
-function isHttpOriginUrl(value: string) {
-  const trimmed = value.trim()
-  if (!trimmed) return true
-
-  try {
-    const url = new URL(trimmed)
-    const isHttpProtocol = url.protocol === 'http:' || url.protocol === 'https:'
-    const hasNoPath = url.pathname === '' || url.pathname === '/'
-    return isHttpProtocol && hasNoPath && !url.search && !url.hash
-  } catch {
-    return false
-  }
-}
-
 const paymentSchema = z.object({
   PayAddress: z.string().refine((value) => {
     const trimmed = value.trim()
@@ -117,7 +104,7 @@ const paymentSchema = z.object({
     .string()
     .refine(
       isHttpOriginUrl,
-      'Enter only a top-level callback domain, for example https://api.example.com, without any path.'
+      'Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.'
     ),
   PayMethods: z.string().superRefine((value, ctx) => {
     const error = getJsonError(value)
@@ -1179,7 +1166,7 @@ export function PaymentSettingsSection({
                         </FormControl>
                         <FormDescription>
                           {t(
-                            'Only enter the site origin, for example https://api.example.com. Do not include any path such as /api/user/epay/notify. Leave blank to use the server address.'
+                            'Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.'
                           )}
                         </FormDescription>
                         <FormMessage />
@@ -1202,24 +1189,24 @@ export function PaymentSettingsSection({
                   )}
                 />
 
-                <div className='rounded-md bg-info/8 p-4 text-sm text-info'>
+                <div className='bg-info/8 text-info rounded-md p-4 text-sm'>
                   <p className='mb-2 font-medium'>
                     {t('Webhook Configuration:')}
                   </p>
                   <ul className='list-inside list-disc space-y-1'>
                     <li>
                       {t('Webhook URL:')}{' '}
-                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
+                      <code className='bg-info/12 rounded px-1 py-0.5 text-xs'>
                         {'<ServerAddress>/api/stripe/webhook'}
                       </code>
                     </li>
                     <li>
                       {t('Required events:')}{' '}
-                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
+                      <code className='bg-info/12 rounded px-1 py-0.5 text-xs'>
                         {t('checkout.session.completed')}
                       </code>{' '}
                       {t('and')}{' '}
-                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
+                      <code className='bg-info/12 rounded px-1 py-0.5 text-xs'>
                         {t('checkout.session.expired')}
                       </code>
                     </li>
@@ -1393,14 +1380,14 @@ export function PaymentSettingsSection({
                   description={t('Configuration for Creem payment integration')}
                 />
 
-                <div className='rounded-md bg-info/8 p-4 text-sm text-info'>
+                <div className='bg-info/8 text-info rounded-md p-4 text-sm'>
                   <p className='mb-2 font-medium'>
                     {t('Webhook Configuration:')}
                   </p>
                   <ul className='list-inside list-disc space-y-1'>
                     <li>
                       {t('Webhook URL:')}{' '}
-                      <code className='rounded bg-info/12 px-1 py-0.5 text-xs'>
+                      <code className='bg-info/12 rounded px-1 py-0.5 text-xs'>
                         {'<ServerAddress>/api/creem/webhook'}
                       </code>
                     </li>

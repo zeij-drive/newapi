@@ -6864,6 +6864,8 @@
     "Use a different stable value for each instance, then restart the service.": "Dùng một giá trị ổn định khác nhau cho mỗi phiên bản, sau đó khởi động lại dịch vụ.",
     "Use a Passkey from another website": "Dùng khóa truy cập của trang web khác",
     "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.": "Dùng đường dẫn để nối vào Base URL của kênh, hoặc nhập URL đầy đủ để ghi đè Base URL cho tuyến này.",
+    "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.": "Dùng tên máy chủ callback công khai, ví dụ https://api.example.com. Không chấp nhận địa chỉ IP, thông tin đăng nhập hoặc đường dẫn URL.",
+    "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.": "Nhập tên miền công khai nằm sau CDN hoặc proxy ngược. Chỉ cấu hình IP máy chủ gốc trong proxy, không nhập vào trường này. Đặt ServerAddress thành URL công khai của trang để tránh lộ IP gốc khi quay lại sau thanh toán.",
     "Use a value from 60 to 86400 seconds.": "Nhập giá trị từ 60 đến 86400 giây.",
     "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.": "Dùng token truy cập để gọi API bảng điều khiển từ script. Mỗi token chỉ có các quyền bạn chọn.",
     "Use account login": "Đăng nhập bằng tài khoản",

@@ -6864,6 +6864,8 @@
     "Use a different stable value for each instance, then restart the service.": "Use a different stable value for each instance, then restart the service.",
     "Use a Passkey from another website": "Use a Passkey from another website",
     "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.": "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.",
+    "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.": "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.",
+    "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.": "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.",
     "Use a value from 60 to 86400 seconds.": "Use a value from 60 to 86400 seconds.",
     "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.": "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.",
     "Use account login": "Use account login",
