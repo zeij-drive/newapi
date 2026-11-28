@@ -6864,8 +6864,6 @@
     "Use a different stable value for each instance, then restart the service.": "インスタンスごとに異なる安定した値を使用し、その後サービスを再起動してください。",
     "Use a Passkey from another website": "別のサイトのパスキーを使用",
     "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.": "パスを入力するとチャネルの Base URL に追加されます。完全な URL を入力すると、このルートでは Base URL を使わずその URL を使用します。",
-    "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.": "https://api.example.com のような公開コールバックホスト名を入力してください。IP アドレス、認証情報、URL パスは使用できません。",
-    "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.": "CDN またはリバースプロキシ配下の公開ホスト名を入力してください。オリジン IP はプロキシの接続先に設定し、この欄には入力しないでください。決済後にオリジン IP が露出しないよう、ServerAddress にはサイトの公開 URL を設定してください。",
     "Use a value from 60 to 86400 seconds.": "60～86400 秒の値を指定してください。",
     "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.": "スクリプトからダッシュボード API を呼び出すときはアクセストークンを使います。各トークンには選択した権限だけが付与されます。",
     "Use account login": "アカウントでログイン",

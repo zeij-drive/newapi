@@ -6864,8 +6864,6 @@
     "Use a different stable value for each instance, then restart the service.": "每個實例使用不同且穩定的值，然後重啟服務。",
     "Use a Passkey from another website": "使用其他網站的通行金鑰",
     "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.": "填寫以 / 開頭的路徑時會自動拼接渠道 Base URL；填寫完整 URL 時，此路由會直接使用該 URL。",
-    "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.": "請填寫公開的回呼網域，例如 https://api.example.com。不可使用 IP 位址、憑證或包含 URL 路徑。",
-    "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.": "請填寫經過 CDN 或反向代理的公開網域。源站 IP 僅設定在代理的回源設定中，請勿填寫於此欄位。請將 ServerAddress 設定為網站公開網址，避免付款返回時暴露源站 IP。",
     "Use a value from 60 to 86400 seconds.": "請輸入 60 到 86400 秒之間的數值。",
     "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.": "在腳本中呼叫面板 API 時使用存取令牌。每個令牌只擁有你勾選的權限。",
     "Use account login": "使用帳號登入",

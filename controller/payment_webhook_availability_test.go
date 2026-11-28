@@ -67,42 +67,15 @@ func TestEpayUserCallbackTokenBindsOrderGatewayAndExpiry(t *testing.T) {
 	assert.False(t, verifyEpayUserCallback("subscription", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
 	assert.False(t, verifyEpayUserCallback("topup", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now.Add(epayUserCallbackTTL+time.Second)))
 
-	callbackWithPrefix, err := buildEpayUserCallbackURL("https://api.example.com/newapi/", "/api/user/epay/return", "topup", "USR1NO123", "primary", now)
-	require.NoError(t, err)
-	assert.Equal(t, "/newapi/api/user/epay/return", callbackWithPrefix.Path)
-
 	for _, baseURL := range []string{
 		"javascript://api.example.com",
 		"ftp://api.example.com",
-		"https://203.0.113.20",
-		"https://[2001:db8::1]",
-		"https://gateway.internal",
-		"https://gateway.test",
 		"https://user:password@api.example.com",
 		"https://api.example.com/?return=elsewhere",
 		"https://api.example.com/#fragment",
 	} {
 		_, err := buildEpayUserCallbackURL(baseURL, "/api/user/epay/return", "topup", "USR1NO123", "primary", now)
 		assert.Error(t, err, baseURL)
-	}
-}
-
-func TestEpayNotifyURLRequiresPublicHostname(t *testing.T) {
-	notifyURL, err := buildEpayNotifyURL("https://pay.example.com/")
-	require.NoError(t, err)
-	assert.Equal(t, "https://pay.example.com/api/user/epay/notify", notifyURL.String())
-
-	notifyURL, err = buildEpayNotifyURL("https://pay.example.com/newapi/")
-	require.NoError(t, err)
-	assert.Equal(t, "https://pay.example.com/newapi/api/user/epay/notify", notifyURL.String())
-
-	for _, callbackAddress := range []string{
-		"http://203.0.113.20:3000",
-		"https://[2001:db8::1]",
-		"http://localhost:3000",
-	} {
-		_, err := buildEpayNotifyURL(callbackAddress)
-		assert.Error(t, err, callbackAddress)
 	}
 }
 
@@ -511,31 +484,6 @@ func TestEpayGatewayOptionRequiresDedicatedEndpoint(t *testing.T) {
 	}
 	require.NoError(t, common.Unmarshal(response.Body.Bytes(), &payload))
 	require.False(t, payload.Success)
-}
-
-func TestUpdateOptionRejectsOriginIPCallbackAddress(t *testing.T) {
-	for _, callbackAddress := range []string{
-		"http://203.0.113.20:3000",
-		"https://[2001:db8::1]",
-		"http://localhost:3000",
-		"https://gateway.example.com/api/user/epay/notify",
-	} {
-		t.Run(callbackAddress, func(t *testing.T) {
-			body, err := common.Marshal(OptionUpdateRequest{
-				Key:   "CustomCallbackAddress",
-				Value: callbackAddress,
-			})
-			require.NoError(t, err)
-			recorder := httptest.NewRecorder()
-			context, _ := gin.CreateTestContext(recorder)
-			context.Request = httptest.NewRequest(http.MethodPut, "/api/option/", strings.NewReader(string(body)))
-
-			UpdateOption(context)
-
-			assert.Contains(t, recorder.Body.String(), `"success":false`)
-			assert.Contains(t, recorder.Body.String(), "IP 地址")
-		})
-	}
 }
 
 func TestEpayGatewayLostKeyCanBeReplacedWithoutExposingSecrets(t *testing.T) {

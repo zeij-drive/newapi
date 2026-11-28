@@ -6864,8 +6864,6 @@
     "Use a different stable value for each instance, then restart the service.": "Используйте разные стабильные значения для каждого экземпляра, затем перезапустите сервис.",
     "Use a Passkey from another website": "Использовать ключ доступа другого сайта",
     "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.": "Укажите путь, чтобы добавить его к Base URL канала, или введите полный URL, чтобы переопределить Base URL для этого маршрута.",
-    "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.": "Укажите публичное имя хоста для обратного вызова, например https://api.example.com. IP-адреса, учетные данные и пути URL не допускаются.",
-    "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.": "Укажите публичное имя хоста за CDN или обратным прокси. IP исходного сервера задайте в настройках прокси, а не в этом поле. Укажите публичный URL сайта в ServerAddress, чтобы возврат после оплаты не раскрывал IP источника.",
     "Use a value from 60 to 86400 seconds.": "Укажите значение от 60 до 86400 секунд.",
     "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.": "Используйте токены доступа, чтобы вызывать API панели из скриптов. Каждый токен получает только выбранные вами права.",
     "Use account login": "Войти через аккаунт",

@@ -23,7 +23,6 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
-	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -43,37 +42,6 @@ const (
 )
 
 var errInvalidEpayUserCallback = errors.New("invalid epay user callback")
-
-func isPublicCallbackHostname(hostname string) bool {
-	labels := strings.Split(strings.TrimSuffix(hostname, "."), ".")
-	if len(labels) < 2 {
-		return false
-	}
-	if len(hostname) > 253 {
-		return false
-	}
-
-	hasTopLevelLetter := false
-	for index, label := range labels {
-		if label == "" || len(label) > 63 || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
-			return false
-		}
-		for _, character := range label {
-			if !((character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || (character >= '0' && character <= '9') || character == '-') {
-				return false
-			}
-			if index == len(labels)-1 && ((character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z')) {
-				hasTopLevelLetter = true
-			}
-		}
-	}
-	lastLabel := strings.ToLower(labels[len(labels)-1])
-	switch lastLabel {
-	case "local", "localhost", "internal", "test", "invalid":
-		return false
-	}
-	return hasTopLevelLetter
-}
 
 func secureEpayUserCallbackResponse(c *gin.Context) {
 	c.Header("Cache-Control", "no-store, no-cache, must-revalidate, private, max-age=0")
@@ -116,36 +84,16 @@ func signEpayUserCallback(kind, tradeNo, gatewayID string, expiry int64) (string
 	return fmt.Sprintf("%x", mac.Sum(nil)), nil
 }
 
-func parsePublicCallbackURL(rawBaseURL string) (*url.URL, error) {
-	base, err := url.Parse(strings.TrimRight(strings.TrimSpace(rawBaseURL), "/"))
+func buildEpayUserCallbackURL(rawBaseURL, pathName, kind, tradeNo, gatewayID string, now time.Time) (*url.URL, error) {
+	base, err := url.Parse(strings.TrimRight(strings.TrimSpace(rawBaseURL), "/") + pathName)
 	if err != nil || base == nil || base.Host == "" ||
 		(!strings.EqualFold(base.Scheme, "http") && !strings.EqualFold(base.Scheme, "https")) ||
-		base.User != nil || base.Opaque != "" || base.RawQuery != "" || base.ForceQuery || base.Fragment != "" ||
-		net.ParseIP(base.Hostname()) != nil ||
-		!isPublicCallbackHostname(base.Hostname()) {
+		base.User != nil || base.Opaque != "" || base.RawQuery != "" || base.ForceQuery || base.Fragment != "" {
 		return nil, errInvalidEpayUserCallback
-	}
-	return base, nil
-}
-
-func parseEpayCallbackOrigin(rawBaseURL string) (*url.URL, error) {
-	base, err := parsePublicCallbackURL(rawBaseURL)
-	if err != nil || (base.Path != "" && base.Path != "/") {
-		return nil, errInvalidEpayUserCallback
-	}
-	return base, nil
-}
-
-func buildEpayUserCallbackURL(rawBaseURL, pathName, kind, tradeNo, gatewayID string, now time.Time) (*url.URL, error) {
-	base, err := parsePublicCallbackURL(rawBaseURL)
-	if err != nil {
-		return nil, err
 	}
 	if tradeNo == "" || kind == "" {
 		return nil, errInvalidEpayUserCallback
 	}
-	base.Path = strings.TrimRight(base.Path, "/") + pathName
-	base.RawPath = ""
 
 	expiry := now.Add(epayUserCallbackTTL).Unix()
 	token, err := signEpayUserCallback(kind, tradeNo, gatewayID, expiry)
@@ -156,16 +104,6 @@ func buildEpayUserCallbackURL(rawBaseURL, pathName, kind, tradeNo, gatewayID str
 	query.Set(epayUserCallbackExpiryParam, strconv.FormatInt(expiry, 10))
 	query.Set(epayUserCallbackTokenParam, token)
 	base.RawQuery = query.Encode()
-	return base, nil
-}
-
-func buildEpayNotifyURL(rawBaseURL string) (*url.URL, error) {
-	base, err := parsePublicCallbackURL(rawBaseURL)
-	if err != nil {
-		return nil, err
-	}
-	base.Path = strings.TrimRight(base.Path, "/") + "/api/user/epay/notify"
-	base.RawPath = ""
 	return base, nil
 }
 

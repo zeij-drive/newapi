@@ -227,12 +227,6 @@ func UpdateOption(c *gin.Context) {
 			return
 		}
 	}
-	if option.Key == "CustomCallbackAddress" && option.Value.(string) != "" {
-		if _, err := parseEpayCallbackOrigin(option.Value.(string)); err != nil {
-			common.ApiErrorMsg(c, "Epay 回调地址必须是公开域名，不能使用 IP 地址或 URL 路径")
-			return
-		}
-	}
 	switch option.Key {
 	case "GitHubOAuthEnabled":
 		if option.Value == "true" && common.GitHubClientId == "" {

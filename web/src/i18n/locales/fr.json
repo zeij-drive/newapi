@@ -6864,8 +6864,6 @@
     "Use a different stable value for each instance, then restart the service.": "Utilisez une valeur stable différente pour chaque instance, puis redémarrez le service.",
     "Use a Passkey from another website": "Utiliser une clé d’accès d’un autre site",
     "Use a path to append it to the channel Base URL, or enter a full URL to override the Base URL for this route.": "Utilisez un chemin pour l’ajouter à la Base URL du canal, ou saisissez une URL complète pour remplacer la Base URL pour cette route.",
-    "Use a public callback hostname such as https://api.example.com. IP addresses, credentials, and URL paths are not allowed.": "Utilisez un nom d’hôte public pour le rappel, par exemple https://api.example.com. Les adresses IP, les identifiants et les chemins d’URL ne sont pas autorisés.",
-    "Use a public hostname behind your CDN or reverse proxy. Keep the origin IP in the proxy configuration, not in this field. Set ServerAddress to the public site URL so payment returns do not expose the origin IP.": "Utilisez un nom d’hôte public derrière votre CDN ou votre proxy inverse. Configurez l’IP d’origine dans le proxy, pas dans ce champ. Définissez ServerAddress sur l’URL publique du site afin que le retour de paiement ne révèle pas l’IP d’origine.",
     "Use a value from 60 to 86400 seconds.": "Utilisez une valeur de 60 à 86400 secondes.",
     "Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.": "Utilisez des jetons d’accès pour appeler l’API du tableau de bord depuis des scripts. Chaque jeton ne dispose que des autorisations que vous sélectionnez.",
     "Use account login": "Utiliser la connexion par compte",
