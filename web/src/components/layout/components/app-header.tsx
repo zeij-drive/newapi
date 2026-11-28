@@ -20,6 +20,7 @@ import { ConfigDrawer } from '@/components/config-drawer'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { Search } from '@/components/search'
+import { ThemeToggleButton } from '@/components/theme-switch'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 
@@ -39,12 +40,15 @@ export function AppHeader() {
   return (
     <Header>
       <div className='flex min-w-0 flex-1 items-center gap-2'>
-        <span aria-hidden className='bg-border mx-0.5 hidden h-4 w-px sm:block' />
+        <span
+          aria-hidden
+          className='bg-border mx-0.5 hidden h-4 w-px sm:block'
+        />
         <PageBreadcrumb />
       </div>
 
       <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-1.5'>
-        <Search className='w-8 flex-none [&>span]:hidden sm:w-48 sm:[&>span]:inline lg:w-64' />
+        <Search className='w-8 flex-none sm:w-48 lg:w-64 [&>span]:hidden sm:[&>span]:inline' />
         <SystemUpdateAction />
         <NotificationPopover
           open={notifications.popoverOpen}
@@ -57,6 +61,7 @@ export function AppHeader() {
           loading={notifications.loading}
         />
         <LanguageSwitcher />
+        <ThemeToggleButton />
         <ConfigDrawer />
       </div>
     </Header>

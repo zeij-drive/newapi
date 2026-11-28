@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ArrowLeftIcon } from '@/components/glyph-icons'
 import { ProfileDropdown } from '@/components/profile-dropdown'
+import { ThemeToggleButton } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemConfig } from '@/hooks/use-system-config'
@@ -38,7 +39,7 @@ export interface PublicHeaderProps {
   mobileLinks?: TopNavLink[]
   /** @deprecated The public header no longer renders site navigation. */
   navContent?: React.ReactNode
-  /** @deprecated Theme switching lives in the console. */
+  /** Whether to show the light/dark theme toggle. Defaults to true. */
   showThemeSwitch?: boolean
   /** @deprecated Language switching lives in the console. */
   showLanguageSwitcher?: boolean
@@ -69,14 +70,19 @@ export function PublicHeader(props: PublicHeaderProps) {
     logo: customLogo,
     siteName: customSiteName,
     homeUrl = '/',
+    showThemeSwitch = true,
     showAuthButtons = true,
   } = props
 
   const { t } = useTranslation()
   const [scrolled, setScrolled] = useState(false)
   const user = useAuthStore((state) => state.auth.user)
-  const { systemName, logo: systemLogo, loading, logoLoaded } =
-    useSystemConfig()
+  const {
+    systemName,
+    logo: systemLogo,
+    loading,
+    logoLoaded,
+  } = useSystemConfig()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
   const isAuthenticated = Boolean(user)
@@ -129,7 +135,9 @@ export function PublicHeader(props: PublicHeaderProps) {
     <Button
       variant='ghost'
       size='sm'
-      render={<Link to='/dashboard/$section' params={{ section: 'overview' }} />}
+      render={
+        <Link to='/dashboard/$section' params={{ section: 'overview' }} />
+      }
     >
       <ArrowLeftIcon data-icon='inline-start' />
       {t('Back to dashboard')}
@@ -184,7 +192,12 @@ export function PublicHeader(props: PublicHeaderProps) {
         )}
 
         <div className='flex shrink-0 items-center gap-2'>
-          {props.rightContent ?? (
+          {props.rightContent ? (
+            <>
+              {props.rightContent}
+              {showThemeSwitch && <ThemeToggleButton />}
+            </>
+          ) : (
             <>
               {/* Other public pages already offer "Back to dashboard" on the left. */}
               {isHome && (
@@ -192,12 +205,16 @@ export function PublicHeader(props: PublicHeaderProps) {
                   variant={isAuthenticated ? 'default' : 'outline'}
                   size='sm'
                   render={
-                    <Link to='/dashboard/$section' params={{ section: 'overview' }} />
+                    <Link
+                      to='/dashboard/$section'
+                      params={{ section: 'overview' }}
+                    />
                   }
                 >
                   {t('Open dashboard')}
                 </Button>
               )}
+              {showThemeSwitch && <ThemeToggleButton />}
               {accountContent}
             </>
           )}
