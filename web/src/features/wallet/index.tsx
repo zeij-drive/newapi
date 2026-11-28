@@ -18,16 +18,19 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 
 import { SectionPageLayout } from '@/components/layout'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { getSelf } from '@/lib/api'
 
+import { getTopupOrderStatus } from './api'
 import { AffiliateRewardsCard } from './components/affiliate-rewards-card'
 import { BillingHistoryDialog } from './components/dialogs/billing-history-dialog'
 import { CreemConfirmDialog } from './components/dialogs/creem-confirm-dialog'
 import { PaymentConfirmDialog } from './components/dialogs/payment-confirm-dialog'
+import { PaymentStatusDialog } from './components/dialogs/payment-status-dialog'
 import { TransferDialog } from './components/dialogs/transfer-dialog'
 import { RechargeFormCard } from './components/recharge-form-card'
 import { SubscriptionPlansCard } from './components/subscription-plans-card'
@@ -46,6 +49,7 @@ import {
   getDefaultPaymentType,
   getMinTopupAmount,
   dispatchSelectedPayment,
+  openPaymentWindow,
 } from './lib'
 import type {
   UserWalletData,
@@ -72,6 +76,11 @@ export function Wallet(props: WalletProps) {
   >(null)
   const [paymentLoading, setPaymentLoading] = useState<string | null>(null)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+  const [paymentStatusDialogOpen, setPaymentStatusDialogOpen] = useState(false)
+  const [paymentOrderId, setPaymentOrderId] = useState<string | null>(null)
+  const [paymentStatus, setPaymentStatus] = useState<
+    'waiting' | 'success' | 'expired' | 'failed'
+  >('waiting')
   const [transferDialogOpen, setTransferDialogOpen] = useState(false)
   const [billingDialogOpen, setBillingDialogOpen] = useState(false)
   const [redemptionCode, setRedemptionCode] = useState('')
@@ -131,6 +140,57 @@ export function Wallet(props: WalletProps) {
   useEffect(() => {
     fetchUser()
   }, [fetchUser])
+
+  useEffect(() => {
+    if (
+      !paymentStatusDialogOpen ||
+      !paymentOrderId ||
+      paymentStatus !== 'waiting'
+    ) {
+      return
+    }
+
+    let cancelled = false
+    let timer: number | undefined
+
+    const checkPaymentStatus = async () => {
+      try {
+        const status = await getTopupOrderStatus(paymentOrderId)
+        if (cancelled) return
+
+        if (status === 'success') {
+          setPaymentStatus('success')
+          await fetchUser()
+          return
+        }
+
+        if (status === 'expired') {
+          setPaymentStatus('expired')
+          return
+        }
+
+        if (status === 'failed') {
+          setPaymentStatus('failed')
+          return
+        }
+      } catch {
+        // Keep checking while the payment provider completes the order.
+      }
+
+      if (!cancelled) {
+        timer = window.setTimeout(checkPaymentStatus, 2500)
+      }
+    }
+
+    void checkPaymentStatus()
+
+    return () => {
+      cancelled = true
+      if (timer !== undefined) {
+        window.clearTimeout(timer)
+      }
+    }
+  }, [fetchUser, paymentOrderId, paymentStatus, paymentStatusDialogOpen])
 
   useEffect(() => {
     if (props.initialShowHistory) {
@@ -197,6 +257,14 @@ export function Wallet(props: WalletProps) {
   const handlePaymentConfirm = async () => {
     if (!selectedPaymentMethod) return
 
+    const paymentWindow = openPaymentWindow()
+    if (!paymentWindow) {
+      toast.error(t('Allow pop-ups to continue to the payment page'))
+      return
+    }
+
+    let createdOrderId: string | null = null
+
     const success = await dispatchSelectedPayment(
       selectedPaymentMethod,
       topupAmount,
@@ -205,12 +273,41 @@ export function Wallet(props: WalletProps) {
         regular: processPayment,
         waffo: processWaffoPayment,
         waffoPancake: processWaffoPancakePayment,
+      },
+      paymentWindow,
+      (orderId) => {
+        createdOrderId = orderId
       }
     )
 
     if (success) {
+      if (!createdOrderId) {
+        paymentWindow.close()
+        toast.error(
+          t('Unable to track payment status. The payment window was closed.')
+        )
+        return
+      }
+
       setConfirmDialogOpen(false)
-      await fetchUser()
+      setPaymentOrderId(createdOrderId)
+      setPaymentStatus('waiting')
+      setPaymentStatusDialogOpen(true)
+    } else {
+      paymentWindow.close()
+    }
+  }
+
+  const handlePaymentStatusOpenChange = (open: boolean) => {
+    if (open) {
+      setPaymentStatusDialogOpen(true)
+      return
+    }
+
+    if (paymentStatus !== 'waiting') {
+      setPaymentStatusDialogOpen(false)
+      setPaymentOrderId(null)
+      setPaymentStatus('waiting')
     }
   }
 
@@ -368,6 +465,12 @@ export function Wallet(props: WalletProps) {
         processing={processing || waffoProcessing || pancakeProcessing}
         discountRate={getDiscountRate()}
         usdExchangeRate={effectiveUsdExchangeRate}
+      />
+
+      <PaymentStatusDialog
+        open={paymentStatusDialogOpen}
+        status={paymentStatus}
+        onOpenChange={handlePaymentStatusOpenChange}
       />
 
       {affiliateRewardsEnabled && (

@@ -66,6 +66,17 @@ func TestEpayUserCallbackTokenBindsOrderGatewayAndExpiry(t *testing.T) {
 	assert.False(t, verifyEpayUserCallback("topup", "USR1NO123", "backup", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
 	assert.False(t, verifyEpayUserCallback("subscription", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
 	assert.False(t, verifyEpayUserCallback("topup", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now.Add(epayUserCallbackTTL+time.Second)))
+
+	for _, baseURL := range []string{
+		"javascript://api.example.com",
+		"ftp://api.example.com",
+		"https://user:password@api.example.com",
+		"https://api.example.com/?return=elsewhere",
+		"https://api.example.com/#fragment",
+	} {
+		_, err := buildEpayUserCallbackURL(baseURL, "/api/user/epay/return", "topup", "USR1NO123", "primary", now)
+		assert.Error(t, err, baseURL)
+	}
 }
 
 func TestParseEpayUserCallbackParamsKeepsCapabilityInQuery(t *testing.T) {
@@ -97,11 +108,106 @@ func TestParseEpayUserCallbackParamsKeepsCapabilityInQuery(t *testing.T) {
 	assert.NotContains(t, params, epayUserCallbackTokenParam)
 	assert.Equal(t, callback.Query().Get(epayUserCallbackExpiryParam), expiry)
 	assert.Equal(t, callback.Query().Get(epayUserCallbackTokenParam), token)
+
+	callback.RawQuery += "&" + epayUserCallbackTokenParam + "=duplicate"
+	recorder = httptest.NewRecorder()
+	context, _ = gin.CreateTestContext(recorder)
+	context.Request = httptest.NewRequest(http.MethodGet, callback.String(), nil)
+	_, _, _, ok = parseEpayUserCallbackParams(context)
+	assert.False(t, ok)
+
+	for _, rawQuery := range []string{
+		callback.Query().Encode() + "&sign=first&sign=second",
+		callback.Query().Encode() + "&out_trade_no=first&out_trade_no=second",
+	} {
+		recorder = httptest.NewRecorder()
+		context, _ = gin.CreateTestContext(recorder)
+		context.Request = httptest.NewRequest(http.MethodGet, callback.Path+"?"+rawQuery, nil)
+		_, _, _, ok = parseEpayUserCallbackParams(context)
+		assert.False(t, ok)
+	}
+
+	duplicateBody := url.Values{
+		"out_trade_no": {"USR1NO123", "attacker-order"},
+	}
+	recorder = httptest.NewRecorder()
+	context, _ = gin.CreateTestContext(recorder)
+	context.Request = httptest.NewRequest(http.MethodPost, callback.String(), strings.NewReader(duplicateBody.Encode()))
+	context.Request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	_, _, _, ok = parseEpayUserCallbackParams(context)
+	assert.False(t, ok)
+}
+
+func TestEpayUserReturnCompletesTopUpOnceAndRedirects(t *testing.T) {
+	confirmPaymentComplianceForTest(t)
+	oldDB, oldLogDB := model.DB, model.LOG_DB
+	oldConfigSecret, oldQuotaPerUnit := common.ConfigEncryptionSecret, common.QuotaPerUnit
+	oldRedisEnabled := common.RedisEnabled
+	oldGateways := operation_setting.GetEpayGateways()
+	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
+	require.NoError(t, err)
+	sqlDB, err := db.DB()
+	require.NoError(t, err)
+	sqlDB.SetMaxOpenConns(1)
+	model.DB, model.LOG_DB = db, db
+	common.ConfigEncryptionSecret = "epay-user-return-settlement-secret"
+	common.QuotaPerUnit = 1000
+	common.RedisEnabled = false
+	t.Cleanup(func() {
+		model.DB, model.LOG_DB = oldDB, oldLogDB
+		common.ConfigEncryptionSecret, common.QuotaPerUnit = oldConfigSecret, oldQuotaPerUnit
+		common.RedisEnabled = oldRedisEnabled
+		operation_setting.SetEpayGateways(oldGateways)
+		require.NoError(t, sqlDB.Close())
+	})
+
+	require.NoError(t, db.AutoMigrate(&model.TopUp{}, &model.User{}, &model.Log{}))
+	operation_setting.SetEpayGateways([]operation_setting.EpayGateway{{ID: "primary", Name: "Gateway", Address: "https://pay.example.com", MerchantID: "merchant", Key: "secret", Enabled: true}})
+	user := model.User{Id: 74001, Username: "epay-return-user", Group: "default", Status: common.UserStatusEnabled}
+	require.NoError(t, db.Create(&user).Error)
+	topUp := model.TopUp{UserId: user.Id, Amount: 2, Money: 12.30, TradeNo: "USR74001NOEPAYRETURN", PaymentMethod: "alipay", PaymentProvider: model.PaymentProviderEpay, PaymentGateway: "primary", Status: common.TopUpStatusPending}
+	require.NoError(t, db.Create(&topUp).Error)
+
+	callback, err := buildEpayUserCallbackURL("https://api.example.com", "/api/user/epay/return", "topup", topUp.TradeNo, topUp.PaymentGateway, time.Now())
+	require.NoError(t, err)
+	query := callback.Query()
+	for key, value := range epay.GenerateParams(map[string]string{
+		"out_trade_no": topUp.TradeNo,
+		"pid":          "merchant",
+		"type":         "alipay",
+		"money":        "12.30",
+		"trade_no":     "EPAY-RETURN-ORDER",
+		"trade_status": epay.StatusTradeSuccess,
+	}, "secret") {
+		query.Set(key, value)
+	}
+	callback.RawQuery = query.Encode()
+
+	for range 2 {
+		recorder := httptest.NewRecorder()
+		context, _ := gin.CreateTestContext(recorder)
+		context.Request = httptest.NewRequest(http.MethodGet, callback.String(), nil)
+		EpayReturn(context)
+		assert.Equal(t, http.StatusFound, recorder.Code)
+		assert.Equal(t, "no-referrer", recorder.Header().Get("Referrer-Policy"))
+		assert.Contains(t, recorder.Header().Get("Location"), "pay=success")
+	}
+
+	var settled model.User
+	require.NoError(t, db.Select("quota").Where("id = ?", user.Id).First(&settled).Error)
+	assert.Equal(t, 2000, settled.Quota)
+	var completed model.TopUp
+	require.NoError(t, db.Where("trade_no = ?", topUp.TradeNo).First(&completed).Error)
+	assert.Equal(t, common.TopUpStatusSuccess, completed.Status)
+	var topUpLogCount int64
+	require.NoError(t, db.Model(&model.Log{}).Where("user_id = ? AND type = ?", user.Id, model.LogTypeTopup).Count(&topUpLogCount).Error)
+	assert.EqualValues(t, 1, topUpLogCount)
 }
 
 func TestEpaySignedUnderpaymentCannotCompleteTopupOrSubscription(t *testing.T) {
 	confirmPaymentComplianceForTest(t)
 	oldDB, oldLogDB := model.DB, model.LOG_DB
+	oldConfigSecret := common.ConfigEncryptionSecret
 	oldGateways := operation_setting.GetEpayGateways()
 	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
 	require.NoError(t, err)
@@ -111,9 +217,11 @@ func TestEpaySignedUnderpaymentCannotCompleteTopupOrSubscription(t *testing.T) {
 	model.DB, model.LOG_DB = db, db
 	t.Cleanup(func() {
 		model.DB, model.LOG_DB = oldDB, oldLogDB
+		common.ConfigEncryptionSecret = oldConfigSecret
 		operation_setting.SetEpayGateways(oldGateways)
 		require.NoError(t, sqlDB.Close())
 	})
+	common.ConfigEncryptionSecret = "signed-epay-browser-return-test-secret"
 	require.NoError(t, db.AutoMigrate(&model.TopUp{}, &model.SubscriptionOrder{}))
 	operation_setting.SetEpayGateways([]operation_setting.EpayGateway{{ID: "primary", Name: "Gateway", Address: "https://pay.example.com", MerchantID: "merchant", Key: "secret", Enabled: true}})
 	topup := model.TopUp{TradeNo: "topup-order", Money: 12.30, Amount: 100, PaymentGateway: "primary", PaymentMethod: "alipay", PaymentProvider: model.PaymentProviderEpay, Status: common.TopUpStatusPending}
@@ -121,17 +229,27 @@ func TestEpaySignedUnderpaymentCannotCompleteTopupOrSubscription(t *testing.T) {
 	require.NoError(t, db.Create(&topup).Error)
 	require.NoError(t, db.Create(&order).Error)
 	for _, tc := range []struct {
-		name, tradeNo string
-		handler       gin.HandlerFunc
-		browser       bool
+		name, tradeNo, kind, gatewayID string
+		handler                        gin.HandlerFunc
+		browser                        bool
 	}{
-		{"topup", topup.TradeNo, EpayNotify, false}, {"subscription notify", order.TradeNo, SubscriptionEpayNotify, false}, {"subscription return", order.TradeNo, SubscriptionEpayReturn, true},
+		{"topup notify", topup.TradeNo, "", "", EpayNotify, false},
+		{"topup return", topup.TradeNo, "topup", topup.PaymentGateway, EpayReturn, true},
+		{"subscription notify", order.TradeNo, "", "", SubscriptionEpayNotify, false},
+		{"subscription return", order.TradeNo, "subscription", order.PaymentGateway, SubscriptionEpayReturn, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, signed := range []map[string]string{{"money": "0.01", "pid": "merchant"}, {"money": "12.30", "pid": "other"}} {
 				signed["out_trade_no"], signed["type"], signed["trade_status"] = tc.tradeNo, "alipay", epay.StatusTradeSuccess
 				params := epay.GenerateParams(signed, "secret")
 				query := url.Values{}
+				if tc.browser {
+					callbackURL, err := buildEpayUserCallbackURL("https://api.example.com", "/callback", tc.kind, tc.tradeNo, tc.gatewayID, time.Now())
+					require.NoError(t, err)
+					for key, values := range callbackURL.Query() {
+						query[key] = values
+					}
+				}
 				for key, value := range params {
 					query.Set(key, value)
 				}
@@ -141,6 +259,8 @@ func TestEpaySignedUnderpaymentCannotCompleteTopupOrSubscription(t *testing.T) {
 				tc.handler(c)
 				if tc.browser {
 					assert.Contains(t, recorder.Header().Get("Location"), "pay=fail")
+					assert.Equal(t, "no-referrer", recorder.Header().Get("Referrer-Policy"))
+					assert.Contains(t, recorder.Header().Get("Cache-Control"), "no-store")
 				} else {
 					assert.Equal(t, "fail", recorder.Body.String())
 				}

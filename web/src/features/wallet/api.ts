@@ -39,6 +39,7 @@ import type {
   WaffoPaymentResponse,
   WaffoPancakePaymentRequest,
   WaffoPancakePaymentResponse,
+  TopupStatus,
 } from './types'
 
 // ============================================================================
@@ -216,6 +217,30 @@ export async function getUserBillingHistory(
   }
   const res = await api.get(`/api/user/topup/self?${params.toString()}`)
   return res.data
+}
+
+/**
+ * Get the latest status for one of the current user's topup orders.
+ */
+export async function getTopupOrderStatus(
+  tradeNo: string
+): Promise<TopupStatus | null> {
+  const params = new URLSearchParams({
+    p: '1',
+    page_size: '1',
+    keyword: tradeNo,
+  })
+  const res = await api.get<ApiResponse<BillingHistoryResponse>>(
+    `/api/user/topup/self?${params.toString()}`,
+    { disableDuplicate: true }
+  )
+  const response = res.data
+  if (!isApiSuccess(response) || !response.data) {
+    return null
+  }
+
+  const order = response.data.items?.find((item) => item.trade_no === tradeNo)
+  return order?.status ?? null
 }
 
 /**

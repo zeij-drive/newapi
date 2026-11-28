@@ -89,10 +89,10 @@ func SetApiRouter(router *gin.Engine) {
 			userRoute.POST("/passkey/login/begin", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.PasskeyLoginBegin)
 			userRoute.POST("/passkey/login/finish", middleware.CriticalRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.PasskeyLoginFinish)
 			//userRoute.POST("/tokenlog", middleware.CriticalRateLimit(), controller.TokenLog)
-			userRoute.POST("/epay/notify", anonymousRequestBodyLimit, controller.EpayNotify)
-			userRoute.GET("/epay/notify", controller.EpayNotify)
-			userRoute.POST("/epay/return", anonymousRequestBodyLimit, controller.EpayReturn)
-			userRoute.GET("/epay/return", controller.EpayReturn)
+			userRoute.POST("/epay/notify", middleware.DisableCache(), anonymousRequestBodyLimit, controller.EpayNotify)
+			userRoute.GET("/epay/notify", middleware.DisableCache(), controller.EpayNotify)
+			userRoute.POST("/epay/return", middleware.PaymentReturnRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.EpayReturn)
+			userRoute.GET("/epay/return", middleware.PaymentReturnRateLimit(), middleware.DisableCache(), controller.EpayReturn)
 			userRoute.GET("/groups", controller.GetUserGroups)
 
 			selfRoute := userRoute.Group("/")
@@ -210,10 +210,10 @@ func SetApiRouter(router *gin.Engine) {
 		}
 
 		// Subscription payment callbacks (no auth)
-		apiRouter.POST("/subscription/epay/notify", anonymousRequestBodyLimit, controller.SubscriptionEpayNotify)
-		apiRouter.GET("/subscription/epay/notify", controller.SubscriptionEpayNotify)
-		apiRouter.GET("/subscription/epay/return", controller.SubscriptionEpayReturn)
-		apiRouter.POST("/subscription/epay/return", anonymousRequestBodyLimit, controller.SubscriptionEpayReturn)
+		apiRouter.POST("/subscription/epay/notify", middleware.DisableCache(), anonymousRequestBodyLimit, controller.SubscriptionEpayNotify)
+		apiRouter.GET("/subscription/epay/notify", middleware.DisableCache(), controller.SubscriptionEpayNotify)
+		apiRouter.GET("/subscription/epay/return", middleware.PaymentReturnRateLimit(), middleware.DisableCache(), controller.SubscriptionEpayReturn)
+		apiRouter.POST("/subscription/epay/return", middleware.PaymentReturnRateLimit(), middleware.DisableCache(), anonymousRequestBodyLimit, controller.SubscriptionEpayReturn)
 		optionRoute := apiRouter.Group("/option")
 		optionRoute.Use(middleware.RootAuth())
 		{

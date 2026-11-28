@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/Calcium-Ion/go-epay/epay"
+	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/gin-gonic/gin"
@@ -35,6 +36,7 @@ import (
 // Epay's own signature, exact order fields, and the database idempotency guard
 // jointly authorize settlement.
 func EpayReturn(c *gin.Context) {
+	secureEpayUserCallbackResponse(c)
 	if !isEpayUserCallbackEnabled() {
 		epayUserCallbackFailure(c, "/usage-logs")
 		return
@@ -75,6 +77,10 @@ func EpayReturn(c *gin.Context) {
 		}
 		c.Redirect(http.StatusFound, paymentReturnPath("/usage-logs?pay=success"))
 	default:
+		if topUp.Status == common.TopUpStatusSuccess {
+			c.Redirect(http.StatusFound, paymentReturnPath("/usage-logs?pay=success"))
+			return
+		}
 		c.Redirect(http.StatusFound, paymentReturnPath("/usage-logs?pay=pending"))
 	}
 }

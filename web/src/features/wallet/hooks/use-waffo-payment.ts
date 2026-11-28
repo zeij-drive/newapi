@@ -23,6 +23,7 @@ import { toast } from 'sonner'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import { requestWaffoPayment, isApiSuccess } from '../api'
+import { getPaymentOrderId } from '../lib'
 
 function getPaymentUrl(data: unknown): string | null {
   if (!data || typeof data !== 'object') {
@@ -54,10 +55,22 @@ export function useWaffoPayment() {
   const [processing, setProcessing] = useState(false)
 
   const processWaffoPayment = useCallback(
-    async (topupAmount: number, payMethodIndex?: number) => {
+    async (
+      topupAmount: number,
+      payMethodIndex?: number,
+      paymentWindow?: Window | null,
+      onOrderCreated?: (orderId: string) => void
+    ) => {
       setProcessing(true)
 
       try {
+        if (!paymentWindow) {
+          toast.error(
+            i18next.t('Allow pop-ups to continue to the payment page')
+          )
+          return false
+        }
+
         const response = await requestWaffoPayment({
           amount: Math.floor(topupAmount),
           pay_method_index: payMethodIndex,
@@ -67,7 +80,11 @@ export function useWaffoPayment() {
           const paymentUrl = getPaymentUrl(response.data)
 
           if (paymentUrl) {
-            window.open(paymentUrl, '_blank')
+            paymentWindow.location.href = paymentUrl
+            const orderId = getPaymentOrderId(response.data)
+            if (orderId) {
+              onOrderCreated?.(orderId)
+            }
             toast.success(i18next.t('Redirecting to payment page...'))
             return true
           }

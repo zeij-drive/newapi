@@ -23,6 +23,7 @@ import { toast } from 'sonner'
 import { handleServerError } from '@/lib/handle-server-error'
 
 import { requestWaffoPancakePayment, isApiSuccess } from '../api'
+import { getPaymentOrderId } from '../lib'
 
 function getCheckoutUrl(data: unknown): string | null {
   if (!data || typeof data !== 'object') {
@@ -67,17 +68,27 @@ function getErrorMessage(message: string | undefined, data: unknown): string {
 /**
  * Hook for the Waffo Pancake hosted-checkout flow.
  *
- * Same-tab redirect (window.location.href) rather than window.open: the
- * user-gesture context is lost across the await, so popups get blocked.
+ * Uses a window opened synchronously by the confirmation click when available.
  */
 export function useWaffoPancakePayment() {
   const [processing, setProcessing] = useState(false)
 
   const processWaffoPancakePayment = useCallback(
-    async (topupAmount: number) => {
+    async (
+      topupAmount: number,
+      paymentWindow?: Window | null,
+      onOrderCreated?: (orderId: string) => void
+    ) => {
       setProcessing(true)
 
       try {
+        if (!paymentWindow) {
+          toast.error(
+            i18next.t('Allow pop-ups to continue to the payment page')
+          )
+          return false
+        }
+
         const response = await requestWaffoPancakePayment({
           amount: Math.floor(topupAmount),
         })
@@ -90,8 +101,12 @@ export function useWaffoPancakePayment() {
               toast.error(i18next.t('Invalid payment redirect URL'))
               return false
             }
+            const orderId = getPaymentOrderId(response.data)
+            if (orderId) {
+              onOrderCreated?.(orderId)
+            }
             toast.success(i18next.t('Redirecting to payment page...'))
-            window.location.href = checkoutUrl
+            paymentWindow.location.href = checkoutUrl
             return true
           }
         }

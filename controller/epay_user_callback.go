@@ -43,6 +43,13 @@ const (
 
 var errInvalidEpayUserCallback = errors.New("invalid epay user callback")
 
+func secureEpayUserCallbackResponse(c *gin.Context) {
+	c.Header("Cache-Control", "no-store, no-cache, must-revalidate, private, max-age=0")
+	c.Header("Pragma", "no-cache")
+	c.Header("Expires", "0")
+	c.Header("Referrer-Policy", "no-referrer")
+}
+
 // epayUserCallbackKey is derived from the persisted configuration-encryption
 // secret whenever available. This keeps payment return URLs valid across
 // process restarts even when SESSION_SECRET/CRYPTO_SECRET are not configured.
@@ -79,7 +86,9 @@ func signEpayUserCallback(kind, tradeNo, gatewayID string, expiry int64) (string
 
 func buildEpayUserCallbackURL(rawBaseURL, pathName, kind, tradeNo, gatewayID string, now time.Time) (*url.URL, error) {
 	base, err := url.Parse(strings.TrimRight(strings.TrimSpace(rawBaseURL), "/") + pathName)
-	if err != nil || base.Scheme == "" || base.Host == "" {
+	if err != nil || base == nil || base.Host == "" ||
+		(!strings.EqualFold(base.Scheme, "http") && !strings.EqualFold(base.Scheme, "https")) ||
+		base.User != nil || base.Opaque != "" || base.RawQuery != "" || base.ForceQuery || base.Fragment != "" {
 		return nil, errInvalidEpayUserCallback
 	}
 	if tradeNo == "" || kind == "" {
@@ -114,11 +123,20 @@ func verifyEpayUserCallback(kind, tradeNo, gatewayID, expiryValue, token string,
 // query only. Gateway parameters may arrive in either the query or a POST
 // form, but callback credentials must never be accepted from a mutable body.
 func parseEpayUserCallbackParams(c *gin.Context) (params map[string]string, expiry, token string, ok bool) {
+	if c.Request.Method != http.MethodGet && c.Request.Method != http.MethodPost {
+		return nil, "", "", false
+	}
+	query := c.Request.URL.Query()
+	expiryValues, tokenValues := query[epayUserCallbackExpiryParam], query[epayUserCallbackTokenParam]
+	if len(expiryValues) != 1 || len(tokenValues) != 1 {
+		return nil, "", "", false
+	}
 	params = make(map[string]string)
-	for key, values := range c.Request.URL.Query() {
-		if len(values) > 0 {
-			params[key] = values[0]
+	for key, values := range query {
+		if len(values) != 1 {
+			return nil, "", "", false
 		}
+		params[key] = values[0]
 	}
 	expiry = params[epayUserCallbackExpiryParam]
 	token = params[epayUserCallbackTokenParam]
@@ -130,8 +148,11 @@ func parseEpayUserCallbackParams(c *gin.Context) (params map[string]string, expi
 			return nil, "", "", false
 		}
 		for key, values := range c.Request.PostForm {
-			if key == epayUserCallbackExpiryParam || key == epayUserCallbackTokenParam || len(values) == 0 {
-				continue
+			if key == epayUserCallbackExpiryParam || key == epayUserCallbackTokenParam || len(values) != 1 {
+				return nil, "", "", false
+			}
+			if _, exists := params[key]; exists {
+				return nil, "", "", false
 			}
 			params[key] = values[0]
 		}

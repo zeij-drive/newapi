@@ -29,13 +29,21 @@ import type { PaymentMethod, PresetAmount, TopupInfo } from '../types'
 // ============================================================================
 
 /**
- * Check if browser is Safari
+ * Open a fresh payment browsing context during the user's click event so the
+ * browser does not block navigation after the asynchronous order request.
  */
-function isSafariBrowser(): boolean {
-  return (
-    navigator.userAgent.includes('Safari') &&
-    !navigator.userAgent.includes('Chrome')
+export function openPaymentWindow(): Window | null {
+  const paymentWindow = window.open(
+    'about:blank',
+    '_blank',
+    'popup=yes,width=560,height=760,resizable=yes,scrollbars=yes'
   )
+
+  if (paymentWindow) {
+    paymentWindow.opener = null
+  }
+
+  return paymentWindow
 }
 
 /**
@@ -43,29 +51,45 @@ function isSafariBrowser(): boolean {
  */
 export function submitPaymentForm(
   url: string,
-  params: Record<string, unknown>
+  params: Record<string, unknown>,
+  paymentWindow?: Window | null
 ): void {
-  const form = document.createElement('form')
+  const targetWindow = paymentWindow ?? window
+  const targetDocument = targetWindow.document
+  const form = targetDocument.createElement('form')
   form.action = url
   form.method = 'POST'
 
-  // Don't open in new tab for Safari
-  if (!isSafariBrowser()) {
-    form.target = '_blank'
-  }
-
   // Add form parameters
   Object.entries(params).forEach(([key, value]) => {
-    const input = document.createElement('input')
+    const input = targetDocument.createElement('input')
     input.type = 'hidden'
     input.name = key
     input.value = String(value)
     form.appendChild(input)
   })
 
-  document.body.appendChild(form)
+  targetDocument.body.appendChild(form)
   form.submit()
-  document.body.removeChild(form)
+  targetDocument.body.removeChild(form)
+}
+
+/**
+ * Read the provider's local order identifier from a successful payment reply.
+ */
+export function getPaymentOrderId(data: unknown): string | null {
+  if (!data || typeof data !== 'object') {
+    return null
+  }
+
+  const responseData = data as Record<string, unknown>
+  const orderId = [
+    responseData.out_trade_no,
+    responseData.order_id,
+    responseData.trade_no,
+  ].find((candidate) => typeof candidate === 'string' && candidate.trim())
+
+  return typeof orderId === 'string' ? orderId : null
 }
 
 /**
@@ -94,29 +118,57 @@ export function isWaffoPancakePayment(paymentType: string): boolean {
 }
 
 export interface PaymentProcessors {
-  regular: (topupAmount: number, paymentType: string, gatewayId?: string) => Promise<boolean>
-  waffo: (topupAmount: number, payMethodIndex: number) => Promise<boolean>
-  waffoPancake: (topupAmount: number) => Promise<boolean>
+  regular: (
+    topupAmount: number,
+    paymentType: string,
+    gatewayId?: string,
+    paymentWindow?: Window | null,
+    onOrderCreated?: (orderId: string) => void
+  ) => Promise<boolean>
+  waffo: (
+    topupAmount: number,
+    payMethodIndex: number,
+    paymentWindow?: Window | null,
+    onOrderCreated?: (orderId: string) => void
+  ) => Promise<boolean>
+  waffoPancake: (
+    topupAmount: number,
+    paymentWindow?: Window | null,
+    onOrderCreated?: (orderId: string) => void
+  ) => Promise<boolean>
 }
 
 export async function dispatchSelectedPayment(
   paymentMethod: PaymentMethod,
   topupAmount: number,
   waffoMethodIndex: number | null,
-  processors: PaymentProcessors
+  processors: PaymentProcessors,
+  paymentWindow?: Window | null,
+  onOrderCreated?: (orderId: string) => void
 ): Promise<boolean> {
   if (isWaffoPayment(paymentMethod.type)) {
     if (waffoMethodIndex === null) {
       return false
     }
-    return processors.waffo(topupAmount, waffoMethodIndex)
+    return processors.waffo(
+      topupAmount,
+      waffoMethodIndex,
+      paymentWindow,
+      onOrderCreated
+    )
   }
 
   if (isWaffoPancakePayment(paymentMethod.type)) {
-    return processors.waffoPancake(topupAmount)
+    return processors.waffoPancake(topupAmount, paymentWindow, onOrderCreated)
   }
 
-  return processors.regular(topupAmount, paymentMethod.type, paymentMethod.gateway_id)
+  return processors.regular(
+    topupAmount,
+    paymentMethod.type,
+    paymentMethod.gateway_id,
+    paymentWindow,
+    onOrderCreated
+  )
 }
 
 /**
