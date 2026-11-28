@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Calcium-Ion/go-epay/epay"
 	"github.com/QuantumNous/new-api/common"
@@ -37,6 +38,65 @@ func TestEpayCallbackRequiresOrderedAmountAndMerchant(t *testing.T) {
 		})
 	}
 	assert.False(t, epayCallbackMatchesOrder(client, map[string]string{"money": "12.30", "pid": "merchant"}, math.NaN()))
+}
+
+func TestEpayUserCallbackTokenBindsOrderGatewayAndExpiry(t *testing.T) {
+	previousConfigSecret, previousCryptoSecret := common.ConfigEncryptionSecret, common.CryptoSecret
+	common.ConfigEncryptionSecret = "epay-user-return-test-secret"
+	common.CryptoSecret = "fallback-secret"
+	t.Cleanup(func() {
+		common.ConfigEncryptionSecret = previousConfigSecret
+		common.CryptoSecret = previousCryptoSecret
+	})
+
+	now := time.Unix(1_800_000_000, 0)
+	callback, err := buildEpayUserCallbackURL(
+		"https://api.example.com",
+		"/api/user/epay/return",
+		"topup",
+		"USR1NO123",
+		"primary",
+		now,
+	)
+	require.NoError(t, err)
+	query := callback.Query()
+	require.NotEmpty(t, query.Get(epayUserCallbackTokenParam))
+	assert.True(t, verifyEpayUserCallback("topup", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
+	assert.False(t, verifyEpayUserCallback("topup", "USR1NO124", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
+	assert.False(t, verifyEpayUserCallback("topup", "USR1NO123", "backup", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
+	assert.False(t, verifyEpayUserCallback("subscription", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now))
+	assert.False(t, verifyEpayUserCallback("topup", "USR1NO123", "primary", query.Get(epayUserCallbackExpiryParam), query.Get(epayUserCallbackTokenParam), now.Add(epayUserCallbackTTL+time.Second)))
+}
+
+func TestParseEpayUserCallbackParamsKeepsCapabilityInQuery(t *testing.T) {
+	previousConfigSecret, previousCryptoSecret := common.ConfigEncryptionSecret, common.CryptoSecret
+	common.ConfigEncryptionSecret = "epay-user-return-parse-secret"
+	common.CryptoSecret = "fallback-secret"
+	t.Cleanup(func() {
+		common.ConfigEncryptionSecret = previousConfigSecret
+		common.CryptoSecret = previousCryptoSecret
+	})
+
+	now := time.Now()
+	callback, err := buildEpayUserCallbackURL("https://api.example.com", "/api/user/epay/return", "topup", "USR1NO123", "primary", now)
+	require.NoError(t, err)
+	form := url.Values{
+		"out_trade_no":   {"USR1NO123"},
+		"type":           {"alipay"},
+		"trade_status":   {epay.StatusTradeSuccess},
+		"callback_token": {"attacker-controlled-token"},
+	}
+	recorder := httptest.NewRecorder()
+	context, _ := gin.CreateTestContext(recorder)
+	context.Request = httptest.NewRequest(http.MethodPost, callback.String(), strings.NewReader(form.Encode()))
+	context.Request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	params, expiry, token, ok := parseEpayUserCallbackParams(context)
+	require.True(t, ok)
+	assert.Equal(t, "USR1NO123", params["out_trade_no"])
+	assert.Equal(t, "alipay", params["type"])
+	assert.NotContains(t, params, epayUserCallbackTokenParam)
+	assert.Equal(t, callback.Query().Get(epayUserCallbackExpiryParam), expiry)
+	assert.Equal(t, callback.Query().Get(epayUserCallbackTokenParam), token)
 }
 
 func TestEpaySignedUnderpaymentCannotCompleteTopupOrSubscription(t *testing.T) {
