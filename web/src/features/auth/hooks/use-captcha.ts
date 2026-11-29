@@ -2,9 +2,9 @@
 Copyright (C) 2023-2026 QuantumNous
 
 This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as
-published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version.
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -22,23 +22,16 @@ import { toast } from 'sonner'
 
 import { useStatus } from '@/hooks/use-status'
 
-/**
- * Hook for managing Turnstile verification
- */
-export function useTurnstile() {
+export function useCaptcha() {
   const { status } = useStatus()
-  const [turnstileToken, setTurnstileToken] = useState('')
-
-  const isTurnstileEnabled = !!(
-    status?.turnstile_check && status?.turnstile_site_key
+  const [captchaToken, setCaptchaToken] = useState('')
+  const captchaProvider = status?.captcha_provider ?? 'turnstile'
+  const isCaptchaEnabled = Boolean(
+    status?.captcha_enabled ?? status?.turnstile_check
   )
-  const turnstileSiteKey = status?.turnstile_site_key || ''
 
-  /**
-   * Validate if turnstile is ready when required
-   */
-  const validateTurnstile = (): boolean => {
-    if (isTurnstileEnabled && !turnstileToken) {
+  const validateCaptcha = (): boolean => {
+    if (isCaptchaEnabled && !captchaToken) {
       toast.info(
         i18next.t('Please wait a moment, human check is initializing...')
       )
@@ -48,10 +41,12 @@ export function useTurnstile() {
   }
 
   return {
-    isTurnstileEnabled,
-    turnstileSiteKey,
-    turnstileToken,
-    setTurnstileToken,
-    validateTurnstile,
+    isCaptchaEnabled,
+    captchaProvider,
+    captchaSiteKey: status?.turnstile_site_key || '',
+    captchaApiEndpoint: status?.captcha_api_endpoint || '',
+    captchaToken,
+    setCaptchaToken,
+    validateCaptcha,
   }
 }

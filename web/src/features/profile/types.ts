@@ -28,6 +28,7 @@ import type { UserPermissions } from '@/stores/auth-store'
 export interface ApiResponse<T = unknown> {
   success: boolean
   message?: string
+  code?: string
   data?: T
 }
 

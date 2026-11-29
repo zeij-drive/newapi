@@ -26,6 +26,7 @@
         "ai": "^7.0.14",
         "auto-skeleton-react": "^1.0.5",
         "axios": "^1.18.1",
+        "cap-widget": "0.1.65",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "^1.1.1",
@@ -1193,6 +1194,7 @@
 
     "chroma-js": ["chroma-js@3.2.0", "", {}, "sha512-os/OippSlX1RlWWr+QDPcGUZs0uoqr32urfxESG9U93lhUfbnlyckte84Q8P1UQY/qth983AS1JONKmLS4T0nw=="],
 
+    "cap-widget": ["cap-widget@0.1.65", "", {}, "sha512-YrRdq+dOSt3h1a/DIl11WxlDlaLD39k2YzB1Qznb/lDTtyzjuwW52kfBPXYGe2Ukjh/2/V4bns/NtU3ZdSmcuA=="],
     "class-variance-authority": ["class-variance-authority@0.7.1", "", { "dependencies": { "clsx": "^2.1.1" } }, "sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg=="],
 
     "classcat": ["classcat@5.0.5", "", {}, "sha512-JhZUT7JFcQy/EzW605k/ktHtncoo9vnyW/2GspNYwFlN1C/WmjuV/xtS04e9SOkL2sTdw0VAZ2UGCcQ9lR6p6w=="],

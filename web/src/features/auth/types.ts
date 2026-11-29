@@ -27,7 +27,7 @@ import type { LoginResult } from './secure-verification/types'
 export interface LoginPayload {
   username: string
   password: string
-  turnstile?: string
+  captchaToken?: string
   passwordEncryptionEnabled?: boolean
 }
 
@@ -42,18 +42,18 @@ export interface RegisterPayload {
   email?: string
   verification_code?: string
   aff_code?: string
-  turnstile?: string
+  captchaToken?: string
   invite_code?: string
 }
 
 export interface PasswordResetPayload {
   email: string
-  turnstile?: string
+  captchaToken?: string
 }
 
 export interface EmailVerificationPayload {
   email: string
-  turnstile?: string
+  captchaToken?: string
 }
 
 export interface BindEmailPayload {
@@ -118,6 +118,9 @@ export interface SystemStatus {
     WeChatAccountQRCodeImageURL?: string
     turnstile_check?: boolean
     turnstile_site_key?: string
+    captcha_enabled?: boolean
+    captcha_provider?: 'turnstile' | 'cap'
+    captcha_api_endpoint?: string
     email_verification?: boolean
     self_use_mode_enabled?: boolean
     display_in_currency?: boolean
@@ -167,6 +170,9 @@ export interface SystemStatus {
   WeChatAccountQRCodeImageURL?: string
   turnstile_check?: boolean
   turnstile_site_key?: string
+  captcha_enabled?: boolean
+  captcha_provider?: 'turnstile' | 'cap'
+  captcha_api_endpoint?: string
   email_verification?: boolean
   self_use_mode_enabled?: boolean
   display_in_currency?: boolean

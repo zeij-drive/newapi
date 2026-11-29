@@ -277,12 +277,34 @@ func UpdateOption(c *gin.Context) {
 			return
 		}
 	case "TurnstileCheckEnabled":
-		if option.Value == "true" && common.TurnstileSiteKey == "" {
+		if option.Value == "true" && common.CaptchaProvider == "turnstile" && (common.TurnstileSiteKey == "" || common.TurnstileSecretKey == "") {
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
-				"message": "无法启用 Turnstile 校验，请先填入 Turnstile 校验相关配置信息！",
+				"message": "无法启用 Turnstile 校验，请先填入站点密钥和密钥！",
 			})
-
+			return
+		}
+		if option.Value == "true" && common.CaptchaProvider == "cap" && (common.CapAPIEndpoint == "" || common.CapSecretKey == "") {
+			c.JSON(http.StatusOK, gin.H{
+				"success": false,
+				"message": "无法启用 Cap Verify，请先填入 API endpoint 和密钥！",
+			})
+			return
+		}
+	case "CaptchaProvider":
+		if option.Value != "turnstile" && option.Value != "cap" {
+			c.JSON(http.StatusOK, gin.H{
+				"success": false,
+				"message": "验证码提供方必须是 Turnstile 或 Cap Verify",
+			})
+			return
+		}
+		if common.TurnstileCheckEnabled && option.Value == "cap" && (common.CapAPIEndpoint == "" || common.CapSecretKey == "") {
+			c.JSON(http.StatusOK, gin.H{"success": false, "message": "请先配置 Cap API endpoint 和密钥"})
+			return
+		}
+		if common.TurnstileCheckEnabled && option.Value == "turnstile" && (common.TurnstileSiteKey == "" || common.TurnstileSecretKey == "") {
+			c.JSON(http.StatusOK, gin.H{"success": false, "message": "请先配置 Turnstile 站点密钥和密钥"})
 			return
 		}
 	case "TelegramOAuthEnabled":

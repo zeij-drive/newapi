@@ -2,8 +2,11 @@ package model
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"math"
+	"net"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -49,6 +52,7 @@ func InitOptionMap() {
 	common.OptionMap["TelegramOAuthEnabled"] = strconv.FormatBool(common.TelegramOAuthEnabled)
 	common.OptionMap["WeChatAuthEnabled"] = strconv.FormatBool(common.WeChatAuthEnabled)
 	common.OptionMap["TurnstileCheckEnabled"] = strconv.FormatBool(common.TurnstileCheckEnabled)
+	common.OptionMap["CaptchaProvider"] = common.CaptchaProvider
 	common.OptionMap["RegisterEnabled"] = strconv.FormatBool(common.RegisterEnabled)
 	common.OptionMap["RegistrationInviteRequired"] = strconv.FormatBool(common.RegistrationInviteRequired)
 	common.OptionMap["AffiliateRewardsEnabled"] = strconv.FormatBool(common.AffiliateRewardsEnabled)
@@ -145,6 +149,8 @@ func InitOptionMap() {
 	common.OptionMap["WeChatAccountQRCodeImageURL"] = ""
 	common.OptionMap["TurnstileSiteKey"] = ""
 	common.OptionMap["TurnstileSecretKey"] = ""
+	common.OptionMap["CapAPIEndpoint"] = common.CapAPIEndpoint
+	common.OptionMap["CapSecretKey"] = ""
 	common.OptionMap["QuotaForNewUser"] = strconv.Itoa(common.QuotaForNewUser)
 	common.OptionMap["AffiliateRewardPercent"] = strconv.FormatFloat(common.AffiliateRewardPercent, 'f', -1, 64)
 	common.OptionMap["QuotaForInviter"] = strconv.Itoa(common.QuotaForInviter)
@@ -227,6 +233,17 @@ func loadOptionsFromDatabase() {
 				option.Value = value
 			}
 		}
+		if option.Key == "CapSecretKey" {
+			value, err := loadCapSecretOption(option.Value)
+			if err != nil {
+				common.SysError("failed to load Cap Verify secret: " + err.Error())
+				if clearErr := updateOptionMap("CapSecretKey", ""); clearErr != nil {
+					common.SysError("failed to clear unavailable Cap Verify secret: " + clearErr.Error())
+				}
+				continue
+			}
+			option.Value = value
+		}
 		if IsPasskeyDomainOption(option.Key) {
 			passkeyOptions[option.Key] = option.Value
 			continue
@@ -271,6 +288,18 @@ func validateOptionValue(key string, value string) error {
 	if key == "MaxTokenAutoGroups" {
 		return setting.ValidateMaxTokenAutoGroups(value)
 	}
+	if key == "CaptchaProvider" && value != "turnstile" && value != "cap" {
+		return errors.New("CAPTCHA provider must be turnstile or cap")
+	}
+	if key == "CapAPIEndpoint" && value != "" {
+		endpoint, err := url.Parse(strings.TrimSpace(value))
+		if err != nil || endpoint.Host == "" || endpoint.User != nil || endpoint.RawQuery != "" || endpoint.Fragment != "" || strings.Trim(endpoint.Path, "/") == "" {
+			return errors.New("Cap API endpoint must include a site key path and cannot contain credentials, query, or fragment")
+		}
+		if endpoint.Scheme != "https" && !(endpoint.Scheme == "http" && (endpoint.Hostname() == "localhost" || net.ParseIP(endpoint.Hostname()) != nil && net.ParseIP(endpoint.Hostname()).IsLoopback())) {
+			return errors.New("Cap API endpoint must use HTTPS, except for loopback development")
+		}
+	}
 	if key == "GroupGroupRatio" {
 		return ratio_setting.CheckGroupGroupRatio(value)
 	}
@@ -278,6 +307,25 @@ func validateOptionValue(key string, value string) error {
 		return ratio_setting.CheckGroupGroupRatioAdjustment(value)
 	}
 	return nil
+}
+
+func loadCapSecretOption(storedValue string) (string, error) {
+	if storedValue == "" {
+		return "", nil
+	}
+	if strings.HasPrefix(storedValue, "v1.") || strings.HasPrefix(storedValue, "v2.") {
+		return common.DecryptWithCryptoSecret(storedValue)
+	}
+	// Cap Verify was introduced after database-scoped config encryption. Migrate
+	// any pre-encryption value once, while still accepting the current secret.
+	encrypted, err := common.EncryptWithCryptoSecret(storedValue)
+	if err != nil {
+		return "", err
+	}
+	if err := DB.Model(&Option{}).Where(&Option{Key: "CapSecretKey"}).Update("value", encrypted).Error; err != nil {
+		return "", errors.New("persist encrypted Cap Verify secret failed")
+	}
+	return storedValue, nil
 }
 
 func parseAffiliateRewardPercent(value string) (float64, error) {
@@ -302,17 +350,29 @@ func UpdateOption(key string, value string) error {
 	if err := validateOptionValue(key, value); err != nil {
 		return err
 	}
+	storedValue := value
+	if key == "CapSecretKey" && value != "" {
+		encrypted, err := common.EncryptWithCryptoSecret(value)
+		if err != nil {
+			return err
+		}
+		storedValue = encrypted
+	}
 	// Save to database first
 	option := Option{
 		Key: key,
 	}
 	// https://gorm.io/docs/update.html#Save-All-Fields
-	DB.FirstOrCreate(&option, Option{Key: key})
-	option.Value = value
+	if err := DB.FirstOrCreate(&option, Option{Key: key}).Error; err != nil {
+		return fmt.Errorf("load option %q before update: %w", key, err)
+	}
+	option.Value = storedValue
 	// Save is a combination function.
 	// If save value does not contain primary key, it will execute Create,
 	// otherwise it will execute Update (with all fields).
-	DB.Save(&option)
+	if err := DB.Save(&option).Error; err != nil {
+		return fmt.Errorf("save option %q: %w", key, err)
+	}
 	// Update OptionMap
 	if err := updateOptionMap(key, value); err != nil {
 		return err
@@ -335,9 +395,18 @@ func UpdateOptionsBulk(values map[string]string) error {
 			return err
 		}
 	}
+	storedValues := make(map[string]string, len(values))
 	for key, value := range values {
 		if err := validateOptionValue(key, value); err != nil {
 			return err
+		}
+		storedValues[key] = value
+		if key == "CapSecretKey" && value != "" {
+			encrypted, err := common.EncryptWithCryptoSecret(value)
+			if err != nil {
+				return err
+			}
+			storedValues[key] = encrypted
 		}
 	}
 	var policySnapshot *RequestPolicySnapshot
@@ -361,7 +430,7 @@ func UpdateOptionsBulk(values map[string]string) error {
 	}
 
 	err := DB.Transaction(func(tx *gorm.DB) error {
-		for k, v := range values {
+		for k, v := range storedValues {
 			option := Option{Key: k}
 			if err := tx.FirstOrCreate(&option, Option{Key: k}).Error; err != nil {
 				return err
@@ -670,6 +739,12 @@ func updateOptionMap(key string, value string) (err error) {
 		common.TurnstileSiteKey = value
 	case "TurnstileSecretKey":
 		common.TurnstileSecretKey = value
+	case "CaptchaProvider":
+		common.CaptchaProvider = value
+	case "CapAPIEndpoint":
+		common.CapAPIEndpoint = value
+	case "CapSecretKey":
+		common.CapSecretKey = value
 	case "QuotaForNewUser":
 		common.QuotaForNewUser, _ = strconv.Atoi(value)
 	case "AffiliateRewardPercent":

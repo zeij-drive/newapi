@@ -68,6 +68,7 @@ var LinuxDOOAuthEnabled = false
 var WeChatAuthEnabled = false
 var TelegramOAuthEnabled = false
 var TurnstileCheckEnabled = false
+var CaptchaProvider = "turnstile"
 var RegisterEnabled = true
 var RegistrationInviteRequired = false
 
@@ -124,6 +125,8 @@ var WeChatAccountQRCodeImageURL = ""
 
 var TurnstileSiteKey = ""
 var TurnstileSecretKey = ""
+var CapAPIEndpoint = ""
+var CapSecretKey = ""
 
 var TelegramBotToken = ""
 var TelegramBotName = ""

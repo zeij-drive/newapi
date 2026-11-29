@@ -113,6 +113,9 @@ const AUTH_SECTIONS = [
           TurnstileCheckEnabled: settings.TurnstileCheckEnabled,
           TurnstileSiteKey: settings.TurnstileSiteKey,
           TurnstileSecretKey: settings.TurnstileSecretKey,
+          CaptchaProvider: settings.CaptchaProvider,
+          CapAPIEndpoint: settings.CapAPIEndpoint,
+          CapSecretKey: settings.CapSecretKey,
         }}
       />
     ),

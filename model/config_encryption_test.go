@@ -56,7 +56,7 @@ func TestEpayConfigEncryptionDatabaseMatrix(t *testing.T) {
 			require.NoError(t, err)
 			sqlDB, err := db.DB()
 			require.NoError(t, err)
-			oldDB, oldSecret, oldCrypto, oldOptions := DB, common.ConfigEncryptionSecret, common.CryptoSecret, common.OptionMap
+			oldDB, oldSecret, oldCrypto, oldOptions, oldCapSecret := DB, common.ConfigEncryptionSecret, common.CryptoSecret, common.OptionMap, common.CapSecretKey
 			oldDatabaseType := common.MainDatabaseType()
 			oldGateways := operation_setting.GetEpayGateways()
 			DB, common.OptionMap = db, map[string]string{}
@@ -64,7 +64,7 @@ func TestEpayConfigEncryptionDatabaseMatrix(t *testing.T) {
 			t.Cleanup(func() {
 				require.NoError(t, db.Migrator().DropTable(&Option{}))
 				require.NoError(t, sqlDB.Close())
-				DB, common.ConfigEncryptionSecret, common.CryptoSecret, common.OptionMap = oldDB, oldSecret, oldCrypto, oldOptions
+				DB, common.ConfigEncryptionSecret, common.CryptoSecret, common.OptionMap, common.CapSecretKey = oldDB, oldSecret, oldCrypto, oldOptions, oldCapSecret
 				common.SetMainDatabaseType(oldDatabaseType)
 				operation_setting.SetEpayGateways(oldGateways)
 			})
@@ -88,11 +88,25 @@ func TestEpayConfigEncryptionDatabaseMatrix(t *testing.T) {
 			assert.NotContains(t, encoded, "merchant-secret")
 			assert.Contains(t, encoded, "v2.")
 
+			// CAPTCHA secrets use the same persisted configuration encryption and
+			// can be loaded after restart without exposing plaintext in storage.
+			common.OptionMap = map[string]string{}
+			require.NoError(t, UpdateOption("CapSecretKey", "cap-site-secret"))
+			var capOption Option
+			require.NoError(t, db.Where(&Option{Key: "CapSecretKey"}).First(&capOption).Error)
+			assert.NotContains(t, capOption.Value, "cap-site-secret")
+			assert.Contains(t, capOption.Value, "v2.")
+			decryptedCapSecret, err := common.DecryptWithCryptoSecret(capOption.Value)
+			require.NoError(t, err)
+			assert.Equal(t, "cap-site-secret", decryptedCapSecret)
 			// A restarted replica has new process secrets but the same database.
 			common.ConfigEncryptionSecret, common.CryptoSecret = "", "new-process-secret"
 			require.NoError(t, db.AutoMigrate(&Option{}))
 			require.NoError(t, InitConfigEncryption())
 			assert.Equal(t, persistedSecret, common.ConfigEncryptionSecret)
+			loadedCapSecret, err := loadCapSecretOption(capOption.Value)
+			require.NoError(t, err)
+			assert.Equal(t, "cap-site-secret", loadedCapSecret)
 			parsed, err := operation_setting.ParseEpayGateways(encoded)
 			require.NoError(t, err)
 			assert.Equal(t, "merchant-secret", parsed[0].Key)
@@ -160,4 +174,32 @@ func TestEpayConfigEncryptionDatabaseMatrix(t *testing.T) {
 			assert.Equal(t, "invalid", stored.Value)
 		})
 	}
+}
+
+func TestUpdateOptionDoesNotPublishCapSecretWhenPersistenceFails(t *testing.T) {
+	db, err := gorm.Open(sqlite.Open(filepath.Join(t.TempDir(), "missing_option_table.db")), &gorm.Config{})
+	require.NoError(t, err)
+	sqlDB, err := db.DB()
+	require.NoError(t, err)
+	defer func() { require.NoError(t, sqlDB.Close()) }()
+
+	oldDB := DB
+	oldSecret := common.ConfigEncryptionSecret
+	oldCapSecret := common.CapSecretKey
+	oldOptions := common.OptionMap
+	DB = db
+	common.ConfigEncryptionSecret = "test-encryption-secret"
+	common.CapSecretKey = "previous-cap-secret"
+	common.OptionMap = map[string]string{}
+	t.Cleanup(func() {
+		DB = oldDB
+		common.ConfigEncryptionSecret = oldSecret
+		common.CapSecretKey = oldCapSecret
+		common.OptionMap = oldOptions
+	})
+
+	err = UpdateOption("CapSecretKey", "new-cap-secret")
+	require.Error(t, err)
+	assert.Equal(t, "previous-cap-secret", common.CapSecretKey)
+	assert.NotContains(t, common.OptionMap, "CapSecretKey")
 }

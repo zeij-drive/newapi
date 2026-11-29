@@ -23,7 +23,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { api, type RefreshOutcome } from '@/lib/api'
 import type { AuthBundle } from '@/stores/auth-store'
 
-import { executeLogout } from './api'
+import { executeLogout, login, register } from './api'
 import { useOAuthLogin } from './hooks/use-oauth-login'
 import { consumeOAuthLoginRedirect } from './lib/oauth-callback-mode'
 
@@ -112,6 +112,46 @@ function mismatchError() {
     },
   }
 }
+
+describe('CAPTCHA token transport', () => {
+  test('sends the login proof in a header and keeps it out of the URL', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({
+      data: { success: true, message: '' },
+    })
+
+    await login({
+      username: 'example-user',
+      password: 'password',
+      captchaToken: 'single-use-proof',
+    })
+
+    expect(post).toHaveBeenCalledWith(
+      '/api/user/login',
+      { username: 'example-user', password: 'password' },
+      expect.objectContaining({
+        headers: { 'X-Captcha-Token': 'single-use-proof' },
+      })
+    )
+  })
+
+  test('sends the registration proof in a header without adding it to the payload', async () => {
+    const post = vi.spyOn(api, 'post').mockResolvedValue({
+      data: { success: true, message: '' },
+    })
+
+    await register({
+      username: 'example-user',
+      password: 'password',
+      captchaToken: 'single-use-proof',
+    })
+
+    expect(post).toHaveBeenCalledWith(
+      '/api/user/register',
+      { username: 'example-user', password: 'password' },
+      { headers: { 'X-Captcha-Token': 'single-use-proof' } }
+    )
+  })
+})
 
 describe('logout coordination', () => {
   test('returns an unsuccessful response without pretending to sign out', async () => {

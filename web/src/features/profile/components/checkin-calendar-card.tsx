@@ -25,6 +25,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import { Captcha, type CaptchaProvider } from '@/components/captcha'
 import { Dialog } from '@/components/dialog'
 import {
   CaretDownIcon as ChevronDown,
@@ -32,7 +33,6 @@ import {
   CaretRightIcon as ChevronRight,
   CaretUpIcon as ChevronUp,
 } from '@/components/glyph-icons'
-import { Turnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
@@ -54,14 +54,18 @@ import type { CheckinRecord } from '../types'
 
 interface CheckinCalendarCardProps {
   checkinEnabled: boolean
-  turnstileEnabled: boolean
-  turnstileSiteKey: string
+  captchaEnabled: boolean
+  captchaProvider: CaptchaProvider
+  captchaSiteKey: string
+  captchaApiEndpoint: string
 }
 
 export function CheckinCalendarCard({
   checkinEnabled,
-  turnstileEnabled,
-  turnstileSiteKey,
+  captchaEnabled,
+  captchaProvider,
+  captchaSiteKey,
+  captchaApiEndpoint,
 }: CheckinCalendarCardProps) {
   const { t } = useTranslation()
   const [currentMonth, setCurrentMonth] = useState(() => {
@@ -133,17 +137,17 @@ export function CheckinCalendarCard({
     setInitialLoaded(true)
   }, [checkinData, checkedToday, initialLoaded, isLoading])
 
-  const shouldTriggerTurnstile = useCallback(
-    (message?: string) => {
-      if (!turnstileEnabled) return false
-      if (typeof message !== 'string') return true
-      return message.includes('Turnstile')
-    },
-    [turnstileEnabled]
+  const shouldTriggerCaptcha = useCallback(
+    (code?: string) =>
+      captchaEnabled &&
+      (code === 'CAPTCHA_TOKEN_REQUIRED' ||
+        code === 'CAPTCHA_VERIFICATION_FAILED'),
+    [captchaEnabled]
   )
 
   const doCheckin = useCallback(
     async (token?: string) => {
+      if (token) setTurnstileWidgetKey((key) => key + 1)
       setCheckinLoading(true)
       try {
         const res = await performCheckin(token)
@@ -154,16 +158,17 @@ export function CheckinCalendarCard({
           refetch()
           setTurnstileModalVisible(false)
         } else {
-          if (!token && shouldTriggerTurnstile(res.message)) {
-            if (!turnstileSiteKey) {
-              toast.error(t('Turnstile is enabled but site key is empty.'))
+          if (!token && shouldTriggerCaptcha(res.code)) {
+            const hasWidgetConfig =
+              captchaProvider === 'cap' ? captchaApiEndpoint : captchaSiteKey
+            if (!hasWidgetConfig) {
+              toast.error(
+                t('CAPTCHA verification is enabled but is not configured.')
+              )
               return
             }
             setTurnstileModalVisible(true)
             return
-          }
-          if (token && shouldTriggerTurnstile(res.message)) {
-            setTurnstileWidgetKey((v) => v + 1)
           }
           handleServerError(res, t('Check-in failed'))
         }
@@ -173,7 +178,14 @@ export function CheckinCalendarCard({
         setCheckinLoading(false)
       }
     },
-    [refetch, shouldTriggerTurnstile, t, turnstileSiteKey]
+    [
+      captchaApiEndpoint,
+      captchaProvider,
+      captchaSiteKey,
+      refetch,
+      shouldTriggerCaptcha,
+      t,
+    ]
   )
 
   const handlePrevMonth = () => {
@@ -272,9 +284,11 @@ export function CheckinCalendarCard({
           {t('Please complete the security check to continue.')}
         </div>
         <div className='flex justify-center py-4'>
-          <Turnstile
+          <Captcha
             key={turnstileWidgetKey}
-            siteKey={turnstileSiteKey}
+            provider={captchaProvider}
+            siteKey={captchaSiteKey}
+            apiEndpoint={captchaApiEndpoint}
             onVerify={(token) => {
               doCheckin(token)
             }}

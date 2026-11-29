@@ -32,6 +32,13 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 
 import {
@@ -47,6 +54,9 @@ const botProtectionSchema = z.object({
   TurnstileCheckEnabled: z.boolean(),
   TurnstileSiteKey: z.string().optional(),
   TurnstileSecretKey: z.string().optional(),
+  CaptchaProvider: z.enum(['turnstile', 'cap']),
+  CapAPIEndpoint: z.string().optional(),
+  CapSecretKey: z.string().optional(),
 })
 
 type BotProtectionFormValues = z.infer<typeof botProtectionSchema>
@@ -71,10 +81,22 @@ export function BotProtectionSection({
   }, [defaultValues, form])
 
   const onSubmit = async (data: BotProtectionFormValues) => {
-    const updates = Object.entries(data).filter(
-      ([key, value]) =>
-        value !== defaultValues[key as keyof BotProtectionFormValues]
-    )
+    const updates = Object.entries(data)
+      .filter(
+        ([key, value]) =>
+          value !== defaultValues[key as keyof BotProtectionFormValues]
+      )
+      .sort(([left], [right]) => {
+        const saveOrder = [
+          'TurnstileSiteKey',
+          'TurnstileSecretKey',
+          'CapAPIEndpoint',
+          'CapSecretKey',
+          'CaptchaProvider',
+          'TurnstileCheckEnabled',
+        ]
+        return saveOrder.indexOf(left) - saveOrder.indexOf(right)
+      })
 
     for (const [key, value] of updates) {
       await updateOption.mutateAsync({ key, value: value ?? '' })
@@ -95,10 +117,10 @@ export function BotProtectionSection({
             render={({ field }) => (
               <SettingsSwitchItem>
                 <SettingsSwitchContent>
-                  <FormLabel>{t('Enable Turnstile')}</FormLabel>
+                  <FormLabel>{t('Enable CAPTCHA verification')}</FormLabel>
                   <FormDescription>
                     {t(
-                      'Protect login and registration with Cloudflare Turnstile'
+                      'Protect login, registration, email verification, password reset, and check-in with CAPTCHA verification.'
                     )}
                   </FormDescription>
                 </SettingsSwitchContent>
@@ -109,6 +131,37 @@ export function BotProtectionSection({
                   />
                 </FormControl>
               </SettingsSwitchItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='CaptchaProvider'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('CAPTCHA provider')}</FormLabel>
+                <Select
+                  items={[
+                    { value: 'turnstile', label: 'Cloudflare Turnstile' },
+                    { value: 'cap', label: 'Cap Verify' },
+                  ]}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                >
+                  <FormControl>
+                    <SelectTrigger className='w-full'>
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value='turnstile'>
+                      Cloudflare Turnstile
+                    </SelectItem>
+                    <SelectItem value='cap'>Cap Verify</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
             )}
           />
 
@@ -144,6 +197,53 @@ export function BotProtectionSection({
                     {...field}
                   />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='CapAPIEndpoint'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('Cap API endpoint')}</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder='https://cap.example.com/site-key/'
+                    autoComplete='url'
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t(
+                    'Use the public Cap endpoint for this site key, including its site-key path.'
+                  )}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='CapSecretKey'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('Cap secret key')}</FormLabel>
+                <FormControl>
+                  <Input
+                    type='password'
+                    placeholder={t('Enter the Cap site secret')}
+                    autoComplete='new-password'
+                    {...field}
+                  />
+                </FormControl>
+                <FormDescription>
+                  {t(
+                    'The secret is encrypted before it is stored and is never returned by settings APIs.'
+                  )}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

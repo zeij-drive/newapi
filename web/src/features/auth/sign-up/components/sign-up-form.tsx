@@ -17,16 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
-import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { z } from 'zod'
 
+import { Captcha } from '@/components/captcha'
 import { Dialog } from '@/components/dialog'
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { PasswordInput } from '@/components/password-input'
-import { Turnstile } from '@/components/turnstile'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -43,8 +43,8 @@ import { LegalConsent } from '@/features/auth/components/legal-consent'
 import { OAuthProviders } from '@/features/auth/components/oauth-providers'
 import { registerFormSchema } from '@/features/auth/constants'
 import { useAuthRedirect } from '@/features/auth/hooks/use-auth-redirect'
+import { useCaptcha } from '@/features/auth/hooks/use-captcha'
 import { useEmailVerification } from '@/features/auth/hooks/use-email-verification'
-import { useTurnstile } from '@/features/auth/hooks/use-turnstile'
 import {
   getAffiliateCode,
   saveAffiliateCode,
@@ -66,17 +66,19 @@ export function SignUpForm({
   const [wechatCode, setWeChatCode] = useState('')
   const [isWeChatDialogOpen, setIsWeChatDialogOpen] = useState(false)
   const [isWeChatSubmitting, setIsWeChatSubmitting] = useState(false)
-  const [turnstileWidgetKey, setTurnstileWidgetKey] = useState(0)
+  const [captchaWidgetKey, setCaptchaWidgetKey] = useState(0)
   const legalConsentErrorMessage = t('Please agree to the legal terms first')
 
   const { status } = useStatus()
   const {
-    isTurnstileEnabled,
-    turnstileSiteKey,
-    turnstileToken,
-    setTurnstileToken,
-    validateTurnstile,
-  } = useTurnstile()
+    isCaptchaEnabled,
+    captchaProvider,
+    captchaSiteKey,
+    captchaApiEndpoint,
+    captchaToken,
+    setCaptchaToken,
+    validateCaptcha,
+  } = useCaptcha()
   const { redirectToLogin, handleLoginResult } = useAuthRedirect()
   const {
     isSending: isSendingCode,
@@ -84,8 +86,12 @@ export function SignUpForm({
     isActive,
     sendCode,
   } = useEmailVerification({
-    turnstileToken,
-    validateTurnstile,
+    captchaToken,
+    validateCaptcha,
+    onCaptchaConsumed: () => {
+      setCaptchaToken('')
+      setCaptchaWidgetKey((current) => current + 1)
+    },
   })
 
   const form = useForm<z.infer<typeof registerFormSchema>>({
@@ -112,9 +118,9 @@ export function SignUpForm({
   const hasWeChatLogin = Boolean(status?.wechat_login)
   const registrationInviteRequired = Boolean(
     status?.registration_invite_required ??
-      status?.data?.registration_invite_required
+    status?.data?.registration_invite_required
   )
-  const turnstileReady = !isTurnstileEnabled || Boolean(turnstileToken)
+  const captchaReady = !isCaptchaEnabled || Boolean(captchaToken)
 
   const wechatQrCodeUrl = useMemo(() => {
     return (
@@ -163,7 +169,13 @@ export function SignUpForm({
       }
     }
 
-    if (!validateTurnstile()) return
+    if (!validateCaptcha()) return
+
+    const submittedCaptchaToken = captchaToken
+    if (isCaptchaEnabled) {
+      setCaptchaToken('')
+      setCaptchaWidgetKey((current) => current + 1)
+    }
 
     setIsLoading(true)
     try {
@@ -174,7 +186,7 @@ export function SignUpForm({
         verification_code: verificationCode || undefined,
         invite_code: data.inviteCode?.trim() || undefined,
         aff_code: getAffiliateCode(),
-        turnstile: turnstileToken,
+        captchaToken: submittedCaptchaToken,
       })
 
       if (res?.success) {
@@ -193,10 +205,7 @@ export function SignUpForm({
   }
 
   async function handleSendVerificationCode() {
-    if (await sendCode(emailValue || '')) {
-      setTurnstileToken('')
-      setTurnstileWidgetKey((current) => current + 1)
-    }
+    await sendCode(emailValue || '')
   }
 
   const handleOpenWeChatDialog = () => {
@@ -350,7 +359,7 @@ export function SignUpForm({
                   isSendingCode ||
                   isActive ||
                   !emailValue ||
-                  !turnstileReady
+                  !captchaReady
                 }
                 onClick={handleSendVerificationCode}
               >
@@ -380,13 +389,15 @@ export function SignUpForm({
           />
         )}
 
-        {/* Turnstile */}
-        {isTurnstileEnabled && (
+        {/* CAPTCHA */}
+        {isCaptchaEnabled && (
           <div className='mt-2'>
-            <Turnstile
-              key={turnstileWidgetKey}
-              siteKey={turnstileSiteKey}
-              onVerify={setTurnstileToken}
+            <Captcha
+              key={captchaWidgetKey}
+              provider={captchaProvider}
+              siteKey={captchaSiteKey}
+              apiEndpoint={captchaApiEndpoint}
+              onVerify={setCaptchaToken}
             />
           </div>
         )}
@@ -405,7 +416,7 @@ export function SignUpForm({
           disabled={
             isLoading ||
             (requiresLegalConsent && !agreedToLegal) ||
-            !turnstileReady
+            !captchaReady
           }
         >
           {isLoading ? <Loader2 className='h-4 w-4 animate-spin' /> : null}
