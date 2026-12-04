@@ -1,0 +1,14 @@
+[data-ui-preview] .ui-preview-chart {
+  min-height: 12rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-preview] *,
+  [data-ui-preview] *::before,
+  [data-ui-preview] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
