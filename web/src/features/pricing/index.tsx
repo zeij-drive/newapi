@@ -157,8 +157,12 @@ export function Pricing() {
         <div
           className={cn(
             'mx-auto w-full max-w-[1800px] px-3 pb-8 sm:px-6 sm:pb-10 xl:px-8',
+            isConsolePageShell && 'min-h-0 flex-1 overflow-y-auto',
             isConsolePageShell ? 'pt-4 sm:pt-5' : 'pt-16 sm:pt-20'
           )}
+          role={isConsolePageShell ? 'region' : undefined}
+          aria-label={isConsolePageShell ? t('Model Square') : undefined}
+          data-scroll-behavior={isConsolePageShell ? 'scrollable' : undefined}
         >
           <LoadingSkeleton viewMode={viewMode} />
         </div>
@@ -168,7 +172,15 @@ export function Pricing() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div className='relative'>
+      <div
+        className={cn(
+          'relative',
+          isConsolePageShell && 'min-h-0 flex-1 overflow-y-auto'
+        )}
+        role={isConsolePageShell ? 'region' : undefined}
+        aria-label={isConsolePageShell ? t('Model Square') : undefined}
+        data-scroll-behavior={isConsolePageShell ? 'scrollable' : undefined}
+      >
         <PageTransition
           className={cn(
             'relative mx-auto w-full max-w-[1800px] px-3 pb-8 sm:px-6 sm:pb-10 xl:px-8',
@@ -228,7 +240,10 @@ export function Pricing() {
               models={models || []}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={clearFilters}
-              className='hover-scrollbar sticky top-20 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block'
+              className={cn(
+                'hover-scrollbar sticky hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto xl:block',
+                isConsolePageShell ? 'top-4' : 'top-20'
+              )}
             />
 
             <main className='min-w-0 space-y-4'>
