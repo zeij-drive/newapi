@@ -11,7 +11,7 @@ import (
 )
 
 var StartTime = time.Now().Unix() // unit: second
-var Version = "v1.0.0"            // fallback product version; builds inject the repository VERSION value
+var Version = "v1.0.1"            // fallback product version; builds inject the repository VERSION value
 var SystemName = "New API"
 var Footer = ""
 var Logo = ""
