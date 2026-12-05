@@ -163,7 +163,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 /* Console shell finish for the shared sidebar and content surface. */
 [data-slot='sidebar-wrapper'] [data-slot='sidebar-inner'] {
-  background: color-mix(in oklch, var(--sidebar) 94%, var(--primary) 6%);
+  background: var(--sidebar);
   transition: background-color 240ms ease;
 }
 
@@ -179,7 +179,7 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 [data-slot='sidebar-wrapper'] [data-slot='sidebar-inset'] {
-  background: color-mix(in oklch, var(--background) 97%, var(--primary) 3%);
+  background: var(--card);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -229,13 +229,6 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* Translucent desktop sidebar so the backdrop reads through the chrome. */
-[data-slot='sidebar-inner'] {
-  background: color-mix(in oklch, var(--sidebar) 78%, transparent);
-  backdrop-filter: blur(14px) saturate(120%);
-  -webkit-backdrop-filter: blur(14px) saturate(120%);
-}
-
 /* ── 3. Ink-drop ripple ──────────────────────────────────────────────── */
 .ink-ripple-host {
   position: relative;
@@ -281,13 +274,13 @@ For commercial licensing, please contact support@quantumnous.com
 @media (prefers-reduced-motion: no-preference) {
   /* Zero-specificity so any component utility still wins. */
   :where(
-      button,
-      [role='button'],
-      [role='tab'],
-      [role='menuitem'],
-      [role='option'],
-      a[data-slot='button']
-    ):not(:disabled):not([aria-disabled='true']) {
+    button,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option'],
+    a[data-slot='button']
+  ):not(:disabled):not([aria-disabled='true']) {
     transition-property:
       color, background-color, border-color, box-shadow, opacity, translate,
       scale, rotate;
@@ -296,9 +289,9 @@ For commercial licensing, please contact support@quantumnous.com
   }
 
   /* Tactile press — native buttons that don't use <Button /> included. */
-  :where(button, [role='button'], a[data-slot='button']):not(
-      :disabled
-    ):not([aria-disabled='true']):not([aria-haspopup]):active {
+  :where(button, [role='button'], a[data-slot='button']):not(:disabled):not(
+    [aria-disabled='true']
+  ):not([aria-haspopup]):active {
     scale: 0.97;
   }
 

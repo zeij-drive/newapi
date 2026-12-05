@@ -61,8 +61,8 @@ export function PaperListItem(props: PaperListItemProps) {
     <>
       {props.leading ??
         (Icon && (
-          <span className='bg-muted text-foreground/80 group-hover/row:bg-accent group-hover/row:text-primary flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-300'>
-            <Icon className='size-[18px]' aria-hidden='true' />
+          <span className='text-muted-foreground group-hover/row:text-foreground flex size-4 shrink-0 items-center justify-center transition-colors duration-200'>
+            <Icon className='size-4' aria-hidden='true' />
           </span>
         ))}
       <span className='flex min-w-0 flex-1 flex-col gap-0.5'>

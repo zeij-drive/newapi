@@ -35,19 +35,24 @@ type AuthenticatedLayoutProps = {
 export function AuthenticatedLayout(props: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
 
-  // Editorial shell: the sidebar runs the full height on the left and owns
-  // branding + navigation; the header sits only above the page column.
+  // Keep the workspace on a neutral frame while each page sits on an
+  // inset surface. The shell owns the only page-level scroll boundary.
   return (
     <LayoutProvider>
       <SearchProvider>
         <SystemAnnouncementPrompt />
-        <SidebarProvider defaultOpen={defaultOpen}>
+        <SidebarProvider
+          defaultOpen={defaultOpen}
+          className='bg-sidebar h-svh min-h-0 overflow-hidden'
+        >
           <SkipToMain />
           <AppSidebar />
           <SidebarInset
+            id='main-content'
+            tabIndex={-1}
             className={cn(
               '@container/content',
-              'h-svh min-h-0 overflow-hidden',
+              'h-svh min-h-0 overflow-hidden bg-card',
               'peer-data-[variant=inset]:h-[calc(100svh-(var(--spacing)*4))]'
             )}
           >

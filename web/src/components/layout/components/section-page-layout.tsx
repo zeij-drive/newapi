@@ -19,13 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import {
   Children,
   isValidElement,
+  useId,
   useState,
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { useTranslation } from 'react-i18next'
-
-import { toIntlLocale } from '@/i18n/languages'
 
 import { Main } from './main'
 import { PageFooterProvider } from './page-footer'
@@ -64,6 +62,7 @@ export type SectionPageLayoutProps = {
 }
 
 export function SectionPageLayout(props: SectionPageLayoutProps) {
+  const pageTitleId = useId()
   const [footerContainer, setFooterContainer] = useState<HTMLDivElement | null>(
     null
   )
@@ -92,11 +91,14 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   return (
     <PageFooterProvider container={footerContainer}>
       <Main>
-        <header className='shrink-0 px-3 pt-4 sm:px-6 sm:pt-6'>
+        <header
+          aria-labelledby={pageTitleId}
+          className='shrink-0 px-4 pt-5 sm:px-6 sm:pt-6'
+        >
           {breadcrumb != null && (
             <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
           )}
-          <div className='border-border/80 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b pb-3 sm:pb-4'>
+          <div className='border-border/70 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b pb-4 sm:pb-5'>
             <div
               className={
                 props.stackActionsOnMobile
@@ -104,16 +106,14 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
                   : 'min-w-0 flex-1'
               }
             >
-              <Dateline />
-              <h2 className='font-heading truncate text-xl font-bold tracking-tight sm:text-[1.75rem] sm:leading-tight'>
+              <h1
+                className='truncate font-sans text-xl font-semibold tracking-tight sm:text-2xl'
+                id={pageTitleId}
+              >
                 {title}
-              </h2>
-              <span
-                aria-hidden
-                className='paper-title-rule bg-primary mt-2 block h-0.5 w-10 rounded-full'
-              />
+              </h1>
               {description != null && (
-                <p className='text-muted-foreground mt-2 max-w-2xl text-sm'>
+                <p className='text-muted-foreground mt-1.5 max-w-3xl text-sm'>
                   {description}
                 </p>
               )}
@@ -127,10 +127,13 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
         </header>
 
         <div
+          role='region'
+          aria-labelledby={pageTitleId}
+          data-scroll-behavior={props.fixedContent ? 'contained' : 'scrollable'}
           className={
             props.fixedContent
-              ? 'min-h-0 flex-1 overflow-hidden px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5'
-              : 'min-h-0 flex-1 overflow-auto px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5'
+              ? 'min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-6'
+              : 'min-h-0 flex-1 overflow-auto px-4 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-6'
           }
         >
           {content}
@@ -138,7 +141,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
         <div
           ref={setFooterContainer}
-          className='bg-background/70 shrink-0 border-t border-dashed px-3 py-2.5 backdrop-blur-sm empty:hidden sm:px-6 sm:py-3'
+          className='border-border bg-card shrink-0 border-t px-4 py-3 empty:hidden sm:px-6'
         />
       </Main>
     </PageFooterProvider>
@@ -150,17 +153,3 @@ SectionPageLayout.Actions = SectionPageLayoutActions
 SectionPageLayout.Content = SectionPageLayoutContent
 SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb
 SectionPageLayout.Description = SectionPageLayoutDescription
-
-/** Newspaper-style dateline above page titles (e.g. 2026年11月15日 星期日). */
-function Dateline() {
-  const { i18n } = useTranslation()
-  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
-  const label = new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(
-    new Date()
-  )
-  return (
-    <p className='text-primary mb-1 text-[11px] font-medium tracking-[0.22em] uppercase'>
-      {label}
-    </p>
-  )
-}

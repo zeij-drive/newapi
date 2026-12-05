@@ -16,8 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQuery } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
 import {
   BookOpenIcon as BookOpen,
   CopyIcon as Copy,
@@ -31,16 +29,18 @@ import {
   TimerIcon as Timer,
   type Icon as LucideIcon,
 } from '@phosphor-icons/react'
-import {
-  CheckIcon as Check,
-  CaretDownIcon as ChevronDown,
-  CaretUpIcon as ChevronUp,
-} from '@/components/glyph-icons'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
+import {
+  CheckIcon as Check,
+  CaretDownIcon as ChevronDown,
+  CaretUpIcon as ChevronUp,
+} from '@/components/glyph-icons'
 import { SectionPageLayout } from '@/components/layout'
 import {
   CardStaggerContainer,
@@ -48,7 +48,6 @@ import {
 } from '@/components/page-transition'
 import { PaperList, PaperListItem, PaperSection } from '@/components/paper'
 import { Button } from '@/components/ui/button'
-import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { fetchTokenKey, getApiKeys } from '@/features/keys/api'
 import type { ApiKey } from '@/features/keys/types'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
@@ -69,6 +68,7 @@ import { ApiInfoPanel } from './api-info-panel'
 import { FAQPanel } from './faq-panel'
 import { PerformanceHealthPanel } from './performance-health-panel'
 import { SummaryCards } from './summary-cards'
+import { TokenUsageCard } from './token-usage-card'
 import { UptimePanel } from './uptime-panel'
 
 const SETUP_GUIDE_VISIBILITY_STORAGE_KEY =
@@ -111,7 +111,6 @@ interface HeroSignal {
   label: string
   value: string
   icon: LucideIcon
-  tone: IconBadgeTone
 }
 
 function getSavedSetupGuideExpanded(): boolean | null {
@@ -266,22 +265,14 @@ function RequestPreview(props: {
       initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.98 }}
       animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
       transition={MOTION_TRANSITION.slow}
-      className='bg-card shadow-paper relative overflow-hidden rounded-xl border p-3'
+      className='bg-card relative overflow-hidden rounded-lg border p-3 shadow-none'
     >
-      {!shouldReduceMotion && (
-        <motion.div
-          className='via-primary/60 pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent to-transparent'
-          animate={{ x: ['-100%', '100%'] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-          aria-hidden='true'
-        />
-      )}
-
       <div className='flex items-center justify-between gap-3 border-b pb-3'>
         <div className='flex min-w-0 items-center gap-2'>
-          <IconBadge tone='info'>
-            <TerminalSquare />
-          </IconBadge>
+          <TerminalSquare
+            aria-hidden='true'
+            className='text-muted-foreground size-4 shrink-0'
+          />
           <div className='min-w-0'>
             <div className='truncate text-sm font-medium'>
               {t('First API request')}
@@ -312,12 +303,7 @@ function RequestPreview(props: {
         )}
       </div>
 
-      <div className='bg-muted/70 my-3 rounded-lg border border-dashed p-3 font-mono text-xs'>
-        <div className='mb-2 flex items-center gap-1.5'>
-          <span className='bg-destructive size-2 rounded-full' />
-          <span className='bg-warning size-2 rounded-full' />
-          <span className='bg-success size-2 rounded-full' />
-        </div>
+      <div className='bg-muted/60 my-3 rounded-md border p-3 font-mono text-xs'>
         <div className='flex flex-col gap-1 overflow-hidden'>
           {previewLines.map((line) => (
             <code
@@ -338,12 +324,13 @@ function RequestPreview(props: {
           return (
             <div
               key={signal.label}
-              className='flex items-center justify-between gap-3 border-b border-dashed px-1 py-2 last:border-b-0'
+              className='flex items-center justify-between gap-3 border-b px-1 py-2 last:border-b-0'
             >
               <span className='flex min-w-0 items-center gap-2'>
-                <IconBadge tone={signal.tone} size='xs'>
-                  <Icon />
-                </IconBadge>
+                <Icon
+                  aria-hidden='true'
+                  className='text-muted-foreground size-4 shrink-0'
+                />
                 <span className='truncate text-xs font-medium'>
                   {signal.label}
                 </span>
@@ -499,19 +486,16 @@ export function OverviewDashboard() {
         label: t('Route active'),
         value: apiInfoItems.length > 0 ? t('Online') : t('Current domain'),
         icon: RadioTower,
-        tone: 'info',
       },
       {
         label: t('Auth configured'),
         value: preferredKey ? t('Secured') : t('Needs API key'),
         icon: ShieldCheck,
-        tone: 'success',
       },
       {
         label: t('Model selected'),
         value: modelsQuery.data?.[0] ?? t('Loading'),
         icon: Timer,
-        tone: 'chart-4',
       },
     ],
     [apiInfoItems.length, modelsQuery.data, preferredKey, t]
@@ -572,12 +556,10 @@ export function OverviewDashboard() {
         )}
       </SectionPageLayout.Actions>
       <SectionPageLayout.Content>
-        <div className='flex flex-col gap-8'>
-          <SummaryCards />
-
+        <div className='flex flex-col gap-6'>
           <div id={setupGuideId} hidden={!setupGuideExpanded}>
             {setupGuideExpanded && (
-              <CardStaggerContainer className='grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]'>
+              <CardStaggerContainer className='grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-8'>
                 <CardStaggerItem>
                   <PaperSection
                     eyebrow={
@@ -610,12 +592,7 @@ export function OverviewDashboard() {
                       </>
                     }
                   >
-                    <p className='text-muted-foreground mb-2 max-w-xl text-sm leading-relaxed'>
-                      {t(
-                        'A focused home for keys, balance, routing, and service health.'
-                      )}
-                    </p>
-                    <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]'>
+                    <div className='grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]'>
                       <PaperList>
                         {startSteps.map((step, index) => (
                           <StartStepItem
@@ -691,6 +668,8 @@ export function OverviewDashboard() {
             </div>
           )}
 
+          <TokenUsageCard />
+          <SummaryCards />
 
           {showContentPanels && (
             <CardStaggerContainer

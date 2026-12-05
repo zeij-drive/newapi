@@ -288,6 +288,17 @@ test('an empty period displays its zero site total and an empty state without po
   expect(screen.queryByRole('list')).not.toBeInTheDocument()
 })
 
+test('a response without a user list displays the empty state without crashing', async () => {
+  const response = rankingResponse()
+  delete (response.data.data as Partial<UsageRankingSnapshot>).users
+  vi.spyOn(api, 'get').mockResolvedValue(response)
+  renderLeaderboard()
+
+  expect(await screen.findByText('No usage data yet')).toBeVisible()
+  expect(screen.getByText('400万')).toBeVisible()
+  expect(screen.queryByRole('list')).not.toBeInTheDocument()
+})
+
 test('a failed request offers a retry that restores the leaderboard', async () => {
   vi.spyOn(api, 'get')
     .mockRejectedValueOnce(new Error('offline'))

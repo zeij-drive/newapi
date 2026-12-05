@@ -21,6 +21,8 @@ import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
+import { useConsolePublicPageShell } from '@/context/console-public-page'
+import { cn } from '@/lib/utils'
 
 import {
   LoadingSkeleton,
@@ -38,6 +40,7 @@ import { usePricingData } from './hooks/use-pricing-data'
 
 export function Pricing() {
   const { t } = useTranslation()
+  const isConsolePageShell = useConsolePublicPageShell()
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
     null
   )
@@ -151,7 +154,12 @@ export function Pricing() {
   if (isLoading) {
     return (
       <PublicLayout showMainContainer={false}>
-        <div className='mx-auto w-full max-w-[1800px] px-3 pt-16 pb-8 sm:px-6 sm:pt-20 sm:pb-10 xl:px-8'>
+        <div
+          className={cn(
+            'mx-auto w-full max-w-[1800px] px-3 pb-8 sm:px-6 sm:pb-10 xl:px-8',
+            isConsolePageShell ? 'pt-4 sm:pt-5' : 'pt-16 sm:pt-20'
+          )}
+        >
           <LoadingSkeleton viewMode={viewMode} />
         </div>
       </PublicLayout>
@@ -161,8 +169,18 @@ export function Pricing() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <PageTransition className='relative mx-auto w-full max-w-[1800px] px-3 pt-16 pb-8 sm:px-6 sm:pt-20 sm:pb-10 xl:px-8'>
-          <header className='mx-auto mb-5 max-w-3xl pt-5 text-center sm:mb-10 sm:pt-10'>
+        <PageTransition
+          className={cn(
+            'relative mx-auto w-full max-w-[1800px] px-3 pb-8 sm:px-6 sm:pb-10 xl:px-8',
+            isConsolePageShell ? 'pt-4 sm:pt-5' : 'pt-16 sm:pt-20'
+          )}
+        >
+          <header
+            className={cn(
+              'mx-auto mb-5 max-w-3xl text-center sm:mb-10',
+              isConsolePageShell ? 'pt-2 sm:pt-3' : 'pt-5 sm:pt-10'
+            )}
+          >
             <h1 className='font-heading text-[clamp(2rem,5.5vw,3.5rem)] leading-[1.15] font-bold tracking-tight'>
               {t('Model Square')}
             </h1>

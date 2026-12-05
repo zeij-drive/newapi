@@ -18,8 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import {
   PulseIcon as Activity,
+  ChatCircleIcon as Chat,
   CubeIcon as Box,
   ClipboardTextIcon as ClipboardList,
+  CodeIcon as Code,
   CreditCardIcon as CreditCard,
   FileTextIcon as FileText,
   GiftIcon as Gift,
@@ -29,7 +31,6 @@ import {
   PlugIcon as PlugZap,
   BroadcastIcon as Radio,
   HardDrivesIcon as ServerCog,
-  GearIcon as Settings,
   ShieldCheckIcon as ShieldCheck,
   TicketIcon as Ticket,
   UserIcon as User,
@@ -39,18 +40,30 @@ import {
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 
+import { getSystemSettingsNavGroups } from '@/components/layout/config/system-settings.config'
 import type { SidebarData } from '@/components/layout/types'
+import { getDashboardSectionNavItems } from '@/features/dashboard/section-registry'
+import { getModelsSectionNavItems } from '@/features/models/section-registry'
 import { ROLE } from '@/lib/roles'
+import { useAuthStore } from '@/stores/auth-store'
 
 /**
  * Root navigation groups for the application sidebar.
  *
- * These are shown when the URL does not match any nested sidebar view
- * registered in `layout/lib/sidebar-view-registry.ts`. The public "Site"
+ * These routes are shared across the authenticated console. Public "Site"
  * links are prepended by the sidebar itself (see `SiteNavGroup`).
  */
 export function useSidebarData(): SidebarData {
   const { t } = useTranslation()
+  const userRole = useAuthStore((state) => state.auth.user?.role)
+  const isAdmin = (userRole ?? ROLE.GUEST) >= ROLE.ADMIN
+  const dashboardItems = getDashboardSectionNavItems(t, { isAdmin }).filter(
+    (item) => item.url !== '/dashboard/overview'
+  )
+  const modelItems = getModelsSectionNavItems(t).map((item) =>
+    item.url === '/models/metadata' ? { ...item, title: t('Metadata') } : item
+  )
+  const systemSettingsItems = getSystemSettingsNavGroups(t)[0]?.items ?? []
 
   return {
     navGroups: [
@@ -73,8 +86,18 @@ export function useSidebarData(): SidebarData {
         items: [
           {
             title: t('Dashboard'),
-            url: '/dashboard/models',
+            items: dashboardItems,
             icon: LayoutDashboard,
+          },
+          {
+            title: t('Chat'),
+            type: 'chat-presets',
+            icon: Chat,
+          },
+          {
+            title: t('Playground'),
+            url: '/playground',
+            icon: Code,
           },
           {
             title: t('API Keys'),
@@ -141,8 +164,8 @@ export function useSidebarData(): SidebarData {
             icon: Radio,
           },
           {
-            title: t('Models'),
-            url: '/models/metadata',
+            title: t('Model management'),
+            items: modelItems,
             icon: Box,
           },
           {
@@ -178,13 +201,7 @@ export function useSidebarData(): SidebarData {
             icon: PlugZap,
             requiredRole: ROLE.SUPER_ADMIN,
           },
-          {
-            title: t('System Settings'),
-            url: '/system-settings/site',
-            activeUrls: ['/system-settings'],
-            icon: Settings,
-            requiredRole: ROLE.SUPER_ADMIN,
-          },
+          ...systemSettingsItems,
         ],
       },
     ],

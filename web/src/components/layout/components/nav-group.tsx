@@ -17,9 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
-import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
 import { type ReactNode, useState, useEffect } from 'react'
 
+import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
 import { Badge } from '@/components/ui/badge'
 import {
   Collapsible,
@@ -73,7 +73,7 @@ export function NavGroup({
 
   return (
     <SidebarGroup className='px-2 py-1'>
-      <SidebarGroupLabel className='font-heading text-muted-foreground px-2 text-xs font-medium tracking-[0.2em] uppercase'>
+      <SidebarGroupLabel className='text-muted-foreground px-2 text-xs font-medium tracking-normal normal-case'>
         {title}
       </SidebarGroupLabel>
       <SidebarMenu>

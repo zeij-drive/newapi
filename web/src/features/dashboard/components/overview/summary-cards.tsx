@@ -16,24 +16,22 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { WalletIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { WalletIcon } from '@phosphor-icons/react'
-import { ArrowRightIcon as ArrowRight } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ArrowRightIcon as ArrowRight } from '@/components/glyph-icons'
 import {
   Ledger,
   LedgerItem,
   PaperSection,
-  PaperSparkline,
   type LedgerTone,
 } from '@/components/paper'
 import { Button } from '@/components/ui/button'
 import { getUserQuotaDates } from '@/features/dashboard/api'
 import { useSummaryCardsConfig } from '@/features/dashboard/hooks/use-dashboard-config'
-import type { QuotaDataItem } from '@/features/dashboard/types'
 import { useStatus } from '@/hooks/use-status'
 import { getCurrencyLabel, isCurrencyDisplayEnabled } from '@/lib/currency'
 import { formatNumber, formatQuota } from '@/lib/format'
@@ -41,69 +39,6 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { computeTimeRange } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
-
-const SUMMARY_SPARKLINE_BUCKETS = 12
-
-type SummarySparklineKey = 'balance' | 'usage' | 'requests'
-
-function getBucketIndex(
-  timestamp: number,
-  start: number,
-  end: number,
-  bucketCount: number
-): number {
-  if (end <= start) return 0
-  const ratio = (timestamp - start) / (end - start)
-  return Math.min(bucketCount - 1, Math.max(0, Math.floor(ratio * bucketCount)))
-}
-
-function buildSummarySparklines(
-  data: QuotaDataItem[],
-  currentBalance: number,
-  start: number,
-  end: number
-): Record<SummarySparklineKey, number[]> {
-  const usage = Array.from({ length: SUMMARY_SPARKLINE_BUCKETS }, () => 0)
-  const requests = Array.from({ length: SUMMARY_SPARKLINE_BUCKETS }, () => 0)
-
-  for (const item of data) {
-    const timestamp = Number(item.created_at) || start
-    const index = getBucketIndex(
-      timestamp,
-      start,
-      end,
-      SUMMARY_SPARKLINE_BUCKETS
-    )
-    usage[index] += Number(item.quota) || 0
-    requests[index] += Number(item.count) || 0
-  }
-
-  let balance = currentBalance
-  const balanceTrend = Array.from(
-    { length: SUMMARY_SPARKLINE_BUCKETS },
-    () => 0
-  )
-
-  for (let index = SUMMARY_SPARKLINE_BUCKETS - 1; index >= 0; index--) {
-    balanceTrend[index] = Math.max(0, balance)
-    balance += usage[index]
-  }
-
-  return {
-    balance: balanceTrend,
-    usage,
-    requests,
-  }
-}
-
-function getSummarySparkline(
-  key: string,
-  sparklineData: Record<SummarySparklineKey, number[]>
-): number[] | undefined {
-  if (key === 'usage') return sparklineData.usage
-  if (key === 'requests') return sparklineData.requests
-  return undefined
-}
 
 function getRunwayDays(
   remainQuota: number,
@@ -159,7 +94,7 @@ export function SummaryCards() {
     queryKey: [
       'dashboard',
       'overview',
-      'summary-sparklines',
+      'summary-metrics',
       summaryTimeRange.start_timestamp,
       summaryTimeRange.end_timestamp,
     ],
@@ -191,22 +126,6 @@ export function SummaryCards() {
       ? statusCurrencyFlag
       : currencyEnabledFromStore
   const currencyLabel = currencyEnabled ? getCurrencyLabel() : 'Tokens'
-
-  const sparklineData = useMemo(
-    () =>
-      buildSummarySparklines(
-        usageTrendQuery.data?.data ?? [],
-        remainQuota,
-        summaryTimeRange.start_timestamp,
-        summaryTimeRange.end_timestamp
-      ),
-    [
-      remainQuota,
-      summaryTimeRange.end_timestamp,
-      summaryTimeRange.start_timestamp,
-      usageTrendQuery.data?.data,
-    ]
-  )
 
   const recentUsage = useMemo(
     () =>
@@ -242,17 +161,7 @@ export function SummaryCards() {
     todayUsageDisplay,
     currencyEnabled,
     currencyLabel,
-  }).map((config) => ({
-    key: config.key,
-    title: config.title,
-    value: config.value,
-    desc: config.description,
-    icon: config.icon,
-    sparkline:
-      config.key === 'todayUsage'
-        ? sparklineData.usage
-        : getSummarySparkline(config.key, sparklineData),
-  }))
+  })
 
   return (
     <PaperSection
@@ -265,7 +174,7 @@ export function SummaryCards() {
         </Button>
       }
     >
-      <Ledger columns={4}>
+      <Ledger columns={4} className='border-t-border border-t'>
         <LedgerItem
           label={t('Credit remaining')}
           icon={WalletIcon}
@@ -295,11 +204,10 @@ export function SummaryCards() {
             label={it.title}
             icon={it.icon}
             value={it.value}
-            foot={it.desc}
+            foot={it.description}
             loading={loading}
-          >
-            {it.sparkline && <PaperSparkline values={it.sparkline} />}
-          </LedgerItem>
+            className='py-3 sm:py-4'
+          />
         ))}
       </Ledger>
     </PaperSection>

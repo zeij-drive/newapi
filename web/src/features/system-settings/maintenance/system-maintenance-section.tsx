@@ -18,18 +18,17 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 
-import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useStatus } from '@/hooks/use-status'
 import { formatTimestamp } from '@/lib/format'
 
 import { SettingsSection } from '../components/settings-section'
 
-type UpdateCheckerSectionProps = {
+type SystemMaintenanceSectionProps = {
   currentVersion?: string | null
   startTime?: number | null
 }
 
-export function UpdateCheckerSection(props: UpdateCheckerSectionProps) {
+export function SystemMaintenanceSection(props: SystemMaintenanceSectionProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
   const uptime = props.startTime
@@ -54,7 +53,6 @@ export function UpdateCheckerSection(props: UpdateCheckerSectionProps) {
             <div className='text-lg font-semibold'>{uptime}</div>
           </div>
         </div>
-        <SystemUpdateAction compact={false} />
       </div>
     </SettingsSection>
   )

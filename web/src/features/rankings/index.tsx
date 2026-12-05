@@ -23,6 +23,8 @@ import { useTranslation } from 'react-i18next'
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useConsolePublicPageShell } from '@/context/console-public-page'
+import { cn } from '@/lib/utils'
 
 import {
   MarketShareSection,
@@ -32,12 +34,14 @@ import {
 } from './components'
 import { UserUsageSection } from './components/user-usage-section'
 import { useRankings } from './hooks/use-rankings'
+import { normalizeRankingsSnapshot } from './lib/normalize-snapshot'
 import type { RankingPeriod } from './types'
 
 const VALID_PERIODS = new Set<RankingPeriod>(['today', 'week', 'month', 'year'])
 
 export function Rankings() {
   const { t } = useTranslation()
+  const isConsolePageShell = useConsolePublicPageShell()
   const search = useSearch({ from: '/rankings/' })
   const navigate = useNavigate()
 
@@ -48,7 +52,7 @@ export function Rankings() {
     : 'week'
 
   const rankingsQuery = useRankings(period)
-  const snapshot = rankingsQuery.data?.data
+  const snapshot = normalizeRankingsSnapshot(rankingsQuery.data?.data)
 
   const handlePeriodChange = (next: RankingPeriod) => {
     navigate({
@@ -94,7 +98,12 @@ export function Rankings() {
   return (
     <PublicLayout showMainContainer={false}>
       <div className='relative'>
-        <PageTransition className='relative mx-auto w-full max-w-[1280px] space-y-12 px-3 pt-16 pb-10 sm:px-6 sm:pt-20 sm:pb-12 xl:px-8'>
+        <PageTransition
+          className={cn(
+            'relative mx-auto w-full max-w-[1280px] space-y-12 px-3 pb-10 sm:px-6 sm:pb-12 xl:px-8',
+            isConsolePageShell ? 'pt-4 sm:pt-5' : 'pt-16 sm:pt-20'
+          )}
+        >
           <RankingsHero period={period} onPeriodChange={handlePeriodChange} />
           <UserUsageSection period={period} />
 

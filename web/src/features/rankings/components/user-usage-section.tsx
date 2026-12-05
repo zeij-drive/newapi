@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
 import { MedalIcon as Medal, TrophyIcon as Trophy } from '@phosphor-icons/react'
+import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -33,6 +33,7 @@ export function UserUsageSection(props: UserUsageSectionProps) {
     staleTime: 60_000,
   })
   const snapshot = ranking.data?.data
+  const users = snapshot?.users ?? []
 
   let content: ReactNode
   if (ranking.isPending) {
@@ -44,7 +45,7 @@ export function UserUsageSection(props: UserUsageSectionProps) {
         onRetry={() => void ranking.refetch()}
       />
     )
-  } else if (!snapshot?.users.length) {
+  } else if (!snapshot || users.length === 0) {
     content = <EmptyState icon={Trophy} title={t('No usage data yet')} />
   } else {
     content = (
@@ -53,24 +54,24 @@ export function UserUsageSection(props: UserUsageSectionProps) {
           aria-label={t('User token leaderboard')}
           className={cn(
             'grid grid-cols-1 items-end gap-x-8 gap-y-6',
-            snapshot.users.length === 1 && 'mx-auto w-full max-w-md',
-            snapshot.users.length === 2 && 'sm:grid-cols-2',
-            snapshot.users.length >= 3 && 'sm:grid-cols-3'
+            users.length === 1 && 'mx-auto w-full max-w-md',
+            users.length === 2 && 'sm:grid-cols-2',
+            users.length >= 3 && 'sm:grid-cols-3'
           )}
         >
-          {snapshot.users.slice(0, 3).map((user, index) => (
+          {users.slice(0, 3).map((user, index) => (
             <li
               key={user.user_id}
               aria-label={t('Rank {{rank}}', { rank: index + 1 })}
               className={cn(
                 'min-w-0',
-                snapshot.users.length >= 3 &&
+                users.length >= 3 &&
                   index === 0 &&
                   'sm:col-start-2 sm:row-start-1',
-                snapshot.users.length >= 3 &&
+                users.length >= 3 &&
                   index === 1 &&
                   'sm:col-start-1 sm:row-start-1',
-                snapshot.users.length >= 3 &&
+                users.length >= 3 &&
                   index === 2 &&
                   'sm:col-start-3 sm:row-start-1'
               )}
@@ -124,12 +125,12 @@ export function UserUsageSection(props: UserUsageSectionProps) {
             </li>
           ))}
         </ol>
-        {snapshot.users.length > 3 && (
+        {users.length > 3 && (
           <ol
             start={4}
             className='divide-border border-border divide-y border-y'
           >
-            {snapshot.users.slice(3).map((user, index) => (
+            {users.slice(3).map((user, index) => (
               <li
                 key={user.user_id}
                 aria-label={t('Rank {{rank}}', { rank: index + 4 })}

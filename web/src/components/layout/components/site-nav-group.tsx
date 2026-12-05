@@ -23,11 +23,11 @@ import {
   TrophyIcon,
   type Icon,
 } from '@phosphor-icons/react'
-import { ArrowUpRightIcon } from '@/components/glyph-icons'
 import { Link, useLocation } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ArrowUpRightIcon } from '@/components/glyph-icons'
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -150,7 +150,7 @@ export function SiteNavGroup(props: SiteLinksProps) {
   return (
     <SidebarGroup className='px-2 py-1'>
       {props.section !== 'secondary' && (
-        <SidebarGroupLabel className='font-heading text-muted-foreground px-2 text-xs font-medium tracking-[0.2em] uppercase'>
+        <SidebarGroupLabel className='text-muted-foreground px-2 text-xs font-medium tracking-normal normal-case'>
           {t('Site')}
         </SidebarGroupLabel>
       )}

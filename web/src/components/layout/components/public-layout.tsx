@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useConsolePublicPageShell } from '@/context/console-public-page'
+
 import type { TopNavLink } from '../types'
 import { PublicHeader, type PublicHeaderProps } from './public-header'
 
@@ -33,6 +35,8 @@ type PublicLayoutProps = {
 }
 
 export function PublicLayout(props: PublicLayoutProps) {
+  if (useConsolePublicPageShell()) return props.children
+
   return (
     <div className='text-foreground relative min-h-svh overflow-x-clip'>
       <PublicHeader

@@ -31,40 +31,26 @@ import { useSidebarView } from '@/hooks/use-sidebar-view'
 import { MOTION_TRANSITION, MOTION_VARIANTS } from '@/lib/motion'
 
 import { NavGroup } from './nav-group'
-import { SidebarViewHeader } from './sidebar-view-header'
 import { SiteNavGroup, SiteNavLinks } from './site-nav-group'
 import { SystemBrand } from './system-brand'
 
 /**
  * Application sidebar.
  *
- * Adopts the Vercel / Cloudflare "drill-in" pattern: the URL drives
- * which sidebar *view* is rendered. Clicking a top-level entry like
- * `System Settings` swaps the sidebar to a contextual workspace —
- * with a `← Back to Dashboard` affordance — instead of stacking the
- * sub-navigation inside the root tree.
- *
- * Architecture:
- *   - View resolution + filtering: {@link useSidebarView}
- *   - View registry: `layout/lib/sidebar-view-registry.ts`
- *   - Per-view header: {@link SidebarViewHeader}
- *
- * Adding a new nested view only requires registering a {@link SidebarView}
- * in the registry; this component requires no changes.
+ * Keeps the same navigation tree open across authenticated routes so each
+ * page only changes the content shown in the main panel.
  */
 export function AppSidebar() {
   const { collapsible, variant } = useLayout()
-  const { key, view, navGroups } = useSidebarView()
+  const { key, navGroups } = useSidebarView()
   const hasSiteGroup = navGroups.some((group) => group.id === 'site')
   const shouldReduce = useReducedMotion()
 
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
-      <SidebarHeader className='px-2 pt-3 pb-1'>
+      <SidebarHeader className='px-3 pt-4 pb-2'>
         <SystemBrand variant='sidebar' />
       </SidebarHeader>
-
-      {view && <SidebarViewHeader view={view} />}
 
       <SidebarContent className='py-2'>
         <AnimatePresence mode='wait' initial={false}>
@@ -78,7 +64,7 @@ export function AppSidebar() {
             transition={MOTION_TRANSITION.fast}
             className='flex flex-col'
           >
-            {!view && !hasSiteGroup && (
+            {!hasSiteGroup && (
               <SiteNavGroup navGroups={navGroups} section='primary' />
             )}
             {navGroups.map((props) => (
@@ -86,7 +72,7 @@ export function AppSidebar() {
                 key={props.id || props.title}
                 {...props}
                 trailing={
-                  !view && props.id === 'site' ? (
+                  props.id === 'site' ? (
                     <SiteNavLinks navGroups={navGroups} section='primary' />
                   ) : undefined
                 }
@@ -96,13 +82,8 @@ export function AppSidebar() {
         </AnimatePresence>
       </SidebarContent>
 
-      <SidebarFooter className='border-sidebar-border gap-1 border-t border-dashed p-2'>
-        {!view && (
-          <SiteNavGroup
-            navGroups={navGroups}
-            section='secondary'
-          />
-        )}
+      <SidebarFooter className='border-sidebar-border gap-1 border-t p-2'>
+        <SiteNavGroup navGroups={navGroups} section='secondary' />
         <ProfileDropdown variant='sidebar' />
       </SidebarFooter>
 

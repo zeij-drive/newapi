@@ -107,6 +107,18 @@ async function renderOverview() {
 }
 
 describe('overview setup guide', () => {
+  it('puts the incomplete setup path before account metrics', async () => {
+    keyLookupError = new Error('Key lookup unavailable')
+    await renderOverview()
+
+    const headings = (await screen.findAllByRole('heading')).map(
+      (heading) => heading.textContent
+    )
+    expect(
+      headings.indexOf('Build on your API gateway in minutes')
+    ).toBeLessThan(headings.indexOf('Usage at a glance'))
+  })
+
   it('shows usage first and only a header entry when setup is complete', async () => {
     await renderOverview()
 
@@ -114,7 +126,7 @@ describe('overview setup guide', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(
       screen.getAllByRole('heading').map((heading) => heading.textContent)
-    ).toEqual(['My dashboard', 'Usage at a glance'])
+    ).toEqual(['My dashboard', 'Total Tokens', 'Usage at a glance'])
     expect(screen.queryByText('Setup guide complete')).not.toBeInTheDocument()
     expect(screen.queryByText('Setup progress: 3/3')).not.toBeInTheDocument()
     for (const name of ['API Keys', 'Channels', 'Usage Logs', 'Pricing']) {
@@ -123,8 +135,8 @@ describe('overview setup guide', () => {
         screen.queryByRole('link', { name: new RegExp(`^${name}`) })
       ).not.toBeInTheDocument()
     }
-    const panel = document.getElementById(
-      toggle.getAttribute('aria-controls') ?? ''
+    const panel = document.querySelector(
+      `[id="${toggle.getAttribute('aria-controls')}"]`
     )
     expect(panel).toBeInTheDocument()
     expect(panel).not.toBeVisible()
@@ -140,7 +152,7 @@ describe('overview setup guide', () => {
     await user.keyboard('{Enter}')
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(
-      document.getElementById(toggle.getAttribute('aria-controls') ?? '')
+      document.querySelector(`[id="${toggle.getAttribute('aria-controls')}"]`)
     ).toBeVisible()
     expect(
       screen.getByRole('heading', {

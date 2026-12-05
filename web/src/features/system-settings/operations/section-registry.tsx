@@ -22,7 +22,7 @@ import { MonitoringSettingsSection } from '../integrations/monitoring-settings-s
 import { WorkerSettingsSection } from '../integrations/worker-settings-section'
 import { LogSettingsSection } from '../maintenance/log-settings-section'
 import { PerformanceSection } from '../maintenance/performance-section'
-import { UpdateCheckerSection } from '../maintenance/update-checker-section'
+import { SystemMaintenanceSection } from '../maintenance/system-maintenance-section'
 import type { OperationsSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
 
@@ -135,7 +135,7 @@ const OPERATIONS_SECTIONS = [
       currentVersion?: string | null,
       startTime?: number | null
     ) => (
-      <UpdateCheckerSection
+      <SystemMaintenanceSection
         currentVersion={currentVersion}
         startTime={startTime}
       />

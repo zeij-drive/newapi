@@ -1,3 +1,13 @@
+import {
+  CubeIcon as Box,
+  PathIcon as Route,
+  CreditCardIcon as CreditCard,
+  LayoutIcon as Layout,
+  GearIcon as Settings,
+  ShieldIcon as Shield,
+  ShieldWarningIcon as ShieldAlert,
+  WrenchIcon as Wrench,
+} from '@phosphor-icons/react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -17,16 +27,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { TFunction } from 'i18next'
-import {
-  CubeIcon as Box,
-  PathIcon as Route,
-  CreditCardIcon as CreditCard,
-  LayoutIcon as Layout,
-  GearIcon as Settings,
-  ShieldIcon as Shield,
-  ShieldWarningIcon as ShieldAlert,
-  WrenchIcon as Wrench,
-} from '@phosphor-icons/react'
 
 import { getAuthSectionNavItems } from '@/features/system-settings/auth/section-registry.tsx'
 import { getBillingSectionNavItems } from '@/features/system-settings/billing/section-registry.tsx'
@@ -36,17 +36,15 @@ import { getOperationsSectionNavItems } from '@/features/system-settings/operati
 import { getPolicySectionNavItems } from '@/features/system-settings/request-policies/section-registry'
 import { getSecuritySectionNavItems } from '@/features/system-settings/security/section-registry.tsx'
 import { getSiteSectionNavItems } from '@/features/system-settings/site/section-registry.tsx'
+import { ROLE } from '@/lib/roles'
 
 import type { NavGroup, SidebarView } from '../types'
 
 /**
- * Sidebar nav groups for the System Settings nested view.
- *
- * Kept as a single group because the workspace title in the sidebar
- * header already provides top-level context — the inner group label
- * scopes the items as "administration" actions.
+ * Sidebar groups for system settings. These sections live under the Admin
+ * group alongside the other management pages.
  */
-function getSystemSettingsNavGroups(t: TFunction): NavGroup[] {
+export function getSystemSettingsNavGroups(t: TFunction): NavGroup[] {
   return [
     {
       id: 'system-administration',
@@ -56,41 +54,51 @@ function getSystemSettingsNavGroups(t: TFunction): NavGroup[] {
           title: t('Site & Branding'),
           icon: Settings,
           items: getSiteSectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Authentication'),
           icon: Shield,
           items: getAuthSectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Billing & Payment'),
           icon: CreditCard,
-          items: getBillingSectionNavItems(t),
+          items: getBillingSectionNavItems(t).filter(
+            (item) => item.url !== '/system-settings/billing/affiliate-rewards'
+          ),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Models'),
           icon: Box,
           items: getModelsSectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Request policies'),
           icon: Route,
           items: getPolicySectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Security & Limits'),
           icon: ShieldAlert,
           items: getSecuritySectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Console Content'),
           icon: Layout,
           items: getContentSectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
         {
           title: t('Operations'),
           icon: Wrench,
           items: getOperationsSectionNavItems(t),
+          requiredRole: ROLE.SUPER_ADMIN,
         },
       ],
     },
@@ -98,11 +106,8 @@ function getSystemSettingsNavGroups(t: TFunction): NavGroup[] {
 }
 
 /**
- * Nested sidebar view for `/system-settings/*`.
- *
- * Activates the Vercel / Cloudflare-style drill-in sidebar:
- * the root navigation is replaced by the system administration
- * groups, with a "Back to Dashboard" affordance in the header.
+ * Retained for consumers that still inspect the settings sidebar view.
+ * The authenticated console no longer switches navigation trees by route.
  */
 export const SYSTEM_SETTINGS_VIEW: SidebarView = {
   id: 'system-settings',

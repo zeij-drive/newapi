@@ -21,11 +21,9 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { Search } from '@/components/search'
 import { ThemeToggleButton } from '@/components/theme-switch'
-import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 
 import { Header } from './header'
-import { PageBreadcrumb } from './page-breadcrumb'
 
 /**
  * Console header for the editorial shell.
@@ -39,17 +37,11 @@ export function AppHeader() {
 
   return (
     <Header>
-      <div className='flex min-w-0 flex-1 items-center gap-2'>
-        <span
-          aria-hidden
-          className='bg-border mx-0.5 hidden h-4 w-px sm:block'
-        />
-        <PageBreadcrumb />
+      <div className='flex min-w-0 flex-1 items-center'>
+        <Search className='w-8 flex-none sm:w-56 lg:w-64 [&>span]:hidden sm:[&>span]:inline' />
       </div>
 
       <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-1.5'>
-        <Search className='w-8 flex-none sm:w-48 lg:w-64 [&>span]:hidden sm:[&>span]:inline' />
-        <SystemUpdateAction />
         <NotificationPopover
           open={notifications.popoverOpen}
           onOpenChange={notifications.setPopoverOpen}

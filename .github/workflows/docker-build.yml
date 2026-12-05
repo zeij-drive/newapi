@@ -28,6 +28,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      product_version: ${{ steps.version.outputs.product_version }}
 
     permissions:
       packages: write
@@ -41,7 +42,7 @@ jobs:
           fetch-depth: ${{ github.event_name == 'workflow_dispatch' && 0 || 1 }}
           ref: ${{ github.event.inputs.tag || github.ref }}
 
-      - name: Resolve tag & write VERSION
+      - name: Resolve image tag
         id: version
         run: |
           if [ -n "${{ github.event.inputs.tag }}" ]; then
@@ -55,7 +56,7 @@ jobs:
           fi
           echo "TAG=${TAG}" >> $GITHUB_ENV
           echo "tag=${TAG}" >> $GITHUB_OUTPUT
-          echo "${TAG}" > VERSION
+          echo "product_version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
           echo "Building tag: ${TAG} for ${{ matrix.arch }}"
 
       - name: Set up Docker Buildx
@@ -72,6 +73,9 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: calciumion/new-api
+          labels: |
+            org.opencontainers.image.title=new-api
+            org.opencontainers.image.version=${{ steps.version.outputs.product_version }}
 
       - name: Build & push
         id: build

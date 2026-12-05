@@ -24,7 +24,7 @@ import {
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { ArrowDownIcon, ArrowRightIcon } from '@/components/glyph-icons'
+import { ArrowRightIcon } from '@/components/glyph-icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
@@ -49,16 +49,6 @@ export function Hero(props: HeroProps) {
     { icon: CurrencyCircleDollarIcon, label: t('Pay as you go') },
     { icon: ChartLineUpIcon, label: t('Real-time usage') },
   ]
-
-  const scrollToContent = () => {
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-    document.querySelector('#home-connect')?.scrollIntoView({
-      behavior: reduceMotion ? 'auto' : 'smooth',
-      block: 'start',
-    })
-  }
 
   return (
     <section
@@ -187,18 +177,10 @@ export function Hero(props: HeroProps) {
       </div>
 
       <div
-        className='landing-animate-fade-up relative mt-10 flex flex-col items-center gap-5 opacity-0'
+        className='landing-animate-fade-up mt-10 opacity-0'
         style={{ animationDelay: '420ms' }}
       >
         <UptimeCounter />
-        <button
-          type='button'
-          onClick={scrollToContent}
-          aria-label={t('Scroll to explore')}
-          className='bg-card/70 text-muted-foreground hover:text-primary hover:border-primary/40 flex size-9 items-center justify-center rounded-full border backdrop-blur-sm'
-        >
-          <ArrowDownIcon className='size-4 animate-bounce motion-reduce:animate-none' />
-        </button>
       </div>
     </section>
   )

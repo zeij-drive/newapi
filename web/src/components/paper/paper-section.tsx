@@ -46,19 +46,19 @@ export function PaperSection(props: PaperSectionProps) {
       data-slot='paper-section'
       className={cn('flex min-w-0 flex-col', props.className)}
     >
-      <header className='border-border mb-3 flex flex-wrap items-end gap-x-3 gap-y-2 border-b pb-2.5'>
+      <header className='border-border mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-b pb-2.5'>
         <div className='min-w-0'>
           {props.eyebrow != null && (
-            <p className='text-primary mb-0.5 text-[11px] font-medium tracking-[0.22em] uppercase'>
+            <p className='text-muted-foreground mb-0.5 text-xs font-medium'>
               {props.eyebrow}
             </p>
           )}
-          <h3 className='font-heading truncate text-lg font-bold tracking-tight'>
+          <h3 className='truncate text-base font-medium tracking-tight'>
             {props.title}
           </h3>
         </div>
         {props.description != null && (
-          <span className='text-muted-foreground pb-0.5 text-xs'>
+          <span className='text-muted-foreground text-xs'>
             {props.description}
           </span>
         )}

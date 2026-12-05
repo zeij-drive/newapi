@@ -26,7 +26,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
-      - name: Resolve image name and version
+      - name: Resolve image name
         id: image
         env:
           OWNER_TYPE: ${{ github.event.repository.owner.type }}
@@ -42,12 +42,7 @@ jobs:
           fi
           echo "name=$image" >> "$GITHUB_OUTPUT"
           echo "url=$package_url" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            printf '%s\n' "$GITHUB_REF_NAME" > VERSION
-          else
-            printf 'sha-%s\n' "${GITHUB_SHA:0:12}" > VERSION
-          fi
-
+          echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
         with:
@@ -79,6 +74,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=new-api
             org.opencontainers.image.description=new-api with channel status monitoring
+            org.opencontainers.image.version=${{ steps.image.outputs.version }}
 
       - name: Build and publish image
         id: build

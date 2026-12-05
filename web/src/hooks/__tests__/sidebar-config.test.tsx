@@ -21,11 +21,13 @@ import { cleanup, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { resolveSidebarView } from '@/components/layout/lib/sidebar-view-registry'
 import { checkIsActive } from '@/components/layout/lib/url-utils'
 import {
   parseSidebarModulesAdmin,
   serializeSidebarModulesAdmin,
 } from '@/features/system-settings/maintenance/config'
+import { ROLE } from '@/lib/roles'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { useSidebarConfig } from '../use-sidebar-config'
@@ -45,7 +47,12 @@ afterEach(() => {
   useAuthStore.getState().auth.reset()
 })
 
-function sidebarFor(admin?: object, user?: object, canConfigure = true) {
+function sidebarFor(
+  admin?: object,
+  user?: object,
+  canConfigure = true,
+  role: number = ROLE.USER
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -55,7 +62,7 @@ function sidebarFor(admin?: object, user?: object, canConfigure = true) {
   useAuthStore.getState().auth.setUser({
     id: 1,
     username: 'alice',
-    role: 1,
+    role,
     permissions: { sidebar_settings: canConfigure },
     sidebar_modules: user ? JSON.stringify(user) : '',
   })
@@ -231,5 +238,61 @@ describe('invitation rewards sidebar entry', () => {
         .find((group) => group.id === 'admin')
         ?.items.some((item) => item.title === 'Invitation rewards')
     ).toBe(false)
+  })
+})
+
+describe('shared console sidebar navigation', () => {
+  it('keeps analytics, model sections, and system settings in the authenticated navigation', () => {
+    const { result } = sidebarFor(undefined, undefined, true, ROLE.ADMIN)
+    const groups = result.current
+    const generalItems = groups.find((group) => group.id === 'general')?.items
+    const dashboard = generalItems?.find((item) => item.title === 'Dashboard')
+    const models = groups
+      .find((group) => group.id === 'admin')
+      ?.items.find((item) => item.title === 'Model management')
+    const adminItems = groups.find((group) => group.id === 'admin')?.items ?? []
+
+    expect(dashboard?.items?.map((item) => item.url)).toEqual([
+      '/dashboard/models',
+      '/dashboard/flow',
+      '/dashboard/users',
+    ])
+    expect(models?.items?.map((item) => item.url)).toEqual([
+      '/models/metadata',
+      '/models/vendors',
+      '/models/deployments',
+    ])
+    expect(adminItems.map((item) => item.title)).toContain('Authentication')
+    expect(adminItems.map((item) => item.title)).toContain('Billing & Payment')
+    expect(
+      adminItems
+        .find((item) => item.title === 'Site & Branding')
+        ?.items?.map((item) => item.url)
+    ).toContain('/system-settings/site/system-info')
+    expect(
+      adminItems
+        .flatMap((item) => item.items ?? [])
+        .filter(
+          (item) => item.url === '/system-settings/billing/affiliate-rewards'
+        )
+    ).toHaveLength(0)
+  })
+
+  it('exposes chat presets and Playground from the General group', () => {
+    const { result } = sidebarFor()
+    const generalItems = result.current.find(
+      (group) => group.id === 'general'
+    )?.items
+
+    expect(generalItems).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ title: 'Chat', type: 'chat-presets' }),
+        expect.objectContaining({ title: 'Playground', url: '/playground' }),
+      ])
+    )
+  })
+
+  it('keeps the root sidebar active on system settings routes', () => {
+    expect(resolveSidebarView('/system-settings/site')).toBeNull()
   })
 })

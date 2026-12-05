@@ -24,14 +24,21 @@ import {
   Outlet,
   redirect,
   useNavigate,
+  useRouterState,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 
 import { InkRipple } from '@/components/ink-ripple'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { PaperBackdrop } from '@/components/paper-backdrop'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
+import {
+  ConsolePublicPageContext,
+  shouldRenderAuthenticatedConsoleShell,
+  shouldUseConsolePublicPageRoute,
+} from '@/context/console-public-page'
 import { ThemeCustomizationProvider } from '@/context/theme-customization-provider'
 import { saveAffiliateCode } from '@/features/auth/lib/storage'
 import { GeneralError } from '@/features/errors/general-error'
@@ -47,16 +54,54 @@ import { subscribeAuthSessionEvents } from '@/lib/auth-session-sync'
 import { resolveLegacyRoute } from '@/lib/legacy-route'
 import { useAuthStore } from '@/stores/auth-store'
 
+const AuthenticatedLayout = lazy(() =>
+  import('@/components/layout/components/authenticated-layout').then(
+    (module) => ({ default: module.AuthenticatedLayout })
+  )
+)
+
+function ConsoleShellFallback() {
+  return (
+    <div className='bg-background flex h-svh min-h-0'>
+      <aside className='bg-sidebar hidden w-64 shrink-0 border-r md:block' />
+      <main className='flex min-w-0 flex-1 flex-col'>
+        <header className='bg-card h-14 shrink-0 border-b' />
+        <div className='bg-card min-h-0 flex-1 p-6'>
+          <Skeleton className='h-full min-h-48 w-full' />
+        </div>
+      </main>
+    </div>
+  )
+}
+
 /**
  * App-wide Phosphor defaults: the duotone weight is the Paper icon voice.
  * Size mirrors the previous icon set's 24px default so icons without an
  * explicit size class keep their footprint.
  */
-const ICON_DEFAULTS = { weight: 'duotone', size: 24, color: 'currentColor' } as const
+const ICON_DEFAULTS = {
+  weight: 'duotone',
+  size: 24,
+  color: 'currentColor',
+} as const
 
 function RootComponent() {
+  const activeRouteId = useRouterState({
+    select: (state) => state.matches.at(-1)?.routeId ?? '',
+  })
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const isAuthenticated = useAuthStore((state) =>
+    Boolean(state.auth.user && state.auth.accessToken)
+  )
+  const useConsoleShell = shouldRenderAuthenticatedConsoleShell(
+    activeRouteId,
+    isAuthenticated
+  )
+  const isConsolePublicPage = shouldUseConsolePublicPageRoute(
+    activeRouteId,
+    isAuthenticated
+  )
 
   // Load system configuration (logo, system name, etc.) from backend
   useSystemConfig({ autoLoad: true })
@@ -105,17 +150,25 @@ function RootComponent() {
   return (
     <ThemeCustomizationProvider>
       <IconContext.Provider value={ICON_DEFAULTS}>
-      <PaperBackdrop />
-      <InkRipple />
-      <NavigationProgress />
-      <Outlet />
-      <Toaster closeButton duration={5000} position='top-center' richColors />
-      {import.meta.env.MODE === 'development' && (
-        <>
-          <ReactQueryDevtools buttonPosition='bottom-left' />
-          <TanStackRouterDevtools position='bottom-right' />
-        </>
-      )}
+        <PaperBackdrop />
+        <InkRipple />
+        <NavigationProgress />
+        <ConsolePublicPageContext.Provider value={isConsolePublicPage}>
+          {useConsoleShell ? (
+            <Suspense fallback={<ConsoleShellFallback />}>
+              <AuthenticatedLayout />
+            </Suspense>
+          ) : (
+            <Outlet />
+          )}
+        </ConsolePublicPageContext.Provider>
+        <Toaster closeButton duration={5000} position='top-center' richColors />
+        {import.meta.env.MODE === 'development' && (
+          <>
+            <ReactQueryDevtools buttonPosition='bottom-left' />
+            <TanStackRouterDevtools position='bottom-right' />
+          </>
+        )}
       </IconContext.Provider>
     </ThemeCustomizationProvider>
   )

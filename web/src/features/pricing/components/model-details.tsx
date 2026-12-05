@@ -1,3 +1,14 @@
+import {
+  CalendarDotsIcon as CalendarClock,
+  CodeSimpleIcon as Code2,
+  FileTextIcon as FileText,
+  HeartbeatIcon as HeartPulse,
+  InfoIcon as Info,
+  StackIcon as Layers,
+  ArrowsOutIcon as Maximize2,
+  SparkleIcon as Sparkles,
+  TimerIcon as Timer,
+} from '@phosphor-icons/react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -18,24 +29,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import {
-  CalendarDotsIcon as CalendarClock,
-  CodeSimpleIcon as Code2,
-  FileTextIcon as FileText,
-  HeartbeatIcon as HeartPulse,
-  InfoIcon as Info,
-  StackIcon as Layers,
-  ArrowsOutIcon as Maximize2,
-  SparkleIcon as Sparkles,
-  TimerIcon as Timer,
-} from '@phosphor-icons/react'
-import { ArrowLeftIcon as ArrowLeft } from '@/components/glyph-icons'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { StaticDataTable } from '@/components/data-table'
 import { sideDrawerContentClassName } from '@/components/drawer-layout'
+import { ArrowLeftIcon as ArrowLeft } from '@/components/glyph-icons'
 import { GroupBadge } from '@/components/group-badge'
 import { PublicLayout } from '@/components/layout'
 import { Ledger, LedgerItem, PaperSection } from '@/components/paper'
@@ -49,6 +49,7 @@ import {
 } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useConsolePublicPageShell } from '@/context/console-public-page'
 import { getPerfMetrics } from '@/features/performance-metrics/api'
 import {
   formatLatency,
@@ -682,8 +683,8 @@ function PriceSection(props: {
       return (
         <section>
           <SectionTitle>{t('Base Price')}</SectionTitle>
-          <div className='rounded-lg border border-warning/21 bg-warning/6 p-3'>
-            <div className='text-sm font-medium text-warning'>
+          <div className='border-warning/21 bg-warning/6 rounded-lg border p-3'>
+            <div className='text-warning text-sm font-medium'>
               {t('Special billing expression')}
             </div>
             <p className='text-muted-foreground mt-1 text-xs'>
@@ -1088,8 +1089,8 @@ function ProviderGroupPricingSection(
             <SectionTitle>{t('Pricing by Group')}</SectionTitle>
           )}
           <AutoGroupChain model={props.model} autoGroups={props.autoGroups} />
-          <div className='rounded-lg border border-warning/21 bg-warning/6 p-3'>
-            <div className='text-sm font-medium text-warning'>
+          <div className='border-warning/21 bg-warning/6 rounded-lg border p-3'>
+            <div className='text-warning text-sm font-medium'>
               {t('Special billing expression')}
             </div>
             <p className='text-muted-foreground mt-1 text-xs'>
@@ -1557,6 +1558,7 @@ export function ModelDetailsDrawer(props: ModelDetailsDrawerProps) {
 
 export function ModelDetails() {
   const { t } = useTranslation()
+  const isConsolePageShell = useConsolePublicPageShell()
   const { modelId } = useParams({ from: '/pricing/$modelId/' })
   const search = useSearch({ from: '/pricing/$modelId/' })
   const navigate = useNavigate()
@@ -1587,7 +1589,12 @@ export function ModelDetails() {
   if (isLoading) {
     return (
       <PublicLayout>
-        <div className='mx-auto max-w-5xl px-4 sm:px-6'>
+        <div
+          className={cn(
+            'mx-auto max-w-5xl px-4 sm:px-6',
+            isConsolePageShell && 'pt-4 pb-6'
+          )}
+        >
           <Skeleton className='mb-4 h-5 w-16' />
           <div className='space-y-2'>
             <Skeleton className='h-7 w-64' />
@@ -1612,7 +1619,12 @@ export function ModelDetails() {
   if (!model) {
     return (
       <PublicLayout>
-        <div className='mx-auto max-w-2xl px-4 text-center sm:px-6'>
+        <div
+          className={cn(
+            'mx-auto max-w-2xl px-4 text-center sm:px-6',
+            isConsolePageShell && 'pt-4 pb-6'
+          )}
+        >
           <h2 className='mb-1 text-base font-semibold'>
             {t('Model not found')}
           </h2>
@@ -1629,7 +1641,12 @@ export function ModelDetails() {
 
   return (
     <PublicLayout>
-      <div className='mx-auto max-w-5xl px-4 sm:px-6'>
+      <div
+        className={cn(
+          'mx-auto max-w-5xl px-4 sm:px-6',
+          isConsolePageShell && 'pt-4 pb-6'
+        )}
+      >
         <Button
           variant='ghost'
           size='sm'
