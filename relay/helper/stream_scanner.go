@@ -14,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/logger"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/QuantumNous/new-api/relay/resume"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 
@@ -88,6 +89,7 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 
 	// 无条件新建 StreamStatus
 	info.StreamStatus = relaycommon.NewStreamStatus()
+	clientContext := resume.ClientContext(c)
 
 	ctx, cancel := context.WithCancel(context.Background())
 
@@ -191,7 +193,7 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 					return
 				case <-stopChan:
 					return
-				case <-c.Request.Context().Done():
+				case <-clientContext.Done():
 					// 监听客户端断开连接
 					return
 				case <-pingTimeout.C:
@@ -295,16 +297,24 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 		info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonEOF, nil)
 	})
 
+	// A resumable stream keeps reading and settling after the initial client
+	// disconnects. Ordinary streams retain the existing cancel-on-disconnect
+	// behavior.
+	disconnected := clientContext.Done()
+	if resume.IsEnabled(c) {
+		disconnected = nil
+	}
+
 	// 主循环等待完成或超时
 	select {
 	case <-ticker.C:
 		info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonTimeout, nil)
 	case <-stopChan:
 		// EndReason already set by the goroutine that triggered stopChan
-	case <-c.Request.Context().Done():
+	case <-disconnected:
 		// 客户端断开：立即 cleanup 关闭上游 resp.Body，解除 scanner 阻塞并让上游停止生成，
 		// 避免为已放弃的请求继续消费上游 token。
-		info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonClientGone, c.Request.Context().Err())
+		info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonClientGone, clientContext.Err())
 	}
 
 	cleanup()

@@ -11,7 +11,8 @@ func CORS() gin.HandlerFunc {
 	config.AllowAllOrigins = true
 	config.AllowCredentials = true
 	config.AllowMethods = []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"}
-	config.AllowHeaders = []string{"*", "X-Captcha-Token"}
+	config.AllowHeaders = []string{"*", "X-Captcha-Token", "X-NewAPI-Resume", "X-NewAPI-Resume-ID", "Last-Event-ID"}
+	config.ExposeHeaders = []string{"X-NewAPI-Resume-ID", "X-NewAPI-Resume-URL"}
 	return cors.New(config)
 }
 

@@ -1,6 +1,8 @@
 package relay
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -12,6 +14,7 @@ import (
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	relayconstant "github.com/QuantumNous/new-api/relay/constant"
 	"github.com/QuantumNous/new-api/relay/helper"
+	"github.com/QuantumNous/new-api/relay/resume"
 	"github.com/QuantumNous/new-api/relaykit/dto"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/QuantumNous/new-api/service"
@@ -24,6 +27,27 @@ import (
 
 func TextHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types.NewAPIError) {
 	info.InitChannelMeta(c)
+	var (
+		resumeStream    *resume.Stream
+		cancelResume    context.CancelFunc
+		originalRequest = c.Request
+		resumeSucceeded bool
+	)
+	defer func() {
+		if cancelResume != nil {
+			cancelResume()
+		}
+		c.Request = originalRequest
+		if resumeStream == nil {
+			return
+		}
+		if newAPIError != nil || !resumeSucceeded {
+			resume.Abort(c, resumeStream)
+			return
+		}
+		resume.RestoreWriter(c, resumeStream)
+		resumeStream.Complete()
+	}()
 
 	textReq, ok := info.Request.(*dto.GeneralOpenAIRequest)
 	if !ok {
@@ -74,10 +98,26 @@ func TextHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types
 	adaptor.Init(info)
 
 	passThroughGlobal := model_setting.GetGlobalSettings().PassThroughRequestEnabled
-	if info.RelayMode == relayconstant.RelayModeChatCompletions &&
+	usesResponsesAdaptor := info.RelayMode == relayconstant.RelayModeChatCompletions &&
 		!passThroughGlobal &&
 		!info.ChannelSetting.PassThroughBodyEnabled &&
-		service.ShouldChatCompletionsUseResponsesGlobal(info.ChannelId, info.ChannelType, info.OriginModelName) {
+		service.ShouldChatCompletionsUseResponsesGlobal(info.ChannelId, info.ChannelType, info.OriginModelName)
+	if resume.Requested(c.Request) {
+		if !info.IsStream || (info.RelayMode != relayconstant.RelayModeChatCompletions && info.RelayMode != relayconstant.RelayModeCompletions) || usesResponsesAdaptor {
+			return types.NewErrorWithStatusCode(fmt.Errorf("resumable responses require a streamed chat or completion request using the standard relay path"), types.ErrorCodeInvalidRequest, http.StatusBadRequest, types.ErrOptionWithSkipRetry())
+		}
+		resumeStream, err = resume.Begin(c, c.GetInt("id"), c.GetInt("token_id"))
+		if err != nil {
+			if errors.Is(err, resume.ErrInvalidID) {
+				return types.NewErrorWithStatusCode(err, types.ErrorCodeInvalidRequest, http.StatusBadRequest, types.ErrOptionWithSkipRetry())
+			}
+			if errors.Is(err, resume.ErrDuplicate) {
+				return types.NewErrorWithStatusCode(err, types.ErrorCodeInvalidRequest, http.StatusConflict, types.ErrOptionWithSkipRetry())
+			}
+			return types.NewErrorWithStatusCode(err, types.ErrorCodeBadResponse, http.StatusServiceUnavailable, types.ErrOptionWithSkipRetry())
+		}
+	}
+	if usesResponsesAdaptor {
 		applySystemPromptIfNeeded(c, info, request)
 		usage, newApiErr := textRequestViaResponses(c, info, adaptor, request)
 		if newApiErr != nil {
@@ -150,6 +190,11 @@ func TextHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types
 	}
 
 	var httpResp *http.Response
+	if resumeStream != nil {
+		requestContext, cancel := resume.DetachedContext(c.Request.Context())
+		cancelResume = cancel
+		c.Request = c.Request.WithContext(requestContext)
+	}
 	resp, err := adaptor.DoRequest(c, info, requestBody)
 	if err != nil {
 		return types.NewOpenAIError(err, types.ErrorCodeDoRequestFailed, http.StatusInternalServerError)
@@ -183,5 +228,6 @@ func TextHelper(c *gin.Context, info *relaycommon.RelayInfo) (newAPIError *types
 	} else {
 		service.PostTextConsumeQuota(c, info, usage.(*dto.Usage), nil)
 	}
+	resumeSucceeded = true
 	return nil
 }

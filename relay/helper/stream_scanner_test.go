@@ -15,6 +15,7 @@ import (
 
 	"github.com/QuantumNous/new-api/constant"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
+	"github.com/QuantumNous/new-api/relay/resume"
 	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
@@ -281,6 +282,72 @@ func TestStreamScannerHandler_ClientCancelAbortsUpstreamAndReturns(t *testing.T)
 	body := recorder.Body.String()
 	assert.Contains(t, body, "first")
 	assert.NotContains(t, body, "second")
+}
+
+func TestStreamScannerHandler_ResumableRequestContinuesAfterClientDisconnect(t *testing.T) {
+	clientContext, disconnect := context.WithCancel(context.Background())
+	defer disconnect()
+
+	pr, pw := io.Pipe()
+	t.Cleanup(func() {
+		_ = pr.Close()
+		_ = pw.Close()
+	})
+
+	recorder := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(recorder)
+	c.Request = httptest.NewRequest(http.MethodPost, "/v1/chat/completions", nil).WithContext(clientContext)
+	stream, err := resume.Begin(c, 101, 202)
+	require.NoError(t, err)
+	detachedContext, stopDetached := context.WithCancel(context.WithoutCancel(clientContext))
+	defer stopDetached()
+	c.Request = c.Request.WithContext(detachedContext)
+
+	resp := &http.Response{Body: pr}
+	info := &relaycommon.RelayInfo{
+		DisablePing: true,
+		ChannelMeta: &relaycommon.ChannelMeta{},
+	}
+	firstHandled := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		StreamScannerHandler(c, resp, info, func(data string, sr *StreamResult) {
+			_ = StringData(c, data)
+			if data == "first" {
+				close(firstHandled)
+			}
+		})
+		close(done)
+	}()
+
+	_, err = fmt.Fprint(pw, "data: first\n")
+	require.NoError(t, err)
+	select {
+	case <-firstHandled:
+	case <-time.After(2 * time.Second):
+		t.Fatal("timed out waiting for the first resumable event")
+	}
+
+	disconnect()
+	_, err = fmt.Fprint(pw, "data: second\ndata: [DONE]\n")
+	require.NoError(t, err)
+	_ = pw.Close()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("resumable stream stopped when the client disconnected")
+	}
+
+	stream.Complete()
+	resume.RestoreWriter(c, stream)
+	frames, complete, _, err := stream.FramesAfter(1)
+	require.NoError(t, err)
+	assert.True(t, complete)
+	require.Len(t, frames, 1)
+	assert.Equal(t, "id: 2\ndata: second\n\n", string(frames[0]))
+	assert.Contains(t, recorder.Body.String(), "data: first")
+	assert.NotContains(t, recorder.Body.String(), "data: second")
+	assert.Equal(t, relaycommon.StreamEndReasonDone, info.StreamStatus.EndReason)
 }
 
 // ---------- Ping tests ----------

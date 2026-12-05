@@ -14,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/i18n"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
+	"github.com/QuantumNous/new-api/relay/resume"
 	"github.com/QuantumNous/new-api/relaykit/types"
 	"github.com/QuantumNous/new-api/service"
 	"github.com/QuantumNous/new-api/service/authz"
@@ -636,6 +637,10 @@ func TokenAuth() func(c *gin.Context) {
 
 		err = SetupContextForToken(c, token, parts...)
 		if err != nil {
+			return
+		}
+		if resume.Requested(c.Request) && !resume.SupportsRequest(c.Request) {
+			abortWithOpenAiMessage(c, http.StatusBadRequest, "Resumable streaming is supported only for streamed chat and completion requests")
 			return
 		}
 		c.Next()

@@ -87,6 +87,25 @@ func TestListModelsSupportsOpenAIAndGeminiAuthentication(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("resumable response retrieval requires the originating API token", func(t *testing.T) {
+		unauthorized := httptest.NewRecorder()
+		engine.ServeHTTP(unauthorized, httptest.NewRequest(http.MethodGet, "/v1/resume/missing", nil))
+		assert.Equal(t, http.StatusUnauthorized, unauthorized.Code)
+
+		authorized := httptest.NewRecorder()
+		request := httptest.NewRequest(http.MethodGet, "/v1/resume/missing", nil)
+		request.Header.Set("Authorization", "Bearer modelstestkey")
+		engine.ServeHTTP(authorized, request)
+		assert.Equal(t, http.StatusNotFound, authorized.Code)
+
+		unsupported := httptest.NewRecorder()
+		request = httptest.NewRequest(http.MethodGet, "/v1/resume/missing", nil)
+		request.Header.Set("Authorization", "Bearer modelstestkey")
+		request.Header.Set("X-NewAPI-Resume", "true")
+		engine.ServeHTTP(unsupported, request)
+		assert.Equal(t, http.StatusBadRequest, unsupported.Code)
+	})
 }
 
 func setupRelayRouterTestDB(t *testing.T) {
