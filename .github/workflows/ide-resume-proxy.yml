@@ -1,0 +1,58 @@
+name: Build IDE Resume Proxy
+
+on:
+  push:
+    paths:
+      - 'VERSION'
+      - 'tools/ide-resume-proxy/**'
+      - '.github/workflows/ide-resume-proxy.yml'
+  pull_request:
+    paths:
+      - 'VERSION'
+      - 'tools/ide-resume-proxy/**'
+      - '.github/workflows/ide-resume-proxy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: tools/ide-resume-proxy/go.mod
+          cache-dependency-path: tools/ide-resume-proxy/go.sum
+
+      - name: Test, vet, and build
+        id: build
+        working-directory: tools/ide-resume-proxy
+        run: |
+          go test ./...
+          go vet ./...
+          $version = (Get-Content ../../VERSION -Raw).Trim()
+          $binary = "ide-resume-proxy-$version-windows-amd64.exe"
+          $env:CGO_ENABLED = '0'
+          go build -trimpath -ldflags '-s -w' -o $binary ./cmd/ide-resume-proxy
+          $checksum = (Get-FileHash $binary -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -NoNewline "$binary.sha256" "$checksum  $binary"
+          "artifact_name=ide-resume-proxy-$version-windows-amd64" >> $env:GITHUB_OUTPUT
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ steps.build.outputs.artifact_name }}
+          path: |
+            tools/ide-resume-proxy/ide-resume-proxy-*.exe
+            tools/ide-resume-proxy/ide-resume-proxy-*.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
