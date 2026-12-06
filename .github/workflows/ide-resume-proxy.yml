@@ -44,7 +44,8 @@ jobs:
           $env:CGO_ENABLED = '0'
           go build -trimpath -ldflags '-s -w' -o $binary ./cmd/ide-resume-proxy
           $checksum = (Get-FileHash $binary -Algorithm SHA256).Hash.ToLowerInvariant()
-          Set-Content -NoNewline "$binary.sha256" "$checksum  $binary"
+          $checksumFile = "${binary}.sha256"
+          Set-Content -NoNewline -Path $checksumFile -Value "$checksum  $binary"
           "artifact_name=ide-resume-proxy-$version-windows-amd64" >> $env:GITHUB_OUTPUT
 
       - name: Upload Windows executable
