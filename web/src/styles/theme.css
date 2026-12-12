@@ -98,9 +98,9 @@ For commercial licensing, please contact support@quantumnous.com
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* ── Default theme: framed sheet ───────────────────────────────────────
- * A cool working ground, paper content surfaces, graphite ink and a
- * restrained blue data accent. Named presets remain available. */
+/* ── Default theme: white sheet ────────────────────────────────────────
+ * White page, sidebar and card surfaces; graphite ink and a restrained
+ * blue data accent. Named presets remain available. */
 :root {
   color-scheme: light;
   --radius: 0.7rem;
@@ -115,12 +115,12 @@ For commercial licensing, please contact support@quantumnous.com
   /* Display face for headings and titles. Paper uses the serif; named
    * presets reset this to the body font in theme-presets.css. */
   --font-display: var(--font-serif);
-  /* Framed-sheet foundation: a cool ground, paper surfaces and graphite ink. */
-  --background: oklch(0.972 0.009 250);
+  /* White backgrounds share one surface; borders keep adjacent regions clear. */
+  --background: oklch(1 0 0);
   --foreground: oklch(0.24 0.025 255);
-  --card: oklch(0.998 0.003 250);
+  --card: oklch(1 0 0);
   --card-foreground: oklch(0.24 0.025 255);
-  --popover: oklch(0.998 0.003 250);
+  --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0.025 255);
   --primary: oklch(0.29 0.035 255);
   --primary-foreground: oklch(0.99 0.003 250);
@@ -151,7 +151,7 @@ For commercial licensing, please contact support@quantumnous.com
   --overview-accent-1: var(--chart-1);
   --overview-accent-2: var(--chart-2);
   --overview-accent-3: var(--chart-3);
-  --sidebar: oklch(0.955 0.012 250);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.3 0.03 255);
   --sidebar-primary: oklch(0.29 0.035 255);
   --sidebar-primary-foreground: oklch(0.99 0.003 250);

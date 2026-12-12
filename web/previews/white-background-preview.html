@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>New API — White background preview</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          "Public Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #25303b;
+        background: #fff;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink: #25303b;
+        --muted: #5b6878;
+        --border: #dce3eb;
+        --soft-border: #e9edf2;
+        --accent: #3478d4;
+        --accent-soft: #eef5ff;
+        --positive: #16845e;
+      }
+
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; background: #fff; }
+      button, a { font: inherit; }
+      button { color: inherit; }
+      .shell { min-height: 100vh; }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 5;
+        display: flex;
+        width: 240px;
+        flex-direction: column;
+        padding: 19px 14px 14px;
+        background: #fff;
+        border-right: 1px solid var(--border);
+      }
+      .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 23px; color: var(--ink); text-decoration: none; }
+      .brand-mark { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 8px; background: #eaf2ff; color: #2867b8; }
+      .brand-name { font-size: 15px; font-weight: 650; letter-spacing: -.025em; }
+      .workspace { display: flex; align-items: center; gap: 10px; padding: 10px 9px; margin-bottom: 23px; border: 1px solid var(--border); border-radius: 8px; }
+      .workspace-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; background: #edf4ff; color: #2e69b7; font-size: 12px; font-weight: 700; }
+      .workspace-copy { min-width: 0; flex: 1; }
+      .workspace-copy strong, .workspace-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .workspace-copy strong { font-size: 12px; font-weight: 600; }
+      .workspace-copy span { margin-top: 3px; color: var(--muted); font-size: 12px; }
+      .nav-label { padding: 0 10px; margin: 0 0 8px; color: #586676; font-size: 12px; font-weight: 600; }
+      .nav { display: grid; gap: 3px; }
+      .nav a { display: flex; min-height: 36px; align-items: center; gap: 11px; padding: 0 10px; border-radius: 6px; color: #536171; font-size: 12px; text-decoration: none; transition: background .16s ease, color .16s ease; }
+      .nav a:hover { background: #f6f8fb; color: var(--ink); }
+      .nav a[aria-current="page"] { background: var(--accent-soft); color: #245fae; font-weight: 600; }
+      .nav svg { width: 16px; height: 16px; flex: none; stroke: currentColor; }
+      .nav-spacer { height: 24px; }
+      .sidebar-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--soft-border); }
+      .profile { display: flex; align-items: center; gap: 10px; padding: 11px 8px 2px; }
+      .avatar { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 50%; background: #e8edf4; color: #405064; font-size: 12px; font-weight: 650; }
+      .profile-copy { flex: 1; }
+      .profile-copy strong, .profile-copy span { display: block; }
+      .profile-copy strong { font-size: 12px; font-weight: 600; }
+      .profile-copy span { margin-top: 3px; color: var(--muted); font-size: 12px; }
+      .main { min-height: 100vh; margin-left: 240px; background: #fff; }
+      .topbar { position: sticky; top: 0; z-index: 3; display: flex; height: 54px; align-items: center; gap: 14px; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--border); }
+      .icon-button, .mobile-menu { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #596779; cursor: pointer; }
+      .icon-button:hover, .mobile-menu:hover { background: #f4f6f9; color: var(--ink); }
+      .icon-button svg, .mobile-menu svg { width: 17px; height: 17px; stroke: currentColor; }
+      .search { display: flex; width: min(320px, 42vw); height: 36px; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; color: #687585; font-size: 12px; }
+      .search svg { width: 15px; height: 15px; stroke: currentColor; }
+      .search kbd { margin-left: auto; color: #586676; font-family: inherit; font-size: 12px; }
+      .toolbar-spacer { flex: 1; }
+      .toolbar-divider { width: 1px; height: 20px; background: var(--soft-border); }
+      .main-content { width: min(100%, 1420px); margin: 0 auto; padding: 32px 36px 48px; }
+      .page-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 27px; }
+      .page-heading h1 { margin: 0; color: #202a35; font-size: 23px; font-weight: 640; letter-spacing: -.035em; }
+      .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+      .heading-actions { display: flex; align-items: center; gap: 9px; }
+      .select-button, .outline-button { display: inline-flex; min-height: 34px; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #455363; font-size: 12px; cursor: pointer; }
+      .select-button:hover, .outline-button:hover { background: #f8fafc; border-color: #cbd5e0; }
+      .primary-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border: 1px solid #2c6dbe; border-radius: 6px; background: #2f70c3; color: #fff; font-size: 12px; font-weight: 550; cursor: pointer; }
+      .primary-button:hover { background: #2864af; }
+      .primary-button svg, .select-button svg, .outline-button svg { width: 14px; height: 14px; stroke: currentColor; }
+      .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 17px; }
+      .metric { min-height: 116px; padding: 17px 18px 15px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+      .metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #536171; font-size: 12px; }
+      .metric-top svg { width: 15px; height: 15px; color: #778494; stroke: currentColor; }
+      .metric-value { margin-top: 14px; color: #202a35; font-size: 24px; font-weight: 620; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+      .metric-note { display: flex; align-items: center; gap: 5px; margin-top: 7px; color: var(--muted); font-size: 12px; }
+      .metric-note .positive { color: var(--positive); font-weight: 600; }
+      .grid-main { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(250px, .95fr); gap: 16px; align-items: stretch; margin-bottom: 17px; }
+      .panel { min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+      .panel-head { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 17px; border-bottom: 1px solid var(--soft-border); }
+      .panel-title { color: #293440; font-size: 12px; font-weight: 620; }
+      .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+      .periods { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--soft-border); border-radius: 6px; }
+      .periods button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: #586676; font-size: 12px; cursor: pointer; }
+      .periods button[aria-selected="true"] { background: #eef4fc; color: #2b66b1; font-weight: 600; }
+      .chart-wrap { padding: 14px 16px 11px; }
+      .chart-summary { display: flex; align-items: baseline; gap: 8px; padding: 0 3px 8px; }
+      .chart-summary strong { color: #25303b; font-size: 21px; font-weight: 620; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+      .chart-summary span { color: var(--muted); font-size: 12px; }
+      .chart { display: block; width: 100%; height: 180px; overflow: visible; }
+      .chart text { fill: #586676; font-family: inherit; font-size: 12px; }
+      .legend { display: flex; align-items: center; gap: 7px; color: #586676; font-size: 12px; }
+      .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+      .usage-list { padding: 5px 17px 11px; }
+      .usage-row { display: flex; min-height: 49px; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #edf0f3; }
+      .usage-row:last-child { border-bottom: 0; }
+      .usage-name { display: flex; min-width: 0; align-items: center; gap: 9px; color: #435060; font-size: 12px; }
+      .provider-mark { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border: 1px solid #e4e9ef; border-radius: 6px; background: #fff; color: #405a78; font-size: 12px; font-weight: 650; }
+      .usage-value { flex: none; color: #2b3541; font-size: 12px; font-weight: 570; font-variant-numeric: tabular-nums; }
+      .table-panel { overflow: hidden; }
+      .table-head { min-height: 55px; }
+      .table-wrap { overflow-x: auto; padding: 6px 0 8px; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { height: 38px; padding: 0 16px; color: #596777; background: #fff; font-size: 12px; font-weight: 550; white-space: nowrap; }
+      td { height: 48px; padding: 0 16px; border-top: 1px solid #edf0f3; color: #455262; font-size: 12px; white-space: nowrap; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .model { display: flex; align-items: center; gap: 9px; color: #293440; font-weight: 580; }
+      .model-mark { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 6px; background: #f1f5fa; color: #506177; font-size: 12px; font-weight: 650; }
+      .vendor { color: #697687; }
+      .delta { color: var(--positive); }
+      .status { display: inline-flex; align-items: center; gap: 6px; color: #4b7767; }
+      .status::before { width: 6px; height: 6px; border-radius: 50%; background: #40a681; content: ""; }
+      .preview-note { padding: 18px 0 0; color: #687585; font-size: 12px; }
+      .mobile-menu { display: none; }
+      :focus-visible { outline: 2px solid #3478d4; outline-offset: 2px; }
+
+      @media (max-width: 1100px) {
+        .sidebar { width: 210px; }
+        .main { margin-left: 210px; }
+        .main-content { padding-right: 24px; padding-left: 24px; }
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-main { grid-template-columns: minmax(0, 1.4fr) minmax(230px, .9fr); }
+      }
+      @media (max-width: 760px) {
+        .sidebar { transform: translateX(-100%); transition: transform .2s ease; box-shadow: none; }
+        .sidebar[data-open="true"] { transform: translateX(0); box-shadow: 8px 0 28px #15263a1c; }
+        .main { margin-left: 0; }
+        .topbar { height: 52px; gap: 9px; padding: 0 14px; }
+        .mobile-menu { display: grid; }
+        .topbar .sidebar-trigger { display: none; }
+        .search { width: min(250px, 50vw); }
+        .search kbd, .toolbar-divider, .optional-tool { display: none; }
+        .main-content { padding: 23px 16px 36px; }
+        .page-heading { margin-bottom: 20px; }
+        .page-heading h1 { font-size: 21px; }
+        .grid-main { grid-template-columns: 1fr; }
+        .chart { height: 160px; }
+      }
+      @media (max-width: 460px) {
+        .metrics { gap: 9px; }
+        .metric { min-height: 102px; padding: 13px; }
+        .metric-value { margin-top: 12px; font-size: 21px; }
+        .metric-top { font-size: 12px; }
+        .heading-actions { width: 100%; }
+        .heading-actions .select-button { flex: 1; justify-content: space-between; }
+        .panel-head { padding: 0 12px; }
+        .panel-title { font-size: 12px; }
+        .periods button { padding: 0 6px; font-size: 12px; }
+        .chart-wrap { padding-right: 10px; padding-left: 10px; }
+        th, td { padding-right: 11px; padding-left: 11px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="New API home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.5 10.5 6l4 8 2-4 2.5 7.5"/><path d="M4 19h16"/></svg>
+          </span>
+          <span class="brand-name">New API</span>
+        </a>
+
+        <div class="workspace">
+          <span class="workspace-mark" aria-hidden="true">NW</span>
+          <span class="workspace-copy"><strong>Northwind Studio</strong><span>Workspace</span></span>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#697687" stroke-width="1.7" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+        </div>
+
+        <p class="nav-label">Workspace</p>
+        <nav class="nav" aria-label="Workspace">
+          <a href="#overview" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.3"/><rect x="13.5" y="12.5" width="7" height="8" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/></svg>Overview</a>
+          <a href="#channels"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.3 8.4 15.7 15.6"/><path d="M18 6v3M16.5 7.5h3"/></svg>Channels</a>
+          <a href="#models"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21"/></svg>Models</a>
+          <a href="#usage"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="m7 15 3-4 3 2 5-7"/></svg>Usage logs</a>
+          <a href="#keys"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 7-7 3 3-2 2-2-2-2 2 2 2-3 3"/></svg>API keys</a>
+        </nav>
+        <div class="nav-spacer"></div>
+        <p class="nav-label">Manage</p>
+        <nav class="nav" aria-label="Manage">
+          <a href="#users"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14.5a5 5 0 0 1 3.5 4.5"/></svg>Users</a>
+          <a href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.3 1-1.5 2.6-1.6-.6a8.2 8.2 0 0 1-1.5.9l-.3 1.7h-3l-.4-1.7a8 8 0 0 1-1.5-.9l-1.6.6-1.5-2.6 1.3-1a7 7 0 0 1 0-1.8l-1.3-1 1.5-2.6 1.6.6a8 8 0 0 1 1.5-.9l.4-1.7h3l.3 1.7a8.2 8.2 0 0 1 1.5.9l1.6-.6 1.5 2.6-1.3 1a7 7 0 0 1-.1 1.8Z"/></svg>Settings</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="profile"><span class="avatar" aria-hidden="true">JD</span><span class="profile-copy"><strong>Jordan Davis</strong><span>Administrator</span></span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#697687" stroke-width="1.7" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div>
+        </div>
+      </aside>
+
+      <main class="main" id="overview">
+        <header class="topbar">
+          <button class="mobile-menu" id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+          <button class="icon-button sidebar-trigger" type="button" aria-label="Toggle sidebar"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+          <div class="search" role="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></svg><span>Search</span><kbd>⌘ K</kbd></div>
+          <span class="toolbar-spacer"></span>
+          <button class="icon-button optional-tool" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
+          <span class="toolbar-divider"></span>
+          <button class="icon-button optional-tool" type="button" aria-label="Language">文</button>
+          <button class="icon-button" type="button" aria-label="Theme settings"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9c0-.6-.6-1-1.2-.8A6.5 6.5 0 0 1 12 4.5c-.2-.7.2-1.5 0-1.5Z"/><path d="M16 3.5v4M14 5.5h4"/></svg></button>
+        </header>
+
+        <div class="main-content">
+          <section class="page-heading" aria-labelledby="pageTitle">
+            <div><h1 id="pageTitle">My dashboard</h1><p>A clear view of your gateway activity and model usage.</p></div>
+            <div class="heading-actions">
+              <button class="select-button" type="button"><span>This month</span><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></button>
+              <button class="primary-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add channel</button>
+            </div>
+          </section>
+
+          <section class="metrics" aria-label="Usage summary">
+            <article class="metric"><div class="metric-top"><span>Total requests</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19V5M4 19h16M7 15l3-4 3 2 5-7"/></svg></div><div class="metric-value">248,391</div><div class="metric-note"><span class="positive">+12.8%</span><span>compared with last month</span></div></article>
+            <article class="metric"><div class="metric-top"><span>Tokens consumed</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z"/><path d="m3.8 7.7 8.2 4.5 8.2-4.5M12 12.2V21"/></svg></div><div class="metric-value">84.2M</div><div class="metric-note"><span class="positive">+8.2%</span><span>compared with last month</span></div></article>
+            <article class="metric"><div class="metric-top"><span>Active channels</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.3 8.4 15.7 15.6M18 6v3M16.5 7.5h3"/></svg></div><div class="metric-value">12</div><div class="metric-note"><span>Across 4 providers</span></div></article>
+            <article class="metric"><div class="metric-top"><span>Available quota</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div><div class="metric-value">$1,284</div><div class="metric-note"><span>Balance remaining</span></div></article>
+          </section>
+
+          <section class="grid-main" aria-label="Usage analytics">
+            <article class="panel">
+              <header class="panel-head"><div><div class="panel-title">Request activity</div><div class="panel-subtitle">Successful requests over time</div></div><div class="periods" role="tablist" aria-label="Chart time range"><button type="button" role="tab" aria-selected="false">7 days</button><button type="button" role="tab" aria-selected="true">30 days</button><button type="button" role="tab" aria-selected="false">90 days</button></div></header>
+              <div class="chart-wrap"><div class="chart-summary"><strong>248,391</strong><span>requests this month</span><span class="legend"><i class="legend-dot"></i>Requests</span></div>
+                <svg class="chart" viewBox="0 0 680 190" role="img" aria-label="Illustrative request activity chart, rising through the month">
+                  <g stroke="#edf0f4" stroke-width="1"><path d="M45 20H670M45 60H670M45 100H670M45 140H670"/></g>
+                  <g><text x="2" y="23">12k</text><text x="2" y="63">9k</text><text x="2" y="103">6k</text><text x="2" y="143">3k</text><text x="38" y="175">May 1</text><text x="188" y="175">May 8</text><text x="338" y="175">May 15</text><text x="488" y="175">May 22</text><text x="635" y="175">May 30</text></g>
+                  <path d="M45 128 C75 125 89 111 117 116 S160 126 181 101 220 108 241 94 278 109 301 81 341 92 364 70 402 77 426 60 463 82 485 54 524 62 548 43 585 53 607 33 642 45 663 25 L663 153H45Z" fill="#2f78d71c"/>
+                  <path d="M45 128 C75 125 89 111 117 116 S160 126 181 101 220 108 241 94 278 109 301 81 341 92 364 70 402 77 426 60 463 82 485 54 524 62 548 43 585 53 607 33 642 45 663 25" fill="none" stroke="#3478d4" stroke-width="2.5" stroke-linecap="round"/>
+                  <circle cx="663" cy="25" r="4" fill="#3478d4" stroke="#fff" stroke-width="2"/>
+                </svg>
+              </div>
+            </article>
+
+            <article class="panel" id="channels">
+              <header class="panel-head"><div><div class="panel-title">Usage by provider</div><div class="panel-subtitle">Token volume this month</div></div><button class="icon-button" type="button" aria-label="More provider options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button></header>
+              <div class="usage-list">
+                <div class="usage-row"><span class="usage-name"><span class="provider-mark">OAI</span>OpenAI</span><span class="usage-value">32.8M</span></div>
+                <div class="usage-row"><span class="usage-name"><span class="provider-mark">AN</span>Anthropic</span><span class="usage-value">24.1M</span></div>
+                <div class="usage-row"><span class="usage-name"><span class="provider-mark">GE</span>Google AI</span><span class="usage-value">18.6M</span></div>
+                <div class="usage-row"><span class="usage-name"><span class="provider-mark">AZ</span>Azure OpenAI</span><span class="usage-value">8.7M</span></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel table-panel" id="models" aria-labelledby="modelTitle">
+            <header class="panel-head table-head"><div><div class="panel-title" id="modelTitle">Top models</div><div class="panel-subtitle">Most requested models this month</div></div><button class="outline-button" type="button">View all<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></header>
+            <div class="table-wrap"><table><thead><tr><th>Model</th><th>Provider</th><th class="num">Requests</th><th class="num">Tokens</th><th>Availability</th></tr></thead><tbody>
+              <tr><td><span class="model"><span class="model-mark">G</span>gpt-4.1</span></td><td class="vendor">OpenAI</td><td class="num">82,410</td><td class="num">28.4M</td><td><span class="status">Available</span></td></tr>
+              <tr><td><span class="model"><span class="model-mark">C</span>claude-sonnet-4</span></td><td class="vendor">Anthropic</td><td class="num">61,205</td><td class="num">24.1M</td><td><span class="status">Available</span></td></tr>
+              <tr><td><span class="model"><span class="model-mark">G</span>gemini-2.5-pro</span></td><td class="vendor">Google AI</td><td class="num">43,781</td><td class="num">18.6M</td><td><span class="status">Available</span></td></tr>
+            </tbody></table></div>
+          </section>
+          <p class="preview-note">Standalone UI preview · illustrative sample figures · light theme with white page and panel backgrounds</p>
+        </div>
+      </main>
+    </div>
+    <script>
+      const menuButton = document.querySelector('#menuButton')
+      const sidebar = document.querySelector('#sidebar')
+      menuButton?.addEventListener('click', () => {
+        const isOpen = sidebar?.getAttribute('data-open') === 'true'
+        sidebar?.setAttribute('data-open', String(!isOpen))
+        menuButton.setAttribute('aria-expanded', String(!isOpen))
+        menuButton.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation')
+      })
+      document.querySelectorAll('.periods [role="tab"]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.periods [role="tab"]').forEach((item) => item.setAttribute('aria-selected', String(item === tab)))
+        })
+      })
+    </script>
+  </body>
+</html>
+
