@@ -49,14 +49,13 @@ describe('rankings page scrolling', () => {
     )
 
     const scrollRegion = screen.getByRole('region', { name: 'Rankings' })
-    expect(scrollRegion).toHaveAttribute(
-      'data-scroll-behavior',
-      'scrollable'
-    )
+    expect(scrollRegion).toHaveAttribute('tabindex', '0')
+    expect(scrollRegion).toHaveAttribute('data-scroll-behavior', 'scrollable')
     expect(scrollRegion).toHaveClass(
       'min-h-0',
       'flex-1',
-      'overflow-y-auto'
+      'overflow-y-auto',
+      'touch-pan-y'
     )
   })
 })

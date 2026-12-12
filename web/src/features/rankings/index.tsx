@@ -100,10 +100,12 @@ export function Rankings() {
       <div
         className={cn(
           'relative',
-          isConsolePageShell && 'min-h-0 flex-1 overflow-y-auto'
+          isConsolePageShell &&
+            'min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain'
         )}
         role={isConsolePageShell ? 'region' : undefined}
         aria-label={isConsolePageShell ? t('Rankings') : undefined}
+        tabIndex={isConsolePageShell ? 0 : undefined}
         data-scroll-behavior={isConsolePageShell ? 'scrollable' : undefined}
       >
         <PageTransition
