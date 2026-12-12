@@ -97,7 +97,15 @@ export function Rankings() {
 
   return (
     <PublicLayout showMainContainer={false}>
-      <div className='relative'>
+      <div
+        className={cn(
+          'relative',
+          isConsolePageShell && 'min-h-0 flex-1 overflow-y-auto'
+        )}
+        role={isConsolePageShell ? 'region' : undefined}
+        aria-label={isConsolePageShell ? t('Rankings') : undefined}
+        data-scroll-behavior={isConsolePageShell ? 'scrollable' : undefined}
+      >
         <PageTransition
           className={cn(
             'relative mx-auto w-full max-w-[1280px] space-y-12 px-3 pb-10 sm:px-6 sm:pb-12 xl:px-8',
