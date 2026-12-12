@@ -46,20 +46,14 @@ export function AnimateInView(props: AnimateInViewProps) {
     if (!el) return
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (mq.matches) {
-      el.classList.remove('opacity-0')
-      el.classList.add(`landing-animate-${animation}`)
-      return
-    }
+    if (mq.matches) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          el.classList.remove('opacity-0')
           el.classList.add(`landing-animate-${animation}`)
           if (once) observer.unobserve(el)
         } else if (!once) {
-          el.classList.add('opacity-0')
           el.classList.remove(`landing-animate-${animation}`)
         }
       },
@@ -73,10 +67,7 @@ export function AnimateInView(props: AnimateInViewProps) {
   return (
     <Tag
       ref={ref as never}
-      className={cn(
-        'opacity-0 will-change-[transform,opacity]',
-        props.className
-      )}
+      className={cn(props.className)}
       style={{ animationDelay: delay ? `${delay}ms` : undefined }}
     >
       {props.children}

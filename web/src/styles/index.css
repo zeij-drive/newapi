@@ -107,6 +107,12 @@ For commercial licensing, please contact support@quantumnous.com
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
+  #root {
+    /* Keep the shared negative-z backdrop above the body canvas but below
+     * every page surface, so animated texture remains visible at safe gaps. */
+    isolation: isolate;
+    min-height: 100svh;
+  }
   html {
     @apply overflow-x-hidden font-sans;
   }
@@ -116,6 +122,22 @@ For commercial licensing, please contact support@quantumnous.com
      * (defined in theme.css, swapped by `[data-theme-font='...']` blocks
      * in theme-presets.css). Defaults to the project's humanist sans. */
     font-family: var(--font-body);
+  }
+
+  /* Keep theme changes and common surfaces from snapping between states.
+   * Restrict this to colors; shadows and layout stay out of the transition. */
+  @media (prefers-reduced-motion: no-preference) {
+    body,
+    [data-slot='card'],
+    [data-slot='sidebar-inner'],
+    [data-slot='sidebar-inset'],
+    [data-slot='popover-content'],
+    [data-slot='dialog-content'],
+    [data-slot='sheet-content'] {
+      transition-property: color, background-color, border-color;
+      transition-duration: 180ms;
+      transition-timing-function: ease-out;
+    }
   }
 
   :focus-visible {
@@ -149,48 +171,42 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* Vercel Geist-style skeleton shimmer */
-.skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--skeleton-base) 0%,
-    var(--skeleton-base) 33%,
-    var(--skeleton-highlight) 50%,
-    var(--skeleton-base) 67%,
-    var(--skeleton-base) 100%
-  );
-  background-size: 300% 100%;
-  animation: skeleton-shimmer 1.8s ease-in-out infinite;
+/* Shared loading indicator. A single compositor-friendly transform keeps
+ * loading feedback visible without adding a full-screen animation loop. */
+.loading-state__icon {
+  animation: loading-state-spin 900ms linear infinite;
+  transform-origin: center;
 }
 
-@keyframes skeleton-shimmer {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: -100% 50%;
+.loading-state__message {
+  animation: loading-state-message-in 240ms ease-out both;
+}
+
+@keyframes loading-state-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
-/* Override auto-skeleton-react inline styles with Vercel shimmer */
-.auto-skeleton-fade [class^='skeleton-'] {
-  background: linear-gradient(
-    90deg,
-    var(--skeleton-base) 0%,
-    var(--skeleton-base) 33%,
-    var(--skeleton-highlight) 50%,
-    var(--skeleton-base) 67%,
-    var(--skeleton-base) 100%
-  ) !important;
-  background-size: 300% 100% !important;
-  animation: skeleton-shimmer 1.8s ease-in-out infinite !important;
+@keyframes loading-state-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer,
-  .auto-skeleton-fade [class^='skeleton-'] {
+  .animate-spin,
+  .loading-state__icon,
+  .loading-state__message,
+  .terminal-demo-blink,
+  .terminal-demo-spin,
+  .terminal-demo-pulse {
     animation: none !important;
-    background: var(--skeleton-base) !important;
   }
 }
 
@@ -441,12 +457,10 @@ For commercial licensing, please contact support@quantumnous.com
 
   .animate-scroll-up {
     animation: scroll-up 20s linear infinite;
-    will-change: transform;
   }
 
   .animate-scroll-down {
     animation: scroll-up 20s linear infinite reverse;
-    will-change: transform;
   }
 
   /* Pause animation on hover */
@@ -461,7 +475,7 @@ For commercial licensing, please contact support@quantumnous.com
   .animate-appear-zoom,
   .animate-scroll-up,
   .animate-scroll-down,
-  [data-slot='table'] tbody tr {
+  [data-slot='table'] tbody tr:nth-child(-n + 8) {
     animation: none !important;
     opacity: 1;
     transform: none;
@@ -577,7 +591,7 @@ For commercial licensing, please contact support@quantumnous.com
   }
 
   /* Table row stagger-in animation */
-  [data-slot='table'] tbody tr {
+  [data-slot='table'] tbody tr:nth-child(-n + 8) {
     animation: tableRowEnter 0.2s cubic-bezier(0.33, 1, 0.68, 1) both;
   }
   [data-slot='table'] tbody tr:nth-child(2) {
@@ -600,15 +614,6 @@ For commercial licensing, please contact support@quantumnous.com
   }
   [data-slot='table'] tbody tr:nth-child(8) {
     animation-delay: 175ms;
-  }
-  [data-slot='table'] tbody tr:nth-child(9) {
-    animation-delay: 200ms;
-  }
-  [data-slot='table'] tbody tr:nth-child(10) {
-    animation-delay: 225ms;
-  }
-  [data-slot='table'] tbody tr:nth-child(n + 11) {
-    animation-delay: 250ms;
   }
 }
 
@@ -671,6 +676,17 @@ For commercial licensing, please contact support@quantumnous.com
   animation: terminal-demo-pulse 1.5s ease-in-out infinite;
 }
 
+@media (max-width: 767px), (update: slow) {
+  .animate-scroll-up,
+  .animate-scroll-down,
+  [class*='animate-[spin_'],
+  .terminal-demo-blink,
+  .terminal-demo-spin,
+  .terminal-demo-pulse {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .terminal-demo-blink,
   .terminal-demo-spin,
@@ -679,29 +695,15 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-/* ── Auto group flowing border ── */
-@property --auto-group-flow-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes auto-group-flow-border-travel {
-  to {
-    --auto-group-flow-angle: 360deg;
-  }
-}
-
 /* Border-only effect: the conic gradient covers the whole layer, but the
  * two-layer mask (content-box XOR full box) keeps only a `padding`-wide
- * ring visible, so the highlight hugs the rounded perimeter. Animating
- * the gradient's start angle makes the bright segment travel around all
- * four edges and corners without touching the interior. */
+ * ring visible, so the restrained accent hugs the rounded perimeter without
+ * a permanent animation loop. */
 .auto-group-flow-border {
   padding: 1.5px;
   border-radius: inherit;
   background: conic-gradient(
-    from var(--auto-group-flow-angle),
+    from 0deg,
     transparent 0deg,
     transparent 240deg,
     color-mix(in oklch, var(--primary) 45%, transparent) 300deg,
@@ -716,19 +718,17 @@ For commercial licensing, please contact support@quantumnous.com
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: auto-group-flow-border-travel 3.2s linear infinite;
 }
 
 .auto-group-flow-border-subtle {
   padding: 1px;
   background: conic-gradient(
-    from var(--auto-group-flow-angle),
+    from 0deg,
     transparent 0deg 300deg,
     color-mix(in oklch, var(--primary) 30%, transparent) 318deg,
     var(--primary) 348deg,
     transparent 360deg
   );
-  animation-duration: 3s;
 }
 
 @media (prefers-reduced-motion: reduce) {

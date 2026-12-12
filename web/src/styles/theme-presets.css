@@ -419,11 +419,6 @@ For commercial licensing, please contact support@quantumnous.com
   --paper-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   --paper-shadow-lift: 0 6px 16px -6px rgb(0 0 0 / 0.14);
   --paper-ink-blob-1: color-mix(in oklch, var(--primary) 14%, transparent);
-  --paper-ink-blob-2: color-mix(in oklch, var(--chart-2) 10%, transparent);
-  --paper-ink-blob-3: color-mix(in oklch, var(--chart-3) 10%, transparent);
-  --paper-glow: color-mix(in oklch, var(--primary) 10%, transparent);
-  --paper-grain-opacity: 0.16;
-  --paper-rule: color-mix(in oklch, var(--foreground) 4%, transparent);
 }
 
 /* ── Semantic surface bridge ──────────────────────────────────────────── */

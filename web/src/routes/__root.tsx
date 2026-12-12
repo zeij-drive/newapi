@@ -30,9 +30,9 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { lazy, Suspense, useEffect } from 'react'
 
 import { InkRipple } from '@/components/ink-ripple'
+import { LoadingState } from '@/components/loading-state'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { PaperBackdrop } from '@/components/paper-backdrop'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Toaster } from '@/components/ui/sonner'
 import {
   ConsolePublicPageContext,
@@ -67,7 +67,7 @@ function ConsoleShellFallback() {
       <main className='flex min-w-0 flex-1 flex-col'>
         <header className='bg-card h-14 shrink-0 border-b' />
         <div className='bg-card min-h-0 flex-1 p-6'>
-          <Skeleton className='h-full min-h-48 w-full' />
+          <LoadingState className='h-full min-h-48' />
         </div>
       </main>
     </div>
@@ -174,6 +174,10 @@ function RootComponent() {
   )
 }
 
+function RouterLoading() {
+  return <LoadingState />
+}
+
 // 同一页面会话内避免重复检查；刷新后重新校验当前服务实例。
 let setupStatusChecked = false
 
@@ -216,6 +220,7 @@ export const Route = createRootRouteWithContext<{
     }
   },
   component: RootComponent,
+  pendingComponent: RouterLoading,
   notFoundComponent: NotFoundError,
   errorComponent: GeneralError,
 })

@@ -16,9 +16,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { useTranslation } from 'react-i18next'
 
+import { SpinnerGapIcon as Loader2 } from '@/components/glyph-icons'
 import { cn } from '@/lib/utils'
 
 interface LoadingStateProps {
@@ -40,10 +40,24 @@ export function LoadingState(props: LoadingStateProps) {
 
   if (props.inline) {
     return (
-      <span className={cn('inline-flex items-center gap-2', props.className)}>
-        <Loader2 className={cn(iconSize, 'animate-spin')} />
+      <span
+        data-slot='loading-state'
+        role='status'
+        aria-live='polite'
+        aria-label={props.message ?? t('Loading...')}
+        className={cn(
+          'loading-state inline-flex items-center gap-2',
+          props.className
+        )}
+      >
+        <Loader2
+          aria-hidden='true'
+          className={cn(iconSize, 'loading-state__icon shrink-0')}
+        />
         {props.message != null && (
-          <span className='text-muted-foreground text-sm'>{props.message}</span>
+          <span className='loading-state__message text-muted-foreground text-sm'>
+            {props.message}
+          </span>
         )}
       </span>
     )
@@ -51,15 +65,18 @@ export function LoadingState(props: LoadingStateProps) {
 
   return (
     <div
+      data-slot='loading-state'
+      role='status'
+      aria-live='polite'
       className={cn(
-        'flex min-h-[200px] flex-col items-center justify-center gap-3',
+        'loading-state flex min-h-[200px] flex-col items-center justify-center gap-3',
         props.className
       )}
     >
-      <div className='animate-spin'>
-        <Loader2 className={iconSize} />
+      <div className='loading-state__indicator' aria-hidden='true'>
+        <Loader2 className={cn(iconSize, 'loading-state__icon')} />
       </div>
-      <p className='text-muted-foreground text-sm'>
+      <p className='loading-state__message text-muted-foreground text-sm'>
         {props.message ?? t('Loading...')}
       </p>
     </div>

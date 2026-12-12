@@ -37,9 +37,11 @@ export const MOTION_TRANSITION: Record<string, Transition> = {
 
 export const MOTION_VARIANTS = {
   pageEnter: {
-    initial: { opacity: 0, y: 8, filter: 'blur(4px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
-    exit: { opacity: 0, y: -4, filter: 'blur(2px)' },
+    // Opacity + translate stay on the compositor. Avoiding blur here keeps
+    // route changes smooth on integrated GPUs and older laptops.
+    initial: { opacity: 0, y: 8 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -4 },
   },
   fadeIn: {
     initial: { opacity: 0 },

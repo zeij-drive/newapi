@@ -18,11 +18,14 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useEffect, useRef } from 'react'
 
-import { createFlowingLineGeometry } from './flowing-line-geometry'
 import { cn } from '@/lib/utils'
+
+import { createFlowingLineGeometry } from './flowing-line-geometry'
 
 /** Radians advanced per millisecond — a slow, breathing drift. */
 const SPEED = 0.00018
+/** Keep the decorative canvas below the UI refresh rate to reduce CPU work. */
+const FRAME_INTERVAL_MS = 1000 / 24
 
 type FlowingLinesProps = {
   className?: string
@@ -44,11 +47,13 @@ export function FlowingLines(props: FlowingLinesProps) {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce), (max-width: 767px), (update: slow)'
+    )
     let width = 0
     let height = 0
-    let ink = '#2a2520'
-    let accent = '#c2603c'
+    let ink = '#171717'
+    let accent = '#444444'
     let frame = 0
     let visible = true
     let geometry = createFlowingLineGeometry(0, 8)
@@ -62,7 +67,7 @@ export function FlowingLines(props: FlowingLinesProps) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1)
       width = rect.width
       height = rect.height
       geometry = createFlowingLineGeometry(width, width >= 1200 ? 12 : 8)
@@ -117,9 +122,12 @@ export function FlowingLines(props: FlowingLinesProps) {
       ctx.globalAlpha = 1
     }
 
-    const loop = (time: number) => {
-      draw(time)
-      frame = visible && !document.hidden ? requestAnimationFrame(loop) : 0
+    const loop = () => {
+      frame = 0
+      if (!visible || document.hidden) return
+
+      draw(performance.now())
+      frame = window.setTimeout(loop, FRAME_INTERVAL_MS)
     }
 
     const play = () => {
@@ -127,7 +135,13 @@ export function FlowingLines(props: FlowingLinesProps) {
         draw(start + 4000)
         return
       }
-      if (!frame) frame = requestAnimationFrame(loop)
+      if (!frame) loop()
+    }
+
+    const onMotionPreferenceChange = () => {
+      window.clearTimeout(frame)
+      frame = 0
+      if (visible && !document.hidden) play()
     }
 
     readColors()
@@ -142,7 +156,12 @@ export function FlowingLines(props: FlowingLinesProps) {
 
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible) play()
+      if (visible) {
+        play()
+      } else {
+        window.clearTimeout(frame)
+        frame = 0
+      }
     })
     intersection.observe(canvas)
 
@@ -161,16 +180,23 @@ export function FlowingLines(props: FlowingLinesProps) {
     })
 
     const onVisibility = () => {
-      if (!document.hidden) play()
+      if (document.hidden) {
+        window.clearTimeout(frame)
+        frame = 0
+      } else {
+        play()
+      }
     }
     document.addEventListener('visibilitychange', onVisibility)
+    reduceMotion.addEventListener('change', onMotionPreferenceChange)
 
     return () => {
-      cancelAnimationFrame(frame)
+      window.clearTimeout(frame)
       resizeObserver.disconnect()
       intersection.disconnect()
       themeObserver.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
+      reduceMotion.removeEventListener('change', onMotionPreferenceChange)
     }
   }, [])
 

@@ -61,107 +61,27 @@ For commercial licensing, please contact support@quantumnous.com
 
 .paper-backdrop__blob {
   position: absolute;
-  width: 58vmax;
-  height: 58vmax;
-  border-radius: 50%;
-  will-change: transform;
-}
-
-.paper-backdrop__blob--1 {
-  top: -22vmax;
-  left: -14vmax;
-  background: radial-gradient(
-    closest-side,
-    var(--paper-ink-blob-1),
-    transparent 100%
-  );
-  animation: paper-drift-1 46s ease-in-out infinite alternate;
-}
-
-.paper-backdrop__blob--2 {
-  right: -20vmax;
-  bottom: -26vmax;
-  background: radial-gradient(
-    closest-side,
-    var(--paper-ink-blob-2),
-    transparent 100%
-  );
-  animation: paper-drift-2 54s ease-in-out infinite alternate;
-}
-
-.paper-backdrop__blob--3 {
-  top: 28%;
-  left: 42%;
-  width: 40vmax;
-  height: 40vmax;
-  background: radial-gradient(
-    closest-side,
-    var(--paper-ink-blob-3),
-    transparent 100%
-  );
-  animation: paper-drift-3 62s ease-in-out infinite alternate;
-}
-
-/* Faint ledger rules, faded toward the edges so they read as texture. */
-.paper-backdrop__rules {
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 31px,
-    var(--paper-rule) 31px 32px
-  );
-  mask-image: radial-gradient(
-    ellipse 80% 70% at 50% 35%,
-    #000 30%,
-    transparent 85%
-  );
-}
-
-/* Warm lamp light that trails the pointer; position is eased in JS. */
-.paper-backdrop__glow {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transition: opacity 600ms ease;
-}
-
-.paper-backdrop__glow-orb {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 1040px;
-  height: 1040px;
-  transform: translate3d(70vw, 20vh, 0) translate(-50%, -50%);
-  background: radial-gradient(
-    circle 520px at center,
-    var(--paper-glow),
-    transparent 70%
-  );
-}
-
-.paper-backdrop[data-pointer='active'] .paper-backdrop__glow-orb {
-  will-change: transform;
-}
-
-.paper-backdrop[data-pointer='idle'] .paper-backdrop__glow {
-  opacity: 0.55;
-}
-
-/* Fibrous grain. Static noise tile — cheap and doesn't shimmer. */
-.paper-backdrop__grain {
-  position: absolute;
-  inset: 0;
-  opacity: var(--paper-grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.29 0 0 0 0 0.21 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-
-.dark .paper-backdrop__grain {
-  mix-blend-mode: soft-light;
+  inset: -14%;
+  background:
+    radial-gradient(
+      ellipse 66% 68% at 25% 20%,
+      var(--paper-ink-blob-1),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 55% 62% at 78% 76%,
+      var(--paper-ink-blob-1),
+      transparent 100%
+    );
+  transform-origin: center;
+  animation: paper-drift 96s ease-in-out infinite alternate;
 }
 
 /* Console shell finish for the shared sidebar and content surface. */
+[data-slot='sidebar-wrapper'] {
+  background-color: color-mix(in oklch, var(--sidebar) 96%, transparent);
+}
+
 [data-slot='sidebar-wrapper'] [data-slot='sidebar-inner'] {
   background: var(--sidebar);
   transition: background-color 240ms ease;
@@ -179,7 +99,7 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 [data-slot='sidebar-wrapper'] [data-slot='sidebar-inset'] {
-  background: var(--card);
+  background: color-mix(in oklch, var(--card) 88%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,39 +113,18 @@ For commercial licensing, please contact support@quantumnous.com
   }
 }
 
-@keyframes paper-drift-1 {
+@keyframes paper-drift {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
   }
-  50% {
-    transform: translate3d(12vw, 8vh, 0) scale(1.12);
-  }
   100% {
-    transform: translate3d(4vw, 18vh, 0) scale(0.96);
+    transform: translate3d(7vw, 5vh, 0) scale(1.08);
   }
 }
 
-@keyframes paper-drift-2 {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1.05);
-  }
-  50% {
-    transform: translate3d(-14vw, -10vh, 0) scale(0.94);
-  }
-  100% {
-    transform: translate3d(-6vw, -20vh, 0) scale(1.1);
-  }
-}
-
-@keyframes paper-drift-3 {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.9);
-  }
-  50% {
-    transform: translate3d(-18vw, 10vh, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(10vw, -12vh, 0) scale(1);
+@media (max-width: 767px), (update: slow), (prefers-reduced-motion: reduce) {
+  .paper-backdrop__blob {
+    animation: none;
   }
 }
 
@@ -349,8 +248,11 @@ For commercial licensing, please contact support@quantumnous.com
   .paper-stagger > :nth-child(5) {
     animation-delay: 200ms;
   }
-  .paper-stagger > :nth-child(n + 6) {
+  .paper-stagger > :nth-child(6) {
     animation-delay: 250ms;
+  }
+  .paper-stagger > :nth-child(n + 7) {
+    animation: none;
   }
 }
 
@@ -396,6 +298,11 @@ For commercial licensing, please contact support@quantumnous.com
   .paper-title-rule,
   .paper-stagger > * {
     animation: none !important;
+  }
+  [data-slot='table'] tbody tr {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
   }
   .ink-ripple {
     display: none;
