@@ -48,11 +48,11 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible={collapsible} variant={variant}>
-      <SidebarHeader className='px-3 pt-4 pb-2'>
+      <SidebarHeader className='px-3 pt-5 pb-3'>
         <SystemBrand variant='sidebar' />
       </SidebarHeader>
 
-      <SidebarContent className='py-2'>
+      <SidebarContent className='py-3'>
         <AnimatePresence mode='wait' initial={false}>
           <motion.div
             key={key}

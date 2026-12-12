@@ -164,7 +164,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       className={cn(
         'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300',
         scrolled
-          ? 'bg-background/80 border-border/70 backdrop-blur-md'
+          ? 'bg-card border-border/80'
           : 'border-transparent',
         props.className
       )}

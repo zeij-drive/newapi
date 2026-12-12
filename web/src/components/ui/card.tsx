@@ -30,7 +30,7 @@ function Card({
       data-slot='card'
       data-size={size}
       className={cn(
-        'group/card bg-card text-card-foreground ring-foreground/10 shadow-paper flex flex-col gap-4 overflow-hidden rounded-xl py-4 text-sm ring-1 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.2,0.7,0.3,1)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 sm:not-data-[card-hover=false]:hover:-translate-y-0.5 sm:not-data-[card-hover=false]:hover:shadow-paper-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
+        'group/card border-border bg-card text-card-foreground flex flex-col gap-4 overflow-hidden rounded-lg border py-4 text-sm transition-[border-color,background-color] duration-200 ease-out has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:gap-3 data-[size=sm]:py-3 data-[size=sm]:has-data-[slot=card-footer]:pb-0 sm:not-data-[card-hover=false]:hover:border-input sm:not-data-[card-hover=false]:hover:bg-card/90 motion-reduce:transition-none *:[img:first-child]:rounded-t-lg *:[img:last-child]:rounded-b-lg',
         className
       )}
       {...props}
