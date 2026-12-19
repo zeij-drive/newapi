@@ -90,6 +90,11 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 	// 无条件新建 StreamStatus
 	info.StreamStatus = relaycommon.NewStreamStatus()
 	clientContext := resume.ClientContext(c)
+	resumeEnabled := resume.IsEnabled(c)
+	clientDisconnected := clientContext.Done()
+	if resumeEnabled {
+		clientDisconnected = nil
+	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 
@@ -204,53 +209,30 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 		})
 	}
 
-	dataChan := make(chan string, 10)
-
-	wg.Add(1)
-	gopool.Go(func() {
-		defer func() {
-			if r := recover(); r != nil {
-				logger.LogError(c, fmt.Sprintf("data handler goroutine panic: %v", r))
-				info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonPanic, fmt.Errorf("handler panic: %v", r))
-			}
-			stop()
-			wg.Done()
-		}()
-		sr := newStreamResult(info.StreamStatus)
-		for data := range dataChan {
-			sr.reset()
-			func() {
-				writeMutex.Lock()
-				defer writeMutex.Unlock()
-				ExtendWriteDeadline(c)
-				dataHandler(data, sr)
-			}()
-			if sr.IsStopped() {
-				return
-			}
-		}
-	})
-
-	// Scanner goroutine with improved error handling
+	// Read and handle each chunk on the same goroutine. The former channel
+	// hand-off added a per-token synchronization and string-allocation path, and
+	// could drain queued chunks after the client had already disconnected.
 	wg.Add(1)
 	common.RelayCtxGo(ctx, func() {
 		defer func() {
-			close(dataChan)
 			if r := recover(); r != nil {
-				logger.LogError(c, fmt.Sprintf("scanner goroutine panic: %v", r))
-				info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonPanic, fmt.Errorf("scanner panic: %v", r))
+				logger.LogError(c, fmt.Sprintf("stream goroutine panic: %v", r))
+				info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonPanic, fmt.Errorf("stream panic: %v", r))
 			}
 			stop()
-			logger.LogDebug(c, "scanner goroutine exited")
+			logger.LogDebug(c, "stream goroutine exited")
 			wg.Done()
 		}()
 
+		sr := newStreamResult(info.StreamStatus)
 		for scanner.Scan() {
-			// 检查是否需要停止
 			select {
 			case <-stopChan:
 				return
 			case <-ctx.Done():
+				return
+			case <-clientDisconnected:
+				info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonClientGone, clientContext.Err())
 				return
 			default:
 			}
@@ -274,11 +256,14 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 				info.SetFirstResponseTime()
 				info.ReceivedResponseCount++
 
-				select {
-				case dataChan <- data:
-				case <-ctx.Done():
-					return
-				case <-stopChan:
+				sr.reset()
+				func() {
+					writeMutex.Lock()
+					defer writeMutex.Unlock()
+					ExtendWriteDeadline(c)
+					dataHandler(data, sr)
+				}()
+				if sr.IsStopped() {
 					return
 				}
 			} else {
@@ -300,18 +285,13 @@ func StreamScannerHandler(c *gin.Context, resp *http.Response, info *relaycommon
 	// A resumable stream keeps reading and settling after the initial client
 	// disconnects. Ordinary streams retain the existing cancel-on-disconnect
 	// behavior.
-	disconnected := clientContext.Done()
-	if resume.IsEnabled(c) {
-		disconnected = nil
-	}
-
 	// 主循环等待完成或超时
 	select {
 	case <-ticker.C:
 		info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonTimeout, nil)
 	case <-stopChan:
 		// EndReason already set by the goroutine that triggered stopChan
-	case <-disconnected:
+	case <-clientDisconnected:
 		// 客户端断开：立即 cleanup 关闭上游 resp.Body，解除 scanner 阻塞并让上游停止生成，
 		// 避免为已放弃的请求继续消费上游 token。
 		info.StreamStatus.SetEndReason(relaycommon.StreamEndReasonClientGone, clientContext.Err())

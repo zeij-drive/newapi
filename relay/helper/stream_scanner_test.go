@@ -243,7 +243,9 @@ func TestStreamScannerHandler_ClientCancelAbortsUpstreamAndReturns(t *testing.T)
 	go func() {
 		StreamScannerHandler(c, resp, info, func(data string, sr *StreamResult) {
 			count.Add(1)
-			_ = StringData(c, data)
+			if err := StringData(c, data); err != nil {
+				sr.Error(err)
+			}
 			if data == "first" {
 				close(firstHandled)
 			}
@@ -278,6 +280,7 @@ func TestStreamScannerHandler_ClientCancelAbortsUpstreamAndReturns(t *testing.T)
 	assert.Equal(t, int64(1), count.Load(), "no chunk after disconnect should be processed")
 	require.NotNil(t, info.StreamStatus)
 	assert.Equal(t, relaycommon.StreamEndReasonClientGone, info.StreamStatus.EndReason)
+	assert.Zero(t, info.StreamStatus.TotalErrorCount(), "client cancellation must not count as a chunk processing error")
 
 	body := recorder.Body.String()
 	assert.Contains(t, body, "first")
@@ -571,6 +574,21 @@ func TestStreamScannerHandler_StreamStatus_SoftErrors(t *testing.T) {
 	assert.Equal(t, 10, info.StreamStatus.TotalErrorCount())
 }
 
+func TestStreamScannerHandler_DoesNotCountCanceledWritesAsSoftErrors(t *testing.T) {
+	t.Parallel()
+
+	body := buildSSEBody(10)
+	c, resp, info := setupStreamTest(t, strings.NewReader(body))
+
+	StreamScannerHandler(c, resp, info, func(_ string, sr *StreamResult) {
+		sr.Error(fmt.Errorf("request context done: %w", context.Canceled))
+	})
+
+	require.NotNil(t, info.StreamStatus)
+	assert.Equal(t, relaycommon.StreamEndReasonDone, info.StreamStatus.EndReason)
+	assert.Zero(t, info.StreamStatus.TotalErrorCount())
+}
+
 func TestStreamScannerHandler_StreamStatus_MultipleErrorsPerChunk(t *testing.T) {
 	t.Parallel()
 
@@ -609,6 +627,20 @@ func TestStreamScannerHandler_StreamStatus_ErrorThenStop(t *testing.T) {
 	require.NotNil(t, info.StreamStatus)
 	assert.Equal(t, relaycommon.StreamEndReasonHandlerStop, info.StreamStatus.EndReason)
 	assert.Equal(t, 2, info.StreamStatus.TotalErrorCount())
+}
+
+func TestStreamScannerHandler_StreamStatus_CanceledStopIsClientGone(t *testing.T) {
+	t.Parallel()
+
+	c, resp, info := setupStreamTest(t, strings.NewReader(buildSSEBody(10)))
+
+	StreamScannerHandler(c, resp, info, func(_ string, sr *StreamResult) {
+		sr.Stop(context.Canceled)
+	})
+
+	require.NotNil(t, info.StreamStatus)
+	assert.Equal(t, relaycommon.StreamEndReasonClientGone, info.StreamStatus.EndReason)
+	assert.Zero(t, info.StreamStatus.TotalErrorCount())
 }
 
 func TestStreamScannerHandler_StreamStatus_InitializedIfNil(t *testing.T) {

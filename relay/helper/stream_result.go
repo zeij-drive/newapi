@@ -1,6 +1,7 @@
 package helper
 
 import (
+	"context"
 	"errors"
 
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
@@ -22,7 +23,7 @@ func newStreamResult(status *relaycommon.StreamStatus) *StreamResult {
 // Error records a soft error. The stream continues processing.
 // Can be called multiple times per chunk.
 func (r *StreamResult) Error(err error) {
-	if err == nil {
+	if err == nil || errors.Is(err, context.Canceled) {
 		return
 	}
 	r.status.RecordError(err.Error())
@@ -34,6 +35,11 @@ func (r *StreamResult) Error(err error) {
 
 // Stop records a fatal error and marks the stream to stop after this chunk.
 func (r *StreamResult) Stop(err error) {
+	if errors.Is(err, context.Canceled) {
+		r.status.SetEndReason(relaycommon.StreamEndReasonClientGone, err)
+		r.stopped = true
+		return
+	}
 	r.Error(err)
 	r.status.SetEndReason(relaycommon.StreamEndReasonHandlerStop, err)
 	r.stopped = true
