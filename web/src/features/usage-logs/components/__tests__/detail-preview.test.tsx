@@ -73,9 +73,13 @@ function makeLog(other: LogOtherData): UsageLog {
   }
 }
 
-function DetailPreview(props: { other: LogOtherData; isAdmin: boolean }) {
+function DetailPreview(props: {
+  other: LogOtherData
+  isAdmin: boolean
+  promptTokens?: number
+}) {
   const table = useReactTable({
-    data: [makeLog(props.other)],
+    data: [{ ...makeLog(props.other), prompt_tokens: props.promptTokens ?? 0 }],
     columns: useCommonLogsColumns(props.isAdmin, false),
     getCoreRowModel: getCoreRowModel(),
   })
@@ -116,16 +120,35 @@ afterEach(() => {
   client.clear()
   useSystemConfigStore.getState().setConfig(previousConfig)
 })
-function renderPreview(other: LogOtherData, isAdmin = true) {
+function renderPreview(other: LogOtherData, isAdmin = true, promptTokens = 0) {
   render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <DetailPreview other={other} isAdmin={isAdmin} />
+        <DetailPreview
+          other={other}
+          isAdmin={isAdmin}
+          promptTokens={promptTokens}
+        />
       </QueryClientProvider>
     </I18nextProvider>
   )
   return screen.getByRole('button', { name: /./ })
 }
+
+test('shows the recorded cache hit rate in desktop log details', async () => {
+  const preview = renderPreview(
+    { cache_tokens: 200, input_tokens_total: 1000 },
+    true,
+    1000
+  )
+
+  fireEvent.click(preview)
+
+  expect(
+    await screen.findByRole('progressbar', { name: 'Cache hit rate' })
+  ).toHaveAttribute('aria-valuenow', '20')
+  expect(screen.getByText('20%')).toBeVisible()
+})
 
 test('keeps log details open when the parent refreshes with unchanged data', async () => {
   const other = { model_price: 0.25 }

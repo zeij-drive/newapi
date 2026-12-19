@@ -16,46 +16,29 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import type { TFunction } from 'i18next'
-/*
-Copyright (C) 2023-2026 QuantumNous
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as
-published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version.
-
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-GNU Affero General Public License for more details.
-
-You should have received a copy of the GNU Affero General Public License
-along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-For commercial licensing, please contact support@quantumnous.com
-*/
 import {
   CopyIcon as Copy,
-  PathIcon as Route,
-  GearSixIcon as Settings2,
-  WarningIcon as AlertTriangle,
-  HeadphonesIcon as Headphones,
-  MonitorIcon as Monitor,
   CloudIcon as Cloud,
+  GearSixIcon as Settings2,
   GlobeIcon as Globe,
-  ShieldCheckIcon as ShieldCheck,
-  UserGearIcon as UserCog,
+  HeadphonesIcon as Headphones,
   InfoIcon as Info,
+  MonitorIcon as Monitor,
+  PathIcon as Route,
+  ShieldCheckIcon as ShieldCheck,
   SignInIcon as LogIn,
+  UserGearIcon as UserCog,
+  WarningIcon as AlertTriangle,
 } from '@phosphor-icons/react'
-import { CheckIcon as Check } from '@/components/glyph-icons'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
+import { CheckIcon as Check } from '@/components/glyph-icons'
 import { StatusBadge, type StatusBadgeProps } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { Progress } from '@/components/ui/progress'
 import { DynamicPricingBreakdown } from '@/features/pricing/components/dynamic-pricing-breakdown'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { BILLING_PRICING_VARS } from '@/features/pricing/lib/billing-expr'
@@ -63,7 +46,12 @@ import { pluginUsageSchema } from '@/features/pricing/lib/plugin-pricing'
 import { PolicyDecisionRecord } from '@/features/system-settings/request-policies/decision-record'
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
-import { formatLogQuota, formatTokens, formatUseTime } from '@/lib/format'
+import {
+  formatLogQuota,
+  formatPercent,
+  formatTokens,
+  formatUseTime,
+} from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 import { AuditDetailFields } from '../../audit/components/audit-detail-fields'
@@ -71,6 +59,7 @@ import type { UsageLog } from '../../data/schema'
 import {
   parseLogOther,
   getParamOverrideActionLabel,
+  getCacheHitRate,
   parseAuditLine,
   decodeBillingExprB64,
   getTieredBillingSummary,
@@ -377,6 +366,7 @@ function TokenBreakdown(props: { log: UsageLog; other: LogOtherData }) {
   const promptTokens = log.prompt_tokens || 0
   const completionTokens = log.completion_tokens || 0
   const cacheRead = other.cache_tokens || 0
+  const cacheHitRate = getCacheHitRate(promptTokens, other.cache_tokens, other)
   const cacheWrite = other.cache_creation_tokens || 0
   const cacheWrite5m = other.cache_creation_tokens_5m || 0
   const cacheWrite1h = other.cache_creation_tokens_1h || 0
@@ -439,6 +429,23 @@ function TokenBreakdown(props: { log: UsageLog; other: LogOtherData }) {
       {rows.map((row) => (
         <DetailRow key={row.label} label={row.label} value={row.value} mono />
       ))}
+      {cacheHitRate != null && (
+        <div className='grid min-w-0 grid-cols-[5.25rem_minmax(0,1fr)] items-center gap-2 text-sm sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-3'>
+          <span className='text-muted-foreground min-w-0 text-xs'>
+            {t('Cache hit rate')}
+          </span>
+          <div className='flex min-w-0 items-center gap-2'>
+            <Progress
+              aria-label={t('Cache hit rate')}
+              value={cacheHitRate}
+              className='min-w-0 flex-1 gap-0'
+            />
+            <span className='shrink-0 text-xs tabular-nums'>
+              {formatPercent(cacheHitRate)}
+            </span>
+          </div>
+        </div>
+      )}
       {other.billing_tokens && (
         <div
           role='group'
@@ -704,7 +711,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
               label={t('IP Address')}
               value={
                 <span className='flex items-center gap-1'>
-                  <Globe className='size-3 text-warning' aria-hidden='true' />
+                  <Globe className='text-warning size-3' aria-hidden='true' />
                   {props.log.ip}
                 </span>
               }
@@ -762,7 +769,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
                 aria-label={t('Copy to clipboard')}
               >
                 {copiedText === conversionLabel ? (
-                  <Check className='size-3 text-success' />
+                  <Check className='text-success size-3' />
                 ) : (
                   <Copy className='size-3' />
                 )}
@@ -961,7 +968,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
               />
             ))}
             {showLegacyTopupWarning && (
-              <div className='flex items-start gap-1.5 text-xs text-warning'>
+              <div className='text-warning flex items-start gap-1.5 text-xs'>
                 <Info className='mt-0.5 size-3.5 shrink-0' aria-hidden='true' />
                 <span>
                   {t(
@@ -1198,9 +1205,9 @@ export function DetailsDialog(props: DetailsDialogProps) {
               value={
                 <span className='flex items-center gap-1'>
                   {isUsageBillingPathLocal(other.admin_info) ? (
-                    <Monitor className='size-3 text-info' />
+                    <Monitor className='text-info size-3' />
                   ) : (
-                    <Cloud className='size-3 text-success' />
+                    <Cloud className='text-success size-3' />
                   )}
                   <span className='text-xs'>
                     {getUsageBillingPathLabel(t, other.admin_info)}
@@ -1343,7 +1350,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
                 aria-label={t('Copy to clipboard')}
               >
                 {copiedText === details ? (
-                  <Check className='size-3 text-success' />
+                  <Check className='text-success size-3' />
                 ) : (
                   <Copy className='size-3' />
                 )}

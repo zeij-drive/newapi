@@ -127,6 +127,23 @@ describe('usage facts billing details', () => {
   })
   const queryClients: QueryClient[] = []
 
+  test('shows cache hit rate alongside input and output token facts', () => {
+    queryClients.push(
+      renderDetails(
+        {
+          usage_semantic: 'anthropic',
+          cache_tokens: 200,
+        },
+        800
+      )
+    )
+
+    expect(
+      screen.getByRole('progressbar', { name: 'Cache hit rate' })
+    ).toHaveAttribute('aria-valuenow', '20')
+    expect(screen.getByText('20%')).toBeVisible()
+  })
+
   test('shows actual billable image and cache tokens while retaining the aggregate cache count', () => {
     queryClients.push(
       renderDetails(

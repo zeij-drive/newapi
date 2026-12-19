@@ -340,6 +340,52 @@ export function hasAnyCacheTokens(
   )
 }
 
+/** Return cached input as a percentage of the request's total input tokens. */
+export function getCacheHitRate(
+  inputTokens: number,
+  cacheTokens: number | null | undefined,
+  other: LogOtherData | null | undefined
+): number | null {
+  if (
+    !Number.isFinite(inputTokens) ||
+    !Number.isFinite(cacheTokens) ||
+    cacheTokens == null ||
+    inputTokens <= 0 ||
+    cacheTokens < 0
+  ) {
+    return null
+  }
+
+  const normalizedTotalInputTokens = other?.input_tokens_total
+  const hasNormalizedTotal =
+    typeof normalizedTotalInputTokens === 'number' &&
+    Number.isFinite(normalizedTotalInputTokens) &&
+    normalizedTotalInputTokens > 0
+
+  const cacheWriteTokens = Math.max(
+    0,
+    ...[
+      other?.cache_write_tokens,
+      other?.cache_creation_tokens,
+      (other?.cache_creation_tokens_5m || 0) +
+        (other?.cache_creation_tokens_1h || 0),
+    ].filter(
+      (value): value is number =>
+        typeof value === 'number' && Number.isFinite(value) && value > 0
+    )
+  )
+  let totalInputTokens = inputTokens
+  if (hasNormalizedTotal) {
+    totalInputTokens = normalizedTotalInputTokens
+  } else if (other?.usage_semantic === 'anthropic' || other?.claude) {
+    totalInputTokens = inputTokens + cacheTokens + cacheWriteTokens
+  }
+
+  if (!Number.isFinite(totalInputTokens) || totalInputTokens <= 0) return null
+
+  return Math.min((cacheTokens / totalInputTokens) * 100, 100)
+}
+
 export function getTieredBillingSummary(
   other: LogOtherData | null
 ): TieredBillingSummary | null {

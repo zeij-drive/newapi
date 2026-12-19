@@ -16,24 +16,29 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { flexRender, type Cell } from '@tanstack/react-table'
 import { KeyIcon as KeyRound } from '@phosphor-icons/react'
-import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
+import { flexRender, type Cell } from '@tanstack/react-table'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { Dialog } from '@/components/dialog'
+import { CaretRightIcon as ChevronRight } from '@/components/glyph-icons'
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import dayjs from '@/lib/dayjs'
-import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import {
+  formatLogQuota,
+  formatPercent,
+  formatTimestampToDate,
+} from '@/lib/format'
 
 import type { UsageLog } from '../data/schema'
-import { formatModelName, parseLogOther } from '../lib/format'
+import { formatModelName, getCacheHitRate, parseLogOther } from '../lib/format'
 import {
   getLogTypeConfig,
   isDisplayableLogType,
@@ -134,6 +139,11 @@ export function CommonLogMobileCard<TData>(props: {
       (other?.cache_creation_tokens_1h || 0) ||
     other?.cache_creation_tokens ||
     0
+  const cacheHitRate = getCacheHitRate(
+    log.prompt_tokens,
+    other?.cache_tokens,
+    other
+  )
   const showTokens =
     displayable &&
     props.cells.has('prompt_tokens') &&
@@ -307,6 +317,21 @@ export function CommonLogMobileCard<TData>(props: {
             <span>
               {t('Cache')} ↓ {cacheRead.toLocaleString()}
             </span>
+          )}
+          {cacheHitRate != null && (
+            <div className='flex min-w-32 basis-full items-center gap-2'>
+              <span className='text-muted-foreground shrink-0'>
+                {t('Cache hit rate')}
+              </span>
+              <Progress
+                aria-label={t('Cache hit rate')}
+                value={cacheHitRate}
+                className='min-w-0 flex-1 gap-0'
+              />
+              <span className='text-foreground shrink-0 tabular-nums'>
+                {formatPercent(cacheHitRate)}
+              </span>
+            </div>
           )}
           {cacheWrite > 0 && (
             <span>

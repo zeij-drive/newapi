@@ -16,12 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import type { ColumnDef } from '@tanstack/react-table'
 import {
   GitBranchIcon as GitBranch,
-  SparkleIcon as Sparkles,
   KeyIcon as KeyRound,
+  SparkleIcon as Sparkles,
 } from '@phosphor-icons/react'
+import type { ColumnDef } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -33,6 +33,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { Progress } from '@/components/ui/progress'
 import {
   Tooltip,
   TooltipContent,
@@ -53,7 +54,11 @@ import { taskUsageUnitLabel } from '@/features/pricing/lib/task-price-display'
 import type { BillingUsageSchema } from '@/features/pricing/types'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { formatBillingCurrencyFromUSD } from '@/lib/currency'
-import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import {
+  formatLogQuota,
+  formatPercent,
+  formatTimestampToDate,
+} from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
@@ -62,6 +67,7 @@ import type { UsageLog } from '../../data/schema'
 import {
   formatModelName,
   decodeBillingExprB64,
+  getCacheHitRate,
   getTieredBillingSummary,
   hasAnyCacheTokens,
   parseLogOther,
@@ -462,7 +468,7 @@ export function useCommonLogsColumns(
                             }
                           >
                             <GitBranch
-                              className='size-3.5 text-warning'
+                              className='text-warning size-3.5'
                               aria-hidden='true'
                             />
                           </PopoverTrigger>
@@ -483,7 +489,7 @@ export function useCommonLogsColumns(
                       {affinity && (
                         <button
                           type='button'
-                          className='absolute -top-1 -right-1 leading-none text-warning'
+                          className='text-warning absolute -top-1 -right-1 leading-none'
                           onClick={(e) => {
                             e.stopPropagation()
                             setAffinityTarget({
@@ -729,11 +735,16 @@ export function useCommonLogsColumns(
 
           const promptTokens = log.prompt_tokens || 0
           const completionTokens = log.completion_tokens || 0
+          const cacheReadTokens = other?.cache_tokens || 0
+          const cacheHitRate = getCacheHitRate(
+            promptTokens,
+            other?.cache_tokens,
+            other
+          )
           if (promptTokens === 0 && completionTokens === 0) {
             return <span className='text-muted-foreground text-xs'>-</span>
           }
 
-          const cacheReadTokens = other?.cache_tokens || 0
           const cacheWrite5m = other?.cache_creation_tokens_5m || 0
           const cacheWrite1h = other?.cache_creation_tokens_1h || 0
           const hasSplitCache = cacheWrite5m > 0 || cacheWrite1h > 0
@@ -747,17 +758,33 @@ export function useCommonLogsColumns(
                 {promptTokens.toLocaleString()} /{' '}
                 {completionTokens.toLocaleString()}
               </span>
-              {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
-                <div className='flex items-center gap-1 text-[11px]'>
-                  {cacheReadTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      {t('Cache')}↓ {cacheReadTokens.toLocaleString()}
-                    </span>
+              {(cacheReadTokens > 0 ||
+                cacheWriteTokens > 0 ||
+                cacheHitRate != null) && (
+                <div className='flex flex-col gap-1'>
+                  {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
+                    <div className='text-muted-foreground/60 flex items-center gap-1 text-[11px]'>
+                      {cacheReadTokens > 0 && (
+                        <span>
+                          {t('Cache')}↓ {cacheReadTokens.toLocaleString()}
+                        </span>
+                      )}
+                      {cacheWriteTokens > 0 && (
+                        <span>↑ {cacheWriteTokens.toLocaleString()}</span>
+                      )}
+                    </div>
                   )}
-                  {cacheWriteTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      ↑ {cacheWriteTokens.toLocaleString()}
-                    </span>
+                  {cacheHitRate != null && (
+                    <div className='flex items-center gap-1.5'>
+                      <Progress
+                        aria-label={t('Cache hit rate')}
+                        value={cacheHitRate}
+                        className='w-16 gap-0'
+                      />
+                      <span className='text-muted-foreground text-[11px] tabular-nums'>
+                        {formatPercent(cacheHitRate)}
+                      </span>
+                    </div>
                   )}
                 </div>
               )}

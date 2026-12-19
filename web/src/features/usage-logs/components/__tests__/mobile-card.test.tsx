@@ -223,7 +223,27 @@ it('keeps input, output and cache quantities readable without empty metric cells
   expect(screen.getByText('Input')).toBeVisible()
   expect(screen.getByText('Output')).toBeVisible()
   expect(screen.getByText(/300/)).toBeVisible()
+  expect(
+    screen.getByRole('progressbar', { name: 'Cache hit rate' })
+  ).toHaveAttribute('aria-valuenow', '25')
+  expect(screen.getByText('25%')).toBeVisible()
   expect(screen.getByText('Cache ↑ 200')).toBeVisible()
+})
+
+it('calculates cache hit rate against total input for Anthropic usage', () => {
+  renderLogs({
+    logs: [
+      {
+        ...log,
+        prompt_tokens: 800,
+        other: JSON.stringify({ cache_tokens: 200, claude: true }),
+      },
+    ],
+  })
+  expect(
+    screen.getByRole('progressbar', { name: 'Cache hit rate' })
+  ).toHaveAttribute('aria-valuenow', '20')
+  expect(screen.getByText('20%')).toBeVisible()
 })
 
 it('shows the established empty state when no logs exist', () => {
