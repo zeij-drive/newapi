@@ -353,20 +353,24 @@ export function getDynamicPriceEntries(
       return []
     }
 
+    let cacheCreateLabel = variable.label
+    let cacheCreateShortLabel = variable.shortLabel
+    if (variable.key === 'cc') {
+      if (typeof (tier as ParsedTier).cacheCreate1hPrice === 'number') {
+        cacheCreateLabel = 'Cache Creation (5m)'
+        cacheCreateShortLabel = 'Cache Write (5m)'
+      } else if (typeof (tier as ParsedTier).cacheCreate12hPrice === 'number') {
+        cacheCreateLabel = 'Cache Creation (30m)'
+        cacheCreateShortLabel = 'Cache Write (30m)'
+      }
+    }
+
     return [
       {
         key: variable.key,
         field: variable.field,
-        label:
-          variable.key === 'cc' &&
-          typeof (tier as ParsedTier).cacheCreate1hPrice === 'number'
-            ? 'Cache Creation (5m)'
-            : variable.label,
-        shortLabel:
-          variable.key === 'cc' &&
-          typeof (tier as ParsedTier).cacheCreate1hPrice === 'number'
-            ? 'Cache Write (5m)'
-            : variable.shortLabel,
+        label: cacheCreateLabel,
+        shortLabel: cacheCreateShortLabel,
         labelKind: 'i18n' as const,
         value,
         formatted: formatDynamicUnitPrice(value, options),

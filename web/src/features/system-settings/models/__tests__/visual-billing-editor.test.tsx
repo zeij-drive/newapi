@@ -450,6 +450,27 @@ test('edits image cache pricing and preserves an explicitly free cache lane', ()
   ).toBeChecked()
 })
 
+test('exposes the OpenAI 12-hour cache count to the estimator without dropping the editor value', () => {
+  const source = 'tier("standard", p * 8 + cc * 10 + cc12h * 20 + c * 40)'
+  const onBillingExprChange = vi.fn()
+  render(
+    <TieredPricingEditor
+      billingExpr={source}
+      requestRuleExpr=''
+      onBillingExprChange={onBillingExprChange}
+      onRequestRuleExprChange={vi.fn()}
+    />
+  )
+
+  const tier = within(
+    screen.getByRole('group', { name: 'Pricing tier standard' })
+  )
+  expect(
+    tier.getByRole('textbox', { name: 'Cache create (12h) price' })
+  ).toHaveValue('20')
+  expect(onBillingExprChange).not.toHaveBeenCalled()
+})
+
 describe('visual time billing editor', () => {
   test.each([
     ['simple tiers', 'tier("base", p * 2 + c * 8)', '2'],

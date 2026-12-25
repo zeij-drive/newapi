@@ -51,6 +51,7 @@ const extras: ExtraTokenValues = {
   cacheReadTokens: 100,
   cacheCreateTokens: 0,
   cacheCreate1hTokens: 0,
+  cacheCreate12hTokens: 0,
   imageTokens: 0,
   imageOutputTokens: 0,
   imageCacheTokens: 0,
@@ -93,6 +94,37 @@ test('evaluates and round-trips separate image cache prices including an explici
   const freeResult = serializeVisualBillingDocument(freeCache)
   assert(freeResult.ok)
   expect(freeResult.source).toContain('img_cr * 0')
+})
+
+test('estimates separately priced and inherited 12-hour cache writes', () => {
+  const expression =
+    'tier("standard", p * 8 + cr * 0.4 + cc * 10 + cc12h * 20 + c * 40)'
+  const params = {
+    ...extras,
+    cacheCreateTokens: 3,
+    cacheCreate12hTokens: 2,
+  }
+
+  expect(buildEstimatorTokens(800, 12, params, expression)).toMatchObject({
+    cc: 3,
+    cc12h: 2,
+    len: 905,
+  })
+  expect(
+    evalExprLocally(expression, 800, 12, params, {
+      tokens: { len: 1000, cr: 2 },
+    })
+  ).toMatchObject({ cost: 6950.8, error: null })
+
+  const legacyExpression = 'tier("base", p * 8 + cc * 10 + c * 40)'
+  expect(buildEstimatorTokens(800, 12, params, legacyExpression)).toMatchObject(
+    { cc: 7, cc12h: 2 }
+  )
+  expect(
+    evalExprLocally(legacyExpression, 800, 12, params, {
+      tokens: { len: 1000 },
+    })
+  ).toMatchObject({ cost: 6950, error: null })
 })
 
 export const peakCondition =

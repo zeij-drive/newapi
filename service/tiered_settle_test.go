@@ -735,6 +735,31 @@ func TestBuildTieredTokenParams_GPT_NoCacheVar(t *testing.T) {
 	}
 }
 
+func TestBuildTieredTokenParams_GPT_With12HourCacheWrite(t *testing.T) {
+	expression := `tier("base", p * 8 + cr * 0.4 + cc * 10 + cc12h * 20 + c * 40)`
+	usage := &dto.Usage{
+		PromptTokens:     10000,
+		CompletionTokens: 100,
+		PromptTokensDetails: dto.InputTokenDetails{
+			CachedTokens:     2000,
+			CacheWriteTokens: 5000,
+			CacheWriteTokensDetails: &dto.CacheWriteTokenDetails{
+				TTL30mTokens: 3000,
+				TTL12hTokens: 2000,
+			},
+		},
+	}
+	params := BuildTieredTokenParams(usage, false, billingexpr.UsedVars(expression))
+	assert.Equal(t, float64(3000), params.P)
+	assert.Equal(t, float64(3000), params.CC)
+	assert.Equal(t, float64(2000), params.CC12h)
+	assert.Equal(t, float64(10000), params.Len)
+
+	cost, _, err := billingexpr.RunExpr(expression, params)
+	require.NoError(t, err)
+	assert.Equal(t, float64(98800), cost)
+}
+
 func TestBuildTieredTokenParams_GPT_WithImage(t *testing.T) {
 	usage := &dto.Usage{
 		PromptTokens:     1000,

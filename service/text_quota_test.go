@@ -849,6 +849,27 @@ func TestCalculateTextQuotaSummaryBillsOpenAICacheWriteTokens(t *testing.T) {
 		// max(3619-2921-3616, 0) + 2921*0.1 + 3616*1.25 + 36*2 = 4884.1 => 4884
 		require.Equal(t, 4884, summary.Quota)
 	})
+
+	t.Run("12-hour cache writes use the published price and are billed independently", func(t *testing.T) {
+		info := *relayInfo
+		info.PriceData.CacheCreation12hRatio = 2.5
+		usage := &dto.Usage{
+			PromptTokens: 12000,
+			PromptTokensDetails: dto.InputTokenDetails{
+				CacheWriteTokens: 7000,
+				CacheWriteTokensDetails: &dto.CacheWriteTokenDetails{
+					TTL30mTokens: 3000,
+					TTL12hTokens: 4000,
+				},
+			},
+		}
+
+		summary := calculateTextQuotaSummary(ctx, &info, usage)
+
+		require.Equal(t, 7000, summary.CacheCreationTokens)
+		require.Equal(t, 4000, summary.CacheCreationTokens12h)
+		require.Equal(t, 18750, summary.Quota)
+	})
 }
 
 func TestCalculateTextQuotaSummarySeparatesOpenRouterCacheReadFromPromptBilling(t *testing.T) {

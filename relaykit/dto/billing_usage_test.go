@@ -49,6 +49,26 @@ func TestNewOpenAIChatBillingUsageRequiresTokenContent(t *testing.T) {
 	assert.Equal(t, 1, billingUsage.OpenAIUsage.PromptTokens)
 }
 
+func TestOpenAITwelveHourCacheWriteSurvivesUsageSnapshots(t *testing.T) {
+	var original Usage
+	require.NoError(t, kitutil.Unmarshal([]byte(`{"input_tokens":12000,"input_tokens_details":{"cache_write_tokens":7000,"cache_write_tokens_details":{"ttl_30m_tokens":3000,"ttl_12h_tokens":4000}}}`), &original))
+	billing := NewOpenAIResponsesBillingUsage(&original)
+	require.NotNil(t, billing)
+	require.NotNil(t, billing.OpenAIUsage.InputTokensDetails)
+	require.NotNil(t, billing.OpenAIUsage.InputTokensDetails.CacheWriteTokensDetails)
+	assert.Equal(t, 4000, billing.OpenAIUsage.InputTokensDetails.CacheWrite12hTokens())
+
+	canonical, ok := billing.CanonicalUsage()
+	require.True(t, ok)
+	assert.Equal(t, 4000, canonical.PromptTokensDetails.CacheWrite12hTokens())
+
+	var incoming Usage
+	require.NoError(t, kitutil.Unmarshal([]byte(`{"input_tokens_details":{"cache_write_tokens_details":{"ttl_12h_tokens":5000}}}`), &incoming))
+	merged := MergeUsageNonZero(canonical, &incoming)
+	assert.Equal(t, 5000, merged.InputTokensDetails.CacheWrite12hTokens())
+	assert.Equal(t, 4000, merged.PromptTokensDetails.CacheWrite12hTokens())
+}
+
 func TestImageCacheDetailsSurviveUsageSnapshots(t *testing.T) {
 	var original Usage
 	require.NoError(t, kitutil.Unmarshal([]byte(`{"input_tokens":1000,"input_tokens_details":{"cached_tokens":300,"image_tokens":600,"cached_tokens_details":{"image_tokens":200,"text_tokens":100}}}`), &original))

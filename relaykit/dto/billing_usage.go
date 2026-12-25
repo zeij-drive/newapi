@@ -85,10 +85,12 @@ func HasOpenAIUsageTokens(usage *Usage) bool {
 		usage.OutputTokens != 0 ||
 		usage.PromptCacheHitTokens != 0 ||
 		usage.ClaudeCacheCreation5mTokens != 0 ||
-		usage.ClaudeCacheCreation1hTokens != 0 {
+		usage.ClaudeCacheCreation1hTokens != 0 ||
+		usage.PromptTokensDetails.CacheCreationTokensTotal() != 0 {
 		return true
 	}
 	if usage.PromptTokensDetails.CachedTokensDetails.HasTokens() ||
+		usage.PromptTokensDetails.CacheWriteTokensDetails.HasTokens() ||
 		usage.PromptTokensDetails.CachedTokens != 0 ||
 		usage.PromptTokensDetails.CachedCreationTokens != 0 ||
 		usage.PromptTokensDetails.CacheWriteTokens != 0 ||
@@ -107,12 +109,15 @@ func HasOpenAIUsageTokens(usage *Usage) bool {
 		return false
 	}
 	return usage.InputTokensDetails.CachedTokensDetails.HasTokens() ||
+		usage.InputTokensDetails.CacheWriteTokensDetails != nil ||
+		usage.InputTokensDetails.CacheWriteTokensDetails.HasTokens() ||
 		usage.InputTokensDetails.CachedTokens != 0 ||
 		usage.InputTokensDetails.CachedCreationTokens != 0 ||
 		usage.InputTokensDetails.CacheWriteTokens != 0 ||
 		usage.InputTokensDetails.TextTokens != 0 ||
 		usage.InputTokensDetails.ImageTokens != 0 ||
-		usage.InputTokensDetails.AudioTokens != 0
+		usage.InputTokensDetails.AudioTokens != 0 ||
+		usage.InputTokensDetails.CacheCreationTokensTotal() != 0
 }
 
 func NewGeminiChatBillingUsage(metadata *GeminiUsageMetadata) *BillingUsage {

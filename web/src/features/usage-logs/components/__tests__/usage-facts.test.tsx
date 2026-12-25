@@ -144,6 +144,28 @@ describe('usage facts billing details', () => {
     expect(screen.getByText('20%')).toBeVisible()
   })
 
+  test('shows split OpenAI 30-minute and 12-hour cache writes with their prices', () => {
+    queryClients.push(
+      renderDetails(
+        {
+          model_ratio: 5,
+          completion_ratio: 4,
+          group_ratio: 1,
+          cache_creation_tokens: 1500,
+          cache_creation_ratio: 1.25,
+          cache_creation_tokens_12h: 1000,
+          cache_creation_ratio_12h: 2.5,
+        },
+        4000
+      )
+    )
+
+    expect(rowValue('Cache Write (30m)')).toBe('500')
+    expect(rowValue('Cache Write (12h)')).toBe('1,000')
+    expect(rowValue('Cache Creation (30m)')).toBe('$12.5/M')
+    expect(rowValue('Cache Creation (12h)')).toBe('$25/M')
+  })
+
   test('shows actual billable image and cache tokens while retaining the aggregate cache count', () => {
     queryClients.push(
       renderDetails(

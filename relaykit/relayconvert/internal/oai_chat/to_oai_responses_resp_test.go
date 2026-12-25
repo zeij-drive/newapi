@@ -91,6 +91,32 @@ func TestChatCompletionsResponseToResponsesDropsEmptyNameToolCalls(t *testing.T)
 	assert.Equal(t, usage.BillingUsage, convertedUsage.BillingUsage)
 }
 
+func TestChatCompletionsResponseToResponsesPreservesOpenAITTLCacheWrites(t *testing.T) {
+	usage := dto.Usage{
+		PromptTokens: 12_000,
+		PromptTokensDetails: dto.InputTokenDetails{
+			CacheWriteTokens: 7_000,
+			CacheWriteTokensDetails: &dto.CacheWriteTokenDetails{
+				TTL30mTokens: 3_000,
+				TTL12hTokens: 4_000,
+			},
+		},
+	}
+	response, convertedUsage, err := ChatCompletionsResponseToResponsesResponse(&dto.OpenAITextResponse{
+		Usage: usage,
+	}, "resp_cache_ttl")
+	require.NoError(t, err)
+	require.NotNil(t, convertedUsage)
+	require.NotNil(t, convertedUsage.InputTokensDetails)
+	assert.Equal(t, 7_000, convertedUsage.InputTokensDetails.CacheWriteTokens)
+	assert.Equal(t, 4_000, convertedUsage.InputTokensDetails.CacheWrite12hTokens())
+	if convertedUsage.BillingUsage != nil {
+		require.NotNil(t, convertedUsage.BillingUsage.OpenAIUsage)
+		assert.Equal(t, 4_000, convertedUsage.BillingUsage.OpenAIUsage.PromptTokensDetails.CacheWrite12hTokens())
+	}
+	assert.Equal(t, 12_000, response.Usage.InputTokens)
+}
+
 func TestChatCompletionsResponseToResponsesEmitsReasoningSummaryBeforeText(t *testing.T) {
 	message := dto.Message{Role: "assistant", Content: "final answer"}
 	message.ReasoningContent = lo.ToPtr("thinking summary")

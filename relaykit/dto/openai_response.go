@@ -268,9 +268,34 @@ type InputTokenDetails struct {
 	// input_tokens_details.cache_write_tokens (Responses). It is billed at the
 	// cache-creation price.
 	CacheWriteTokens int `json:"cache_write_tokens,omitempty"`
-	TextTokens       int `json:"text_tokens"`
-	AudioTokens      int `json:"audio_tokens"`
-	ImageTokens      int `json:"image_tokens"`
+	// CacheWriteTokensDetails splits OpenAI cache writes by lifetime. The
+	// 12-hour subset is used by expressions that price it independently.
+	CacheWriteTokensDetails *CacheWriteTokenDetails `json:"cache_write_tokens_details,omitempty"`
+	// CacheCreationInputTokens is already included in prompt_tokens. Billing
+	// takes the largest reported total instead of adding overlapping fields.
+	CacheCreationInputTokens int `json:"cache_creation_input_tokens,omitempty"`
+	TextTokens               int `json:"text_tokens"`
+	AudioTokens              int `json:"audio_tokens"`
+	ImageTokens              int `json:"image_tokens"`
+}
+
+// CacheWriteTokenDetails splits cache writes by their supported lifetimes.
+type CacheWriteTokenDetails struct {
+	TTL30mTokens int `json:"ttl_30m_tokens"`
+	TTL12hTokens int `json:"ttl_12h_tokens"`
+}
+
+func (d *CacheWriteTokenDetails) HasTokens() bool {
+	return d != nil && (d.TTL30mTokens != 0 || d.TTL12hTokens != 0)
+}
+
+// Clone detaches cache-lifetime counts from a reusable upstream response.
+func (d *CacheWriteTokenDetails) Clone() *CacheWriteTokenDetails {
+	if d == nil {
+		return nil
+	}
+	copy := *d
+	return &copy
 }
 
 // CachedTokenDetails describes subsets of cached_tokens. Pointers distinguish
@@ -288,6 +313,10 @@ func (d *CachedTokenDetails) HasTokens() bool {
 
 // Clone preserves presence information without sharing mutable usage fields.
 func (d InputTokenDetails) Clone() InputTokenDetails {
+	if d.CacheWriteTokensDetails != nil {
+		cacheWrite := *d.CacheWriteTokensDetails
+		d.CacheWriteTokensDetails = &cacheWrite
+	}
 	if d.CachedTokensDetails != nil {
 		cached := *d.CachedTokensDetails
 		if cached.TextTokens != nil {
@@ -314,11 +343,23 @@ func (d InputTokenDetails) Clone() InputTokenDetails {
 // value wins so the same tokens are never double-counted. Negative upstream
 // values are clamped to zero so they can never lower a charge.
 func (d InputTokenDetails) CacheCreationTokensTotal() int {
-	total := max(d.CacheWriteTokens, d.CachedCreationTokens)
-	if total < 0 {
-		return 0
+	total := max(d.CacheWriteTokens, d.CachedCreationTokens, d.CacheCreationInputTokens, 0)
+	if d.CacheWriteTokensDetails != nil {
+		ttl30m := max(d.CacheWriteTokensDetails.TTL30mTokens, 0)
+		ttl12h := max(d.CacheWriteTokensDetails.TTL12hTokens, 0)
+		maxInt := int(^uint(0) >> 1)
+		total = max(total, min(ttl30m, maxInt-ttl12h)+ttl12h)
 	}
 	return total
+}
+
+// CacheWrite12hTokensTotal bounds the 12-hour subset so it cannot exceed the
+// total cache writes reported upstream.
+func (d InputTokenDetails) CacheWrite12hTokens() int {
+	if d.CacheWriteTokensDetails == nil {
+		return 0
+	}
+	return min(max(d.CacheWriteTokensDetails.TTL12hTokens, 0), d.CacheCreationTokensTotal())
 }
 
 type OutputTokenDetails struct {

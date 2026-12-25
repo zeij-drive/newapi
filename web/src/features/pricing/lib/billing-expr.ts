@@ -56,6 +56,10 @@ export type BillingVar = {
   group?: string
 }
 
+/** Long-lived cache writes inherit their provider's published write-price multiplier. */
+export const CLAUDE_CACHE_CREATION_1H_MULTIPLIER = 6 / 3.75
+export const OPENAI_CACHE_CREATION_12H_MULTIPLIER = 2
+
 export const BILLING_VARS: BillingVar[] = [
   {
     key: 'p',
@@ -117,6 +121,15 @@ export const BILLING_VARS: BillingVar[] = [
     tierField: 'cache_create_1h_unit_cost',
     label: 'Cache create (1h) price',
     shortLabel: 'Cache Write (1h)',
+    side: 'input',
+    group: 'cache',
+  },
+  {
+    key: 'cc12h',
+    field: 'cacheCreate12hPrice',
+    tierField: 'cache_create_12h_unit_cost',
+    label: 'Cache create (12h) price',
+    shortLabel: 'Cache Write (12h)',
     side: 'input',
     group: 'cache',
   },

@@ -41,6 +41,36 @@ func TestFixedPriceBranches(t *testing.T) {
 	}
 }
 
+func TestOpenAICacheWriteTwelveHourExpression(t *testing.T) {
+	const expression = `len <= 272000 ? tier("0_272k", p * 8 + cr * 0.4 + cc * 10 + cc12h * 20 + c * 40) : tier("272k_plus", p * 16 + cr * 0.8 + cc * 20 + cc12h * 40 + c * 60)`
+	for _, tc := range []struct {
+		name       string
+		params     billingexpr.TokenParams
+		wantTier   string
+		wantResult float64
+	}{
+		{
+			name:       "standard tier uses the explicit 12-hour write price",
+			params:     billingexpr.TokenParams{P: 800, C: 12, Len: 1000, CR: 2, CC: 3, CC12h: 4},
+			wantTier:   "0_272k",
+			wantResult: 6990.8,
+		},
+		{
+			name:       "long-context tier uses the explicit 12-hour write price",
+			params:     billingexpr.TokenParams{P: 2000, C: 20, Len: 272001, CR: 5, CC: 7, CC12h: 11},
+			wantTier:   "272k_plus",
+			wantResult: 33784,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cost, trace, err := billingexpr.RunExpr(expression, tc.params)
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantTier, trace.MatchedTier)
+			assert.Equal(t, tc.wantResult, cost)
+		})
+	}
+}
+
 func TestFixedPriceRejectsInvalidLeavesIncludingUnselectedBranches(t *testing.T) {
 	for _, expression := range []string{
 		`true ? tier("ok", p) : tier("bad", fixed(-0.01))`,

@@ -109,3 +109,8 @@ func TestSmokeTestExprRejectsTaskUsageWithoutSchema(t *testing.T) {
 
 	require.NoError(t, SmokeTestExpr(`tier("base", p * 2 + c * 8)`))
 }
+
+func TestSmokeTestExprAcceptsOpenAI12HourCacheWriteExpression(t *testing.T) {
+	const expression = `len <= 272000 ? tier("0_272k", p * 8 + cr * 0.4 + cc * 10 + cc12h * 20 + c * 40) : tier("272k_plus", p * 16 + cr * 0.8 + cc * 20 + cc12h * 40 + c * 60)`
+	require.NoError(t, SmokeTestExpr(expression))
+}

@@ -136,7 +136,8 @@ export function CommonLogMobileCard<TData>(props: {
   const cacheRead = other?.cache_tokens || 0
   const cacheWrite =
     (other?.cache_creation_tokens_5m || 0) +
-      (other?.cache_creation_tokens_1h || 0) ||
+      (other?.cache_creation_tokens_1h || 0) +
+      (other?.cache_creation_tokens_12h || 0) ||
     other?.cache_creation_tokens ||
     0
   const cacheHitRate = getCacheHitRate(
