@@ -54,10 +54,11 @@ export function FlowingLines(props: FlowingLinesProps) {
     let height = 0
     let ink = '#171717'
     let accent = '#444444'
-    let frame = 0
+    let frame: number | null = null
     let visible = true
     let geometry = createFlowingLineGeometry(0, 8)
-    const start = performance.now()
+    let elapsed = 0
+    let lastPaintTime: number | null = null
 
     const readColors = () => {
       const styles = getComputedStyle(canvas)
@@ -76,9 +77,9 @@ export function FlowingLines(props: FlowingLinesProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    const draw = (time: number) => {
+    const draw = (elapsedTime: number) => {
       ctx.clearRect(0, 0, width, height)
-      const t = (time - start) * SPEED
+      const t = elapsedTime * SPEED
       const mid = height * 0.58
       const amplitude = Math.min(height * 0.2, 150)
       const phaseOneSin = Math.sin(t)
@@ -122,25 +123,54 @@ export function FlowingLines(props: FlowingLinesProps) {
       ctx.globalAlpha = 1
     }
 
-    const loop = () => {
-      frame = 0
-      if (!visible || document.hidden) return
+    const loop = (time: number) => {
+      frame = null
+      if (!visible || document.hidden || reduceMotion.matches) {
+        lastPaintTime = null
+        return
+      }
 
-      draw(performance.now())
-      frame = window.setTimeout(loop, FRAME_INTERVAL_MS)
+      // Keep scheduling on the browser paint loop so frames stay aligned with
+      // rendering, while limiting the decorative canvas to 24 paints per
+      // second. A timer drifts against the compositor and causes visible
+      // uneven steps when the page is scrolling or the tab is being resumed.
+      if (lastPaintTime !== null && time - lastPaintTime < FRAME_INTERVAL_MS) {
+        frame = window.requestAnimationFrame(loop)
+        return
+      }
+
+      // Advance the animation clock only while the canvas is actually being
+      // painted. Using wall-clock time here makes the first frame after a
+      // tab switch or scroll jump several seconds ahead, which looks like a
+      // twitch even though the drawing itself is deterministic.
+      if (lastPaintTime !== null) {
+        elapsed += Math.min(time - lastPaintTime, 100)
+      }
+      lastPaintTime = time
+      draw(elapsed)
+      frame = window.requestAnimationFrame(loop)
     }
 
     const play = () => {
       if (reduceMotion.matches) {
-        draw(start + 4000)
+        draw(4000)
         return
       }
-      if (!frame) loop()
+      if (frame === null && visible && !document.hidden) {
+        frame = window.requestAnimationFrame(loop)
+      }
+    }
+
+    const stop = () => {
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame)
+        frame = null
+      }
+      lastPaintTime = null
     }
 
     const onMotionPreferenceChange = () => {
-      window.clearTimeout(frame)
-      frame = 0
+      stop()
       if (visible && !document.hidden) play()
     }
 
@@ -150,7 +180,10 @@ export function FlowingLines(props: FlowingLinesProps) {
 
     const resizeObserver = new ResizeObserver(() => {
       resize()
-      if (reduceMotion.matches || !frame) draw(performance.now())
+      // Resizing a canvas clears its backing store. Paint the current frame
+      // immediately instead of leaving a one-frame blank gap while the next
+      // animation callback is waiting for the browser.
+      draw(elapsed)
     })
     resizeObserver.observe(canvas)
 
@@ -159,8 +192,7 @@ export function FlowingLines(props: FlowingLinesProps) {
       if (visible) {
         play()
       } else {
-        window.clearTimeout(frame)
-        frame = 0
+        stop()
       }
     })
     intersection.observe(canvas)
@@ -168,7 +200,7 @@ export function FlowingLines(props: FlowingLinesProps) {
     // Re-read theme colors when the dark class or preset attributes flip.
     const themeObserver = new MutationObserver(() => {
       readColors()
-      if (reduceMotion.matches) draw(start + 4000)
+      if (reduceMotion.matches) draw(4000)
     })
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -181,8 +213,7 @@ export function FlowingLines(props: FlowingLinesProps) {
 
     const onVisibility = () => {
       if (document.hidden) {
-        window.clearTimeout(frame)
-        frame = 0
+        stop()
       } else {
         play()
       }
@@ -191,7 +222,7 @@ export function FlowingLines(props: FlowingLinesProps) {
     reduceMotion.addEventListener('change', onMotionPreferenceChange)
 
     return () => {
-      window.clearTimeout(frame)
+      stop()
       resizeObserver.disconnect()
       intersection.disconnect()
       themeObserver.disconnect()
