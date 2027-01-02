@@ -20,11 +20,12 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ArrowLeftIcon } from '@/components/glyph-icons'
+import { ArrowLeftIcon, ArrowUpRightIcon } from '@/components/glyph-icons'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeToggleButton } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
@@ -52,6 +53,10 @@ export interface PublicHeaderProps {
   showNavigation?: boolean
   showAuthButtons?: boolean
   showHomeSectionLinks?: boolean
+  /** Whether the public model catalog is enabled on the home page. */
+  showModelsLink?: boolean
+  /** Home page registration state; other public pages keep their current behavior. */
+  showSignUpOption?: boolean
   /** @deprecated Notifications live in the console. */
   showNotifications?: boolean
   className?: string
@@ -75,6 +80,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   } = props
 
   const { t } = useTranslation()
+  const { status } = useStatus()
   const [scrolled, setScrolled] = useState(false)
   const user = useAuthStore((state) => state.auth.user)
   const {
@@ -87,6 +93,11 @@ export function PublicHeader(props: PublicHeaderProps) {
 
   const isAuthenticated = Boolean(user)
   const isHome = pathname === homeUrl
+  let canRegister =
+    status?.self_use_mode_enabled !== true && status?.register_enabled !== false
+  if (props.showSignUpOption !== undefined) {
+    canRegister = props.showSignUpOption
+  }
   const displaySiteName = customSiteName || systemName
 
   useEffect(() => {
@@ -152,8 +163,15 @@ export function PublicHeader(props: PublicHeaderProps) {
       accountContent = <ProfileDropdown />
     } else {
       accountContent = (
-        <Button size='sm' render={<Link to='/sign-in' />}>
-          {t('Sign in')} / {t('Sign up')}
+        <Button
+          size='sm'
+          className={cn(isHome && 'h-9 px-2.5 sm:px-3')}
+          render={<Link to='/sign-in' />}
+        >
+          {t('Sign in')}
+          {canRegister && (
+            <span className='hidden sm:inline'> / {t('Sign up')}</span>
+          )}
         </Button>
       )
     }
@@ -163,62 +181,84 @@ export function PublicHeader(props: PublicHeaderProps) {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300',
-        scrolled
-          ? 'bg-card border-border/80'
-          : 'border-transparent',
+        isHome || scrolled ? 'bg-card border-border/80' : 'border-transparent',
         props.className
       )}
     >
-      <div className='mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 md:px-6'>
-        <div className='flex min-w-0 items-center gap-2'>
-          {props.leftContent ?? (isHome ? brand : backToDashboard)}
+      <div className='mx-auto max-w-7xl sm:px-4 md:px-6'>
+        <div
+          className={cn(
+            'flex items-center justify-between',
+            isHome ? 'h-14 gap-2.5 px-3 sm:h-16 sm:gap-3' : 'h-16 gap-3 px-4'
+          )}
+        >
+          <div className='flex min-w-0 items-center gap-2'>
+            {props.leftContent ?? (isHome ? brand : backToDashboard)}
+          </div>
+
+          <div className='flex shrink-0 items-center gap-2'>
+            {props.rightContent ? (
+              <>
+                {props.rightContent}
+                {showThemeSwitch && <ThemeToggleButton />}
+              </>
+            ) : (
+              <>
+                {/* Other public pages already offer "Back to dashboard" on the left. */}
+                {isHome && (
+                  <Button
+                    variant={isAuthenticated ? 'default' : 'outline'}
+                    size='sm'
+                    className={cn(isHome && 'h-9 max-sm:size-9 max-sm:p-0')}
+                    aria-label={isHome ? t('Open dashboard') : undefined}
+                    render={
+                      <Link
+                        to='/dashboard/$section'
+                        params={{ section: 'overview' }}
+                      />
+                    }
+                  >
+                    <span className={cn(isHome && 'max-sm:sr-only')}>
+                      {t('Open dashboard')}
+                    </span>
+                    {isHome && (
+                      <ArrowUpRightIcon
+                        aria-hidden='true'
+                        className='hidden max-sm:block'
+                      />
+                    )}
+                  </Button>
+                )}
+                {showThemeSwitch && <ThemeToggleButton />}
+                {accountContent}
+              </>
+            )}
+          </div>
         </div>
 
         {isHome && props.showHomeSectionLinks && (
           <nav
             aria-label={t('Header navigation')}
-            className='home-nav hidden items-center gap-7 md:flex'
+            className={cn(
+              'home-nav home-nav-row w-full px-3 sm:px-4 md:px-6',
+              props.showModelsLink === false
+                ? 'home-nav--two-items'
+                : 'home-nav--three-items'
+            )}
           >
-            <a className='home-nav__link' href='#home-connect'>
-              {t('See all models')}
-            </a>
-            <a className='home-nav__link' href='#home-features'>
-              {t('Why choose us')}
-            </a>
+            {props.showModelsLink !== false && (
+              <Link className='home-nav__link' to='/pricing'>
+                {t('Models')}
+              </Link>
+            )}
             <a className='home-nav__link' href='#home-quick-start'>
               {t('Quick start')}
             </a>
+            <a className='home-nav__link' href='#home-customer-benefits'>
+              {t('Account services')}
+            </a>
           </nav>
         )}
-
-        <div className='flex shrink-0 items-center gap-2'>
-          {props.rightContent ? (
-            <>
-              {props.rightContent}
-              {showThemeSwitch && <ThemeToggleButton />}
-            </>
-          ) : (
-            <>
-              {/* Other public pages already offer "Back to dashboard" on the left. */}
-              {isHome && (
-                <Button
-                  variant={isAuthenticated ? 'default' : 'outline'}
-                  size='sm'
-                  render={
-                    <Link
-                      to='/dashboard/$section'
-                      params={{ section: 'overview' }}
-                    />
-                  }
-                >
-                  {t('Open dashboard')}
-                </Button>
-              )}
-              {showThemeSwitch && <ThemeToggleButton />}
-              {accountContent}
-            </>
-          )}
-        </div>
       </div>
     </header>
   )

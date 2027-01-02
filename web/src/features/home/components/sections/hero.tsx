@@ -2,9 +2,9 @@
 Copyright (C) 2023-2026 QuantumNous
 
 This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as
-published by the Free Software Foundation, either version 3 of the
-License, or (at your option) any later version.
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
 This program is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -16,11 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import {
-  ChartLineUpIcon,
-  CurrencyCircleDollarIcon,
-  PlugsConnectedIcon,
-} from '@phosphor-icons/react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -29,113 +24,54 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 import { FlowingLines } from '../flowing-lines'
-import { UptimeCounter } from '../uptime-counter'
+import { QuickStart } from './quick-start'
 
 interface HeroProps {
   className?: string
   isAuthenticated?: boolean
+  apiBase: string
+  docsUrl?: string
+  canRegister?: boolean
+  canViewModels?: boolean
 }
 
-/**
- * Landing hero for an operator-run site: centered serif headline over the
- * drifting silk-line backdrop, primary sign-up / console action, three
- * service promises and a live uptime ticker.
- */
 export function Hero(props: HeroProps) {
   const { t } = useTranslation()
-
-  const promises = [
-    { icon: PlugsConnectedIcon, label: t('OpenAI-compatible') },
-    { icon: CurrencyCircleDollarIcon, label: t('Pay as you go') },
-    { icon: ChartLineUpIcon, label: t('Real-time usage') },
-  ]
+  const apiBase = props.apiBase
+  let actionPath = '/sign-in'
+  let actionLabel = t('Sign in')
+  if (props.isAuthenticated) {
+    actionPath = '/dashboard/$section'
+    actionLabel = t('Open dashboard')
+  } else if (props.canRegister) {
+    actionPath = '/sign-up'
+    actionLabel = t('Get Started')
+  }
 
   return (
     <section
       className={cn(
-        'home-hero relative z-10 flex min-h-[calc(100svh-2rem)] flex-col overflow-hidden px-6 pt-28 pb-10 md:pt-32',
+        'home-hero relative z-10 grid min-w-0 items-start gap-8 py-9 sm:gap-10 sm:py-11 lg:min-h-[34rem] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-center lg:gap-10 lg:py-8 xl:gap-12',
         props.className
       )}
     >
-      <FlowingLines />
-
-      <div
-        className={cn(
-          'relative mx-auto flex w-full flex-1 flex-col justify-center',
-          'max-w-2xl items-center text-center lg:mx-0 lg:items-start lg:text-left'
-        )}
-      >
-        <p
-          className={cn(
-            'landing-animate-fade-up text-primary mb-7 inline-flex items-center gap-3 text-xs font-medium tracking-[0.28em] uppercase opacity-0',
-            'lg:mb-6'
-          )}
-          style={{ animationDelay: '0ms' }}
-        >
-          <span className='relative flex size-1.5'>
-            <span className='bg-primary/70 absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 motion-reduce:animate-none' />
-            <span className='bg-primary relative inline-flex size-1.5 rounded-full' />
-          </span>
-          {t('Stable, transparent, pay as you go')}
-        </p>
-
-        <h1
-          className={cn(
-            'landing-animate-fade-up leading-[1.08] font-bold tracking-tight opacity-0',
-            'text-[clamp(2.5rem,4.5vw,4.25rem)]'
-          )}
-          style={{ animationDelay: '80ms' }}
-        >
+      <FlowingLines className='pointer-events-none absolute right-0 bottom-0 hidden h-28 w-full opacity-25 xl:block' />
+      <div className='relative z-10 min-w-0'>
+        <h1 className='landing-animate-fade-up max-w-[11ch] font-sans text-[clamp(3rem,5.2vw,5.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance opacity-0 [animation-delay:60ms]'>
           {t('One account,')}
           <br />
-          <span className='text-primary relative inline-block italic'>
-            {t('every leading AI model.')}
-            <svg
-              viewBox='0 0 300 14'
-              fill='none'
-              preserveAspectRatio='none'
-              aria-hidden='true'
-              className='paper-signature absolute inset-x-[4%] -bottom-3 h-3 w-[92%]'
-            >
-              <path
-                pathLength={1}
-                d='M3 9c40-6 82-7 124-4s92 5 128 1 30-3 42-2'
-                stroke='currentColor'
-                strokeWidth='3'
-                strokeLinecap='round'
-              />
-            </svg>
+          <span className='text-primary/70 font-semibold tracking-[-0.035em]'>
+            {t('One API.')}
           </span>
         </h1>
 
-        <p
-          className='landing-animate-fade-up text-foreground mt-9 text-base font-medium opacity-0 md:text-lg'
-          style={{ animationDelay: '160ms' }}
-        >
-          {t('OpenAI-compatible API, ready the moment you sign up.')}
+        <p className='landing-animate-fade-up text-foreground mt-5 max-w-[34rem] text-base leading-7 font-medium opacity-0 [animation-delay:120ms] sm:mt-6 sm:text-lg sm:leading-8'>
+          {t('Connect to the AI models available on this site with one API.')}
         </p>
-        <p
-          className={cn(
-            'landing-animate-fade-up text-muted-foreground mt-2 max-w-xl text-sm leading-relaxed opacity-0 md:text-base',
-            'w-full lg:w-auto'
-          )}
-          style={{ animationDelay: '200ms' }}
-        >
-          {t(
-            'Get an API key in minutes, pay only for what you use, and check every request and every bill in your console.'
-          )}
-        </p>
-
-        <div
-          className={cn(
-            'landing-animate-fade-up mt-9 flex flex-wrap items-center justify-center gap-3 opacity-0',
-            'lg:justify-start'
-          )}
-          style={{ animationDelay: '260ms' }}
-        >
+        <div className='landing-animate-fade-up mt-6 flex flex-wrap items-center gap-3 opacity-0 [animation-delay:240ms] sm:mt-7'>
           <Button
             size='lg'
-            className='h-11 px-6 text-sm'
+            className='min-h-11 rounded-full px-5 sm:h-11 sm:px-6'
             render={
               props.isAuthenticated ? (
                 <Link
@@ -143,44 +79,32 @@ export function Hero(props: HeroProps) {
                   params={{ section: 'overview' }}
                 />
               ) : (
-                <Link to='/sign-up' />
+                <Link to={actionPath} />
               )
             }
           >
-            {props.isAuthenticated ? t('Open dashboard') : t('Get Started')}
+            {actionLabel}
             <ArrowRightIcon data-icon='inline-end' />
           </Button>
-          <Button
-            variant='outline'
-            size='lg'
-            className='h-11 px-6 text-sm'
-            render={<Link to='/pricing' />}
-          >
-            {t('View Pricing')}
-          </Button>
-        </div>
-
-        <ul
-          className={cn(
-            'landing-animate-fade-up text-muted-foreground mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs opacity-0',
-            'lg:justify-start'
+          {props.canViewModels !== false && (
+            <Link
+              to='/pricing'
+              className='home-text-link focus-visible:ring-ring inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
+            >
+              {t('See all models')}
+              <ArrowRightIcon aria-hidden='true' className='size-3.5' />
+            </Link>
           )}
-          style={{ animationDelay: '320ms' }}
-        >
-          {promises.map(({ icon: Icon, label }) => (
-            <li key={label} className='inline-flex items-center gap-1.5'>
-              <Icon className='text-primary size-4' aria-hidden='true' />
-              {label}
-            </li>
-          ))}
-        </ul>
+        </div>
+        <p className='text-muted-foreground mt-4 text-xs leading-5 [overflow-wrap:anywhere]'>
+          {t(
+            'Supported models and API endpoints depend on this site’s configuration.'
+          )}
+        </p>
       </div>
 
-      <div
-        className='landing-animate-fade-up mt-10 opacity-0'
-        style={{ animationDelay: '420ms' }}
-      >
-        <UptimeCounter />
+      <div className='home-hero__quick-start landing-animate-fade-up min-w-0 opacity-0 [animation-delay:150ms]'>
+        <QuickStart apiBase={apiBase} docsUrl={props.docsUrl} />
       </div>
     </section>
   )

@@ -16,64 +16,141 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import {
+  ArrowRightIcon as NextIcon,
+  BracketsCurlyIcon,
+  KeyIcon,
+  ReceiptIcon,
+  WalletIcon,
+} from '@phosphor-icons/react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
-import { ArrowRightIcon } from '@/components/glyph-icons'
 import { Button } from '@/components/ui/button'
-
-import { FlowingLines } from '../flowing-lines'
 
 interface CTAProps {
   className?: string
   isAuthenticated?: boolean
+  canRegister?: boolean
+  canViewModels?: boolean
 }
 
 /** Closing call to action over a short band of silk lines. */
 export function CTA(props: CTAProps) {
   const { t } = useTranslation()
+  let actionPath = '/sign-in'
+  let actionLabel = t('Sign in')
+  if (props.isAuthenticated) {
+    actionPath = '/dashboard/$section'
+    actionLabel = t('Open dashboard')
+  } else if (props.canRegister) {
+    actionPath = '/sign-up'
+    actionLabel = t('Get Started')
+  }
 
   return (
-    <section className='relative z-10 overflow-hidden px-6 py-24 md:py-32'>
-      <FlowingLines className='opacity-70' />
-      <AnimateInView
-        className='relative mx-auto max-w-2xl text-center'
-        animation='scale-in'
-      >
-        <h2 className='text-[clamp(2rem,5vw,3.4rem)] leading-tight font-bold tracking-tight'>
-          {t('Your next idea')}
-          <br />
-          <span className='text-primary italic'>{t('starts here.')}</span>
-        </h2>
-        <p className='text-muted-foreground mx-auto mt-5 max-w-md text-base leading-relaxed'>
-          {t('Sign up and get your API key in a minute.')}
-        </p>
-        <div className='mt-9 flex flex-wrap items-center justify-center gap-3'>
-          <Button
-            size='lg'
-            className='h-11 px-6'
-            render={
-              props.isAuthenticated ? (
-                <Link to='/dashboard/$section' params={{ section: 'overview' }} />
-              ) : (
-                <Link to='/sign-up' />
-              )
-            }
-          >
-            {props.isAuthenticated ? t('Open dashboard') : t('Get Started')}
-            <ArrowRightIcon data-icon='inline-end' />
-          </Button>
-          <Button
-            variant='outline'
-            size='lg'
-            className='h-11 px-6'
-            render={<Link to='/pricing' />}
-          >
-            {t('View Pricing')}
-          </Button>
-        </div>
-      </AnimateInView>
+    <section className='relative z-10 scroll-mt-36 pt-10 pb-10 sm:pt-12 sm:pb-12'>
+      <div className='border-border border-t pt-8 sm:pt-10'>
+        <AnimateInView>
+          <div className='grid gap-8 sm:grid-cols-2 sm:items-end sm:gap-10'>
+            <div className='max-w-2xl'>
+              <h2 className='max-w-[12ch] text-3xl leading-tight font-semibold tracking-[-0.04em] text-balance sm:text-4xl md:text-5xl'>
+                {t('Your next idea')} {t('starts here.')}
+              </h2>
+              <p className='text-muted-foreground mt-3 max-w-xl text-sm leading-6 sm:mt-4 sm:text-base sm:leading-7'>
+                {t(
+                  'Manage API keys and review request history from one account.'
+                )}
+              </p>
+              <div className='mt-6 flex flex-wrap gap-3 sm:mt-7'>
+                <Button
+                  size='lg'
+                  className='min-h-11 rounded-full px-5 sm:px-6'
+                  render={
+                    props.isAuthenticated ? (
+                      <Link
+                        to='/dashboard/$section'
+                        params={{ section: 'overview' }}
+                      />
+                    ) : (
+                      <Link to={actionPath} />
+                    )
+                  }
+                >
+                  {props.isAuthenticated ? t('Open dashboard') : actionLabel}
+                  <NextIcon data-icon='inline-end' />
+                </Button>
+                {props.canViewModels !== false && (
+                  <Button
+                    variant='outline'
+                    size='lg'
+                    className='min-h-11 px-5 sm:px-6'
+                    render={<Link to='/pricing' />}
+                  >
+                    {t('View Pricing')}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <ul className='divide-border divide-y border-t sm:border-t-0 sm:border-l sm:ps-7 lg:ps-10'>
+              <li>
+                <Link
+                  to='/keys'
+                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                >
+                  <KeyIcon
+                    className='text-muted-foreground size-4 shrink-0'
+                    aria-hidden='true'
+                  />
+                  <span className='min-w-0 flex-1'>{t('Manage API keys')}</span>
+                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to='/wallet'
+                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                >
+                  <WalletIcon
+                    className='text-muted-foreground size-4 shrink-0'
+                    aria-hidden='true'
+                  />
+                  <span className='min-w-0 flex-1'>{t('Wallet')}</span>
+                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to='/usage-logs'
+                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                >
+                  <ReceiptIcon
+                    className='text-muted-foreground size-4 shrink-0'
+                    aria-hidden='true'
+                  />
+                  <span className='min-w-0 flex-1'>{t('Usage logs')}</span>
+                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to='/playground'
+                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                >
+                  <BracketsCurlyIcon
+                    className='text-muted-foreground size-4 shrink-0'
+                    aria-hidden='true'
+                  />
+                  <span className='min-w-0 flex-1'>{t('Playground')}</span>
+                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </AnimateInView>
+      </div>
     </section>
   )
 }

@@ -1,4 +1,3 @@
-import { render, screen } from '@testing-library/react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -17,29 +16,107 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Hero } from '../hero'
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: (props: { to: string; children: ReactNode }) => (
-    <a href={props.to}>{props.children}</a>
+  Link: (props: {
+    to: string
+    params?: { section?: string }
+    children: ReactNode
+  }) => (
+    <a
+      href={
+        props.params?.section
+          ? props.to.replace('$section', props.params.section)
+          : props.to
+      }
+    >
+      {props.children}
+    </a>
   ),
 }))
 
-vi.mock('@/hooks/use-status', () => ({
-  useStatus: () => ({ status: null, loading: false, error: undefined }),
-}))
+vi.mock('../flowing-lines', () => ({ FlowingLines: () => null }))
 
-describe('landing page hero', () => {
-  it('omits the scroll-to-explore button', () => {
-    render(<Hero isAuthenticated={false} />)
+describe('landing page hero actions', () => {
+  it('shows sign-up for guests when registration is enabled', () => {
+    render(
+      <Hero
+        apiBase='https://example.test/v1'
+        docsUrl='/docs'
+        isAuthenticated={false}
+        canRegister
+      />
+    )
+
+    expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute(
+      'href',
+      '/sign-up'
+    )
+  })
+
+  it('shows sign-in for guests when self-registration is unavailable', () => {
+    render(
+      <Hero
+        apiBase='https://example.test/v1'
+        docsUrl='/docs'
+        isAuthenticated={false}
+        canRegister={false}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in'
+    )
+  })
+
+  it('opens the overview dashboard for signed-in users', () => {
+    render(
+      <Hero
+        apiBase='https://example.test/v1'
+        docsUrl='/docs'
+        isAuthenticated
+        canRegister={false}
+      />
+    )
 
     expect(
-      screen.queryByRole('button', { name: 'Scroll to explore' })
-    ).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Get Started' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'View Pricing' })).toBeVisible()
+      screen.getByRole('link', { name: 'Open dashboard' })
+    ).toHaveAttribute('href', '/dashboard/overview')
+  })
+
+  it('omits API reference when the deployment has no documentation URL', () => {
+    render(
+      <Hero
+        apiBase='https://example.test/v1'
+        isAuthenticated={false}
+        canRegister
+      />
+    )
+
+    expect(screen.queryByRole('link', { name: 'API reference' })).toBeNull()
+  })
+
+  it('links to pricing and embeds the normalized API base in quick start', () => {
+    render(
+      <Hero
+        apiBase='https://example.test/api/v1'
+        docsUrl='/docs'
+        isAuthenticated={false}
+        canRegister
+      />
+    )
+
+    expect(
+      screen.getByRole('link', { name: 'See all models' })
+    ).toHaveAttribute('href', '/pricing')
+    expect(screen.getByLabelText('API base URL')).toHaveTextContent(
+      'https://example.test/api/v1'
+    )
   })
 })

@@ -16,20 +16,40 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { KeyIcon, UserPlusIcon, WalletIcon } from '@phosphor-icons/react'
+import { GaugeIcon, KeyIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AnimateInView } from '@/components/animate-in-view'
 
-type StepPath = '/sign-up' | '/wallet' | '/keys'
+type StepPath = '/sign-up' | '/sign-in' | '/keys' | '/dashboard/$section'
 
 /**
- * Customer onboarding in three steps: create an account, top up, create a
- * key and call. Each step links to the page that does it.
+ * Help a visitor create an account and key, or let an existing customer
+ * continue into the dashboard. Each step links to the page that does it.
  */
-export function HowItWorks() {
+export function HowItWorks(props: {
+  canRegister?: boolean
+  isAuthenticated?: boolean
+}) {
   const { t } = useTranslation()
+  let accountTitle = t('Sign in')
+  let accountDescription = t('Manage your API keys from the account dashboard.')
+  let accountPath: StepPath = '/sign-in'
+
+  if (props.isAuthenticated) {
+    accountTitle = t('Open dashboard')
+    accountDescription = t(
+      'Manage API keys and review request history from one account.'
+    )
+    accountPath = '/dashboard/$section'
+  } else if (props.canRegister) {
+    accountTitle = t('Create an account')
+    accountDescription = t(
+      'Sign up with email or a supported third-party login.'
+    )
+    accountPath = '/sign-up'
+  }
 
   const steps: {
     icon: typeof KeyIcon
@@ -38,16 +58,10 @@ export function HowItWorks() {
     to: StepPath
   }[] = [
     {
-      icon: UserPlusIcon,
-      title: t('Create an account'),
-      desc: t('Sign up with email or a supported third-party login.'),
-      to: '/sign-up',
-    },
-    {
-      icon: WalletIcon,
-      title: t('Top up credits'),
-      desc: t('Recharge online and pay only for what you use.'),
-      to: '/wallet',
+      icon: props.isAuthenticated ? GaugeIcon : UserPlusIcon,
+      title: accountTitle,
+      desc: accountDescription,
+      to: accountPath,
     },
     {
       icon: KeyIcon,
@@ -58,22 +72,15 @@ export function HowItWorks() {
   ]
 
   return (
-    <section className='relative z-10 px-6 py-20 md:py-28'>
-      <div className='border-border mx-auto max-w-6xl border-t pt-14 md:pt-20'>
-        <AnimateInView className='mb-14 max-w-xl'>
-          <p className='text-primary mb-4 text-xs font-medium tracking-[0.25em] uppercase'>
-            {t('Get started in three steps')}
-          </p>
-          <h2 className='text-3xl leading-tight font-bold tracking-tight md:text-[2.6rem]'>
-            {t('From sign-up to first call in minutes.')}
+    <section className='relative z-10 scroll-mt-36 py-12 sm:py-16 lg:py-20'>
+      <div className='border-border mx-auto max-w-6xl border-t pt-9 sm:pt-12 md:pt-14'>
+        <AnimateInView className='mb-8 max-w-2xl sm:mb-10'>
+          <h2 className='max-w-[20ch] text-2xl leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-3xl'>
+            {t('Two steps to your first API request.')}
           </h2>
         </AnimateInView>
 
-        <ol className='relative grid gap-10 md:grid-cols-3 md:gap-8'>
-          <span
-            aria-hidden
-            className='border-border absolute top-7 right-[16%] left-[16%] hidden border-t border-dashed md:block'
-          />
+        <ol className='divide-border grid divide-y border-t md:grid-cols-2 md:divide-x md:divide-y-0'>
           {steps.map((step, i) => {
             const Icon = step.icon
             return (
@@ -82,26 +89,34 @@ export function HowItWorks() {
                 as='li'
                 delay={i * 140}
                 animation='fade-up'
-                className='relative'
+                className='home-step min-w-0'
               >
                 <Link
                   to={step.to}
-                  className='group/step focus-visible:ring-ring/50 flex flex-col items-center rounded-xl px-4 pb-4 text-center outline-none focus-visible:ring-2'
+                  params={
+                    step.to === '/dashboard/$section'
+                      ? { section: 'overview' }
+                      : undefined
+                  }
+                  className='group/step focus-visible:ring-ring/50 flex min-h-32 items-start gap-4 rounded-sm px-1 py-5 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:min-h-36 md:flex-col md:gap-3 md:px-5 md:py-6 md:first:ps-1'
                 >
-                  <span className='relative mb-6'>
-                    <span className='text-primary bg-card shadow-paper group-hover/step:shadow-paper-lift flex size-14 items-center justify-center rounded-full border transition-[box-shadow,rotate] duration-300 group-hover/step:-rotate-6 motion-reduce:group-hover/step:rotate-0'>
-                      <Icon className='size-6' aria-hidden='true' />
+                  <span className='text-muted-foreground flex size-7 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums'>
+                    {i + 1}
+                  </span>
+                  <span className='min-w-0'>
+                    <span className='flex items-center gap-2'>
+                      <Icon
+                        className='text-muted-foreground size-4 shrink-0'
+                        aria-hidden='true'
+                      />
+                      <span className='text-sm leading-6 font-semibold tracking-[-0.01em] sm:text-base'>
+                        {step.title}
+                      </span>
                     </span>
-                    <span className='font-heading bg-primary text-primary-foreground absolute -top-1.5 -right-1.5 flex size-6 items-center justify-center rounded-full text-xs font-bold italic'>
-                      {i + 1}
+                    <span className='text-muted-foreground mt-2 block max-w-[28ch] text-sm leading-6'>
+                      {step.desc}
                     </span>
                   </span>
-                  <h3 className='font-heading group-hover/step:text-primary mb-2 text-lg font-bold transition-colors duration-300'>
-                    {step.title}
-                  </h3>
-                  <p className='text-muted-foreground max-w-[260px] text-sm leading-relaxed'>
-                    {step.desc}
-                  </p>
                 </Link>
               </AnimateInView>
             )
