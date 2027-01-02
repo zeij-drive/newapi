@@ -24,8 +24,8 @@ import { createFlowingLineGeometry } from './flowing-line-geometry'
 
 /** Radians advanced per millisecond — a slow, breathing drift. */
 const SPEED = 0.00018
-/** Keep the decorative canvas below the UI refresh rate to reduce CPU work. */
-const FRAME_INTERVAL_MS = 1000 / 24
+/** Use a refresh-aligned 30fps budget instead of uneven 24fps frame skips. */
+const FRAME_INTERVAL_MS = 1000 / 30
 
 type FlowingLinesProps = {
   className?: string

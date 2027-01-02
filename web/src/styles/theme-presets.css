@@ -635,6 +635,7 @@ For commercial licensing, please contact support@quantumnous.com
 }
 [data-theme-font='serif'] {
   --font-body: var(--font-serif);
+  --font-display: var(--font-body);
 }
 
 /* ── Serif typography refinements ────────────────────────────────────────

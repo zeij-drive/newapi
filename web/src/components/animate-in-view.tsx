@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useRef, useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -40,6 +40,8 @@ export function AnimateInView(props: AnimateInViewProps) {
   } = props
 
   const ref = useRef<HTMLDivElement>(null)
+  const hasRevealed = useRef(false)
+  const [revealed, setRevealed] = useState(false)
 
   useEffect(() => {
     const el = ref.current
@@ -51,10 +53,14 @@ export function AnimateInView(props: AnimateInViewProps) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          el.classList.add(`landing-animate-${animation}`)
+          if (!once || !hasRevealed.current) {
+            hasRevealed.current = true
+            setRevealed(true)
+          }
           if (once) observer.unobserve(el)
         } else if (!once) {
-          el.classList.remove(`landing-animate-${animation}`)
+          hasRevealed.current = false
+          setRevealed(false)
         }
       },
       { threshold, rootMargin: '0px 0px -40px 0px' }
@@ -67,7 +73,10 @@ export function AnimateInView(props: AnimateInViewProps) {
   return (
     <Tag
       ref={ref as never}
-      className={cn(props.className)}
+      className={cn(
+        props.className,
+        revealed && `landing-animate-${animation}`
+      )}
       style={{ animationDelay: delay ? `${delay}ms` : undefined }}
     >
       {props.children}

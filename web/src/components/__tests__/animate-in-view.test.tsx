@@ -16,13 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { AnimateInView } from '@/components/animate-in-view'
 
 describe('AnimateInView', () => {
   afterEach(() => {
+    cleanup()
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
@@ -55,5 +56,64 @@ describe('AnimateInView', () => {
     expect(screen.getByText('Content remains visible')).not.toHaveClass(
       'opacity-0'
     )
+  })
+
+  test('keeps a one-time reveal after rerenders caused by scrolling or data updates', () => {
+    let observeIntersection: IntersectionObserverCallback | undefined
+    const unobserve = vi.fn()
+
+    vi.spyOn(window, 'matchMedia').mockReturnValue({
+      matches: false,
+      media: '(prefers-reduced-motion: reduce)',
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })
+
+    class IntersectionObserverMock {
+      constructor(callback: IntersectionObserverCallback) {
+        observeIntersection = callback
+      }
+      observe(): void {}
+      disconnect(): void {}
+      unobserve(element: Element): void {
+        unobserve(element)
+      }
+    }
+
+    vi.stubGlobal('IntersectionObserver', IntersectionObserverMock)
+
+    const view = render(
+      <AnimateInView>
+        <p>First render</p>
+      </AnimateInView>
+    )
+
+    const target = view.container.firstElementChild
+    expect(target).not.toHaveClass('landing-animate-fade-up')
+
+    act(() => {
+      observeIntersection?.(
+        [{ isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver
+      )
+    })
+
+    expect(target).toHaveClass('landing-animate-fade-up')
+    expect(unobserve).toHaveBeenCalledWith(target)
+
+    view.rerender(
+      <AnimateInView>
+        <p>Updated while scrolling</p>
+      </AnimateInView>
+    )
+
+    expect(view.container.firstElementChild).toHaveClass(
+      'landing-animate-fade-up'
+    )
+    expect(screen.getByText('Updated while scrolling')).toBeVisible()
   })
 })

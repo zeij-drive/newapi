@@ -1,0 +1,290 @@
+/* Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 */
+.u417 {
+  --ux-page: var(--background);
+  --ux-surface: var(--sidebar);
+  --ux-surface-2: var(--muted);
+  --ux-surface-3: var(--accent);
+  --ux-ink: var(--foreground);
+  --ux-ink-2: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  --ux-ink-3: var(--muted-foreground);
+  --ux-line: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --ux-line-2: color-mix(in srgb, var(--foreground) 17%, transparent);
+  --ux-accent: var(--primary);
+  --ux-accent-ink: var(--primary-foreground);
+  --ux-shadow: color-mix(in srgb, var(--foreground) 9%, transparent);
+  --ux-shadow-strong: color-mix(in srgb, var(--foreground) 23%, transparent);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--ux-ink);
+}
+
+[data-slot='sidebar'] > [data-slot='sidebar-container'] {
+  transition-timing-function: cubic-bezier(0.3, 1.3, 0.45, 1);
+  transition-duration: 0.6s;
+}
+
+.u417 .u417-sb {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  padding: 12px 10px;
+  border-radius: 20px;
+  background: var(--ux-surface);
+  box-shadow:
+    0 0 0 1px var(--ux-line),
+    0 1px 2px var(--ux-shadow),
+    0 20px 40px -24px var(--ux-shadow-strong);
+  transition: width 0.6s cubic-bezier(0.3, 1.3, 0.45, 1);
+}
+
+.u417 [data-slot='sidebar-header'] {
+  min-width: 0;
+  padding: 0;
+}
+
+.u417 [data-slot='sidebar-content'] {
+  min-height: 0;
+  padding: 8px 0;
+  scrollbar-width: thin;
+}
+
+.u417 [data-slot='sidebar-group'] {
+  padding: 4px 0;
+}
+
+.u417 [data-slot='sidebar-group-label'] {
+  height: 28px;
+  padding-inline: 12px;
+  color: var(--ux-ink-3);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  transition:
+    opacity 0.3s var(--ux-ease) 0.12s,
+    transform 0.45s var(--ux-ease) 0.1s;
+}
+
+.u417 [data-slot='sidebar-group-label'] > span,
+.u417 [data-slot='sidebar-menu-button'] > span.min-w-0,
+.u417 .group\/brand [data-slot='sidebar-menu-button'] > div.min-w-0 {
+  white-space: nowrap;
+  transition:
+    opacity 0.3s var(--ux-ease) 0.12s,
+    transform 0.45s var(--ux-ease) 0.1s;
+}
+
+.u417 [data-slot='sidebar-menu'] {
+  gap: 3px;
+}
+
+.u417 [data-slot='sidebar-menu-button'] {
+  position: relative;
+  z-index: 0;
+  height: 40px;
+  min-height: 40px;
+  padding-inline: 12px 10px;
+  gap: 12px;
+  overflow: visible;
+  border-radius: 11px;
+  color: var(--ux-ink-3);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color 0.2s ease;
+}
+
+.u417 [data-slot='sidebar-menu-button']:hover,
+.u417 [data-slot='sidebar-menu-button']:focus-visible,
+.u417 [data-slot='sidebar-menu-button'][data-active] {
+  color: var(--ux-ink);
+}
+
+.u417 [data-slot='sidebar-menu-button'][data-active] {
+  background: transparent;
+}
+
+.u417 [data-slot='sidebar-menu-button'][data-active]::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 11px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ux-line);
+  content: '';
+  pointer-events: none;
+}
+
+.u417 [data-slot='sidebar-menu-button'] > * {
+  position: relative;
+  z-index: 1;
+}
+
+.u417 [data-slot='sidebar-menu-button'] > svg {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  transition:
+    transform 0.45s var(--ux-spring),
+    color 0.2s ease;
+}
+
+.u417 [data-slot='sidebar-menu-button']:active > svg {
+  transform: scale(0.85);
+}
+
+.u417 [data-slot='sidebar-menu-button'][data-active] > svg {
+  color: var(--ux-accent);
+}
+
+.u417 [data-slot='sidebar-menu-button'] > span:not([data-ux-indicator]) {
+  position: relative;
+  z-index: 1;
+}
+
+.u417 [data-slot='sidebar-menu-sub-button'] {
+  min-height: 32px;
+  border-radius: 9px;
+  color: var(--ux-ink-2);
+}
+
+.u417 [data-slot='sidebar-footer'] {
+  margin-top: auto;
+  min-width: 0;
+}
+
+.u417 .u417-hd [data-slot='sidebar-menu-button'] {
+  height: 40px;
+  min-height: 40px;
+  padding-inline: 6px;
+  gap: 10px;
+  color: var(--ux-ink);
+}
+
+.u417 .u417-hd [data-slot='sidebar-menu-button'] > div:first-child {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--ux-line);
+}
+
+.u417 [data-slot='sidebar-rail'].u417-tg {
+  position: absolute;
+  top: 20px;
+  right: -12px;
+  z-index: 30;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ux-surface);
+  box-shadow:
+    0 0 0 1px var(--ux-line-2),
+    0 2px 6px -2px var(--ux-shadow-strong);
+  color: var(--ux-ink-2);
+  transform: none;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1),
+    color 0.2s ease;
+}
+
+.u417 [data-slot='sidebar-rail'].u417-tg::after {
+  display: none;
+}
+
+.u417 [data-slot='sidebar-rail'].u417-tg:hover {
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  transform: scale(1.12);
+}
+
+.u417 .u417-tg svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  .u417-tg
+  svg {
+  transform: rotate(180deg);
+}
+
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  .u417-hd
+  .min-w-0,
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  .u417-hd
+  .group\/brand
+  > div:last-child,
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  [data-slot='sidebar-group-label'],
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  [data-slot='sidebar-menu-button']
+  > span.min-w-0,
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  [data-slot='sidebar-menu-button']
+  > div.min-w-0 {
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.15s,
+    transform 0.25s;
+}
+
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  .u417-hd
+  .group\/brand
+  > div:last-child {
+  display: block;
+}
+
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  [data-slot='sidebar-menu-button'] {
+  justify-content: center;
+  padding-inline: 0;
+  gap: 0;
+}
+
+[data-slot='sidebar'][data-state='collapsed'][data-collapsible='icon']
+  .u417
+  [data-slot='sidebar-menu-button']
+  > svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='sidebar'][data-slot='sidebar'] *,
+  [data-slot='sidebar'][data-slot='sidebar'] *::before,
+  [data-slot='sidebar'][data-slot='sidebar'] *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

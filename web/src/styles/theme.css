@@ -19,7 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: 'Public Sans Variable', 'Public Sans', sans-serif;
+  --font-sans:
+    'Public Sans Variable', 'Public Sans', -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif;
   /* Editorial serif token — the body face used by the `serif` font axis
    * and by presets that opt in (currently Anthropic). Lora carries only
    * Latin glyphs, so the stack walks through CJK serifs (Noto / Source Han
@@ -39,7 +41,7 @@ For commercial licensing, please contact support@quantumnous.com
   --font-manrope:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
     'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  /* `font-heading` utility → runtime display face (serif in Paper). */
+  /* `font-heading` utility → runtime display face. */
   --font-heading: var(--font-display);
 
   --shadow-paper: var(--paper-shadow);
@@ -104,7 +106,7 @@ For commercial licensing, please contact support@quantumnous.com
  * presets remain available. */
 :root {
   color-scheme: light;
-  --radius: 0.7rem;
+  --radius: 0.875rem;
   --app-header-height: 3.25rem;
   /* Static build-channel fallback consumed when JS hasn't booted yet. */
   --app-rev: '2k6e8r7p';
@@ -113,9 +115,7 @@ For commercial licensing, please contact support@quantumnous.com
    * in theme-presets.css. Default mirrors `--font-sans` so behavior is
    * identical when no font preference is set. */
   --font-body: var(--font-sans);
-  /* Display face for headings and titles. Paper uses the serif; named
-   * presets reset this to the body font in theme-presets.css. */
-  --font-display: var(--font-serif);
+  --font-display: var(--font-body);
   /* Monochrome foundation: borders and muted surfaces create hierarchy. */
   --background: oklch(1 0 0);
   --foreground: oklch(0.19 0 0);
@@ -125,11 +125,11 @@ For commercial licensing, please contact support@quantumnous.com
   --popover-foreground: oklch(0.19 0 0);
   --primary: oklch(0.18 0 0);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0 0);
+  --secondary: oklch(0.96 0 0);
   --secondary-foreground: oklch(0.22 0 0);
-  --muted: oklch(0.955 0 0);
-  --muted-foreground: oklch(0.42 0 0);
-  --accent: oklch(0.925 0 0);
+  --muted: oklch(0.969 0 0);
+  --muted-foreground: oklch(0.485 0 0);
+  --accent: oklch(0.935 0 0);
   --accent-foreground: oklch(0.18 0 0);
   --destructive: oklch(0.52 0.15 22);
   --destructive-foreground: oklch(0.99 0.003 255);
@@ -141,8 +141,8 @@ For commercial licensing, please contact support@quantumnous.com
   --info-foreground: oklch(0.99 0.003 255);
   --neutral: oklch(0.52 0 0);
   --neutral-foreground: oklch(0.18 0 0);
-  --border: oklch(0.88 0 0);
-  --input: oklch(0.82 0 0);
+  --border: oklch(0.907 0 0);
+  --input: oklch(0.835 0 0);
   --ring: oklch(0.3 0 0);
   --chart-1: oklch(0.22 0 0);
   --chart-2: oklch(0.46 0 0);
@@ -152,30 +152,26 @@ For commercial licensing, please contact support@quantumnous.com
   --overview-accent-1: var(--chart-1);
   --overview-accent-2: var(--chart-2);
   --overview-accent-3: var(--chart-3);
-  --sidebar: oklch(1 0 0);
+  --sidebar: oklch(0.98 0 0);
   --sidebar-foreground: oklch(0.24 0 0);
   --sidebar-primary: oklch(0.18 0 0);
   --sidebar-primary-foreground: oklch(0.99 0 0);
   --sidebar-accent: oklch(0.925 0 0);
   --sidebar-accent-foreground: oklch(0.18 0 0);
-  --sidebar-border: oklch(0.88 0 0);
+  --sidebar-border: var(--border);
   --sidebar-ring: oklch(0.3 0 0);
   --skeleton-base: oklch(0.92 0 0);
   --skeleton-highlight: oklch(0.98 0 0);
   --paper-shadow:
-    0 1px 0 oklch(0 0 0 / 4%), 0 8px 24px -14px oklch(0 0 0 / 18%);
+    0 1px 3px oklch(0 0 0 / 3%), 0 8px 24px -16px oklch(0 0 0 / 12%);
   --paper-shadow-lift:
-    0 2px 0 oklch(0 0 0 / 4%), 0 16px 32px -16px oklch(0 0 0 / 24%);
-  --paper-ink-blob-1: oklch(0.12 0 0 / 3.5%);
+    0 3px 8px -4px oklch(0 0 0 / 8%), 0 20px 48px -20px oklch(0 0 0 / 22%);
+  --paper-ink-blob-1: oklch(0.12 0 0 / 2%);
   --table-row: var(--card);
-  --table-header: color-mix(
-    in oklch,
-    var(--foreground) 1.5%,
-    var(--background)
-  );
+  --table-header: color-mix(in oklch, var(--foreground) 3%, var(--background));
   --table-header-hover: color-mix(
     in oklch,
-    var(--foreground) 3%,
+    var(--foreground) 5%,
     var(--background)
   );
   /* Disabled rows: kept subtle so they read as "quiet", not as a colored
@@ -199,9 +195,9 @@ For commercial licensing, please contact support@quantumnous.com
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.17 0 0);
-  --foreground: oklch(0.93 0 0);
-  --card: oklch(0.215 0 0);
+  --background: oklch(0.155 0 0);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.21 0 0);
   --card-foreground: oklch(0.93 0 0);
   --popover: oklch(0.24 0 0);
   --popover-foreground: oklch(0.93 0 0);
@@ -231,7 +227,7 @@ For commercial licensing, please contact support@quantumnous.com
   --chart-3: oklch(0.55 0 0);
   --chart-4: oklch(0.8 0 0);
   --chart-5: oklch(0.43 0 0);
-  --sidebar: oklch(0.16 0 0);
+  --sidebar: oklch(0.185 0 0);
   --sidebar-foreground: oklch(0.9 0 0);
   --sidebar-primary: oklch(0.92 0 0);
   --sidebar-primary-foreground: oklch(0.17 0 0);
@@ -242,9 +238,9 @@ For commercial licensing, please contact support@quantumnous.com
   --skeleton-base: oklch(0.27 0 0);
   --skeleton-highlight: oklch(0.36 0 0);
   --paper-shadow:
-    0 1px 0 oklch(0 0 0 / 25%), 0 10px 28px -16px oklch(0 0 0 / 60%);
+    0 1px 3px oklch(0 0 0 / 18%), 0 10px 28px -16px oklch(0 0 0 / 48%);
   --paper-shadow-lift:
-    0 2px 0 oklch(0 0 0 / 25%), 0 18px 36px -16px oklch(0 0 0 / 70%);
+    0 3px 8px -4px oklch(0 0 0 / 24%), 0 20px 48px -20px oklch(0 0 0 / 72%);
   --paper-ink-blob-1: oklch(0.88 0 0 / 5%);
   --table-row: var(--card);
   --table-header: color-mix(in oklch, var(--foreground) 6%, var(--background));

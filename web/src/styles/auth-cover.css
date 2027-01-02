@@ -1,0 +1,186 @@
+/* Lucian UX/UI Prompt #226 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#226 */
+.u226 {
+  --ux-accent: white;
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  background: #090909;
+  color: #fafafa;
+  box-shadow:
+    0 0 0 1px var(--ux-line),
+    0 30px 60px -36px var(--ux-shadow-strong);
+}
+
+.u226-gd,
+.u226-gl,
+.u226-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.u226-gd,
+.u226-gl {
+  --grid: rgb(255 255 255 / 7%);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 34px 34px;
+  background-position: -1px -1px;
+}
+
+.u226-gd,
+.u226-beams {
+  mask-image: radial-gradient(75% 70% at 50% 45%, #000, transparent);
+}
+
+.u226-gl {
+  --grid: rgb(255 255 255 / 55%);
+  mask-image: radial-gradient(
+    90px 90px at var(--mx, -200px) var(--my, -200px),
+    #000,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.u226-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 260px;
+  height: 180px;
+  margin: -90px 0 0 -130px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 17%),
+    transparent
+  );
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.u226-c {
+  position: relative;
+  text-align: center;
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.u226-c small {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  color: #ddd;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.u226-c h2 {
+  margin: 12px 0 0;
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: #f5f5f5;
+}
+
+.u226-c p {
+  margin: 1.25rem auto 0;
+  max-width: 25rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: #bbb;
+  text-wrap: pretty;
+}
+
+/* A bounded set of 1.6px trails moves on the compositor instead of redrawing
+ * a full-height canvas. Keep their heads aligned to the 34px grid. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) and (update: fast) {
+  .u226:hover .u226-gl {
+    opacity: 1;
+  }
+
+  .u226-beams {
+    container-type: size;
+  }
+
+  .u226-beams i {
+    position: absolute;
+    left: -90px;
+    top: 169px;
+    width: 76px;
+    height: 1.6px;
+    background: linear-gradient(to right, transparent, white);
+    animation: u226-across 5s linear infinite;
+  }
+
+  .u226-beams i::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    translate: -50% -50%;
+    width: 3.6px;
+    height: 3.6px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 8px white;
+  }
+
+  .u226-beams i:nth-child(even) {
+    top: -90px;
+    left: 135px;
+    transform-origin: left center;
+    rotate: 90deg;
+    animation: u226-down 6s linear -0.42s infinite;
+  }
+
+  .u226-beams i:nth-child(3) {
+    top: 475px;
+    rotate: 180deg;
+    animation-direction: reverse;
+    animation-delay: -0.84s;
+  }
+
+  .u226-beams i:nth-child(4) {
+    left: 407px;
+    rotate: -90deg;
+    animation-direction: reverse;
+    animation-delay: -1.26s;
+  }
+
+  .u226-beams i:nth-child(5) {
+    top: 645px;
+    animation-delay: -1.68s;
+  }
+
+  .u226-beams i:nth-child(6) {
+    left: 611px;
+    animation-delay: -2.1s;
+  }
+}
+
+@keyframes u226-across {
+  to {
+    translate: calc(100cqw + 180px) 0;
+  }
+}
+
+@keyframes u226-down {
+  to {
+    translate: 0 calc(100cqh + 180px);
+  }
+}
+
+@media (forced-colors: active) {
+  .u226-c h2 {
+    color: CanvasText;
+  }
+}

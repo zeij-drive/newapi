@@ -40,7 +40,7 @@ For commercial licensing, please contact support@quantumnous.com
   [data-slot='sheet-title'],
   [data-slot='drawer-title'] {
     font-family: var(--font-display);
-    letter-spacing: 0.005em;
+    letter-spacing: -0.022em;
   }
 
   ::selection {
@@ -75,42 +75,6 @@ For commercial licensing, please contact support@quantumnous.com
     );
   transform-origin: center;
   animation: paper-drift 96s ease-in-out infinite alternate;
-}
-
-/* Console shell finish for the shared sidebar and content surface. */
-[data-slot='sidebar-wrapper'] {
-  background-color: color-mix(in oklch, var(--sidebar) 96%, transparent);
-}
-
-[data-slot='sidebar-wrapper'] [data-slot='sidebar-inner'] {
-  background: var(--sidebar);
-  transition: background-color 240ms ease;
-}
-
-[data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button'] {
-  transition:
-    color 180ms ease,
-    background-color 180ms ease,
-    translate 220ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button']:hover {
-  translate: 2px 0;
-}
-
-[data-slot='sidebar-wrapper'] [data-slot='sidebar-inset'] {
-  background: color-mix(in oklch, var(--card) 88%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot='sidebar-wrapper'] [data-slot='sidebar-inner'],
-  [data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button'] {
-    transition: none;
-  }
-
-  [data-slot='sidebar-wrapper'] [data-slot='sidebar-menu-button']:hover {
-    translate: 0;
-  }
 }
 
 @keyframes paper-drift {
@@ -222,14 +186,6 @@ For commercial licensing, please contact support@quantumnous.com
   .paper-sparkline__area {
     opacity: 0;
     animation: paper-fade-in 900ms ease-out 700ms forwards;
-  }
-
-  /* Auth cover signature: the pen stroke writes itself once. */
-  .paper-signature path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: paper-ink-line 2.2s cubic-bezier(0.55, 0.1, 0.3, 1) 500ms
-      forwards;
   }
 
   /* Gentle stagger for direct children opting in via `.paper-stagger`. */

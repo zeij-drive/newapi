@@ -98,53 +98,65 @@ export function CTA(props: CTAProps) {
               <li>
                 <Link
                   to='/keys'
-                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                  className='home-cta-link group/cta flex min-h-14 items-center gap-3 py-3 text-sm'
                 >
                   <KeyIcon
                     className='text-muted-foreground size-4 shrink-0'
                     aria-hidden='true'
                   />
                   <span className='min-w-0 flex-1'>{t('Manage API keys')}</span>
-                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                  <NextIcon
+                    aria-hidden='true'
+                    className='size-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-1 group-focus-visible/cta:translate-x-1 motion-reduce:group-hover/cta:translate-x-0 motion-reduce:group-focus-visible/cta:translate-x-0'
+                  />
                 </Link>
               </li>
               <li>
                 <Link
                   to='/wallet'
-                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                  className='home-cta-link group/cta flex min-h-14 items-center gap-3 py-3 text-sm'
                 >
                   <WalletIcon
                     className='text-muted-foreground size-4 shrink-0'
                     aria-hidden='true'
                   />
                   <span className='min-w-0 flex-1'>{t('Wallet')}</span>
-                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                  <NextIcon
+                    aria-hidden='true'
+                    className='size-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-1 group-focus-visible/cta:translate-x-1 motion-reduce:group-hover/cta:translate-x-0 motion-reduce:group-focus-visible/cta:translate-x-0'
+                  />
                 </Link>
               </li>
               <li>
                 <Link
                   to='/usage-logs'
-                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                  className='home-cta-link group/cta flex min-h-14 items-center gap-3 py-3 text-sm'
                 >
                   <ReceiptIcon
                     className='text-muted-foreground size-4 shrink-0'
                     aria-hidden='true'
                   />
                   <span className='min-w-0 flex-1'>{t('Usage logs')}</span>
-                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                  <NextIcon
+                    aria-hidden='true'
+                    className='size-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-1 group-focus-visible/cta:translate-x-1 motion-reduce:group-hover/cta:translate-x-0 motion-reduce:group-focus-visible/cta:translate-x-0'
+                  />
                 </Link>
               </li>
               <li>
                 <Link
                   to='/playground'
-                  className='home-cta-link flex min-h-14 items-center gap-3 py-3 text-sm'
+                  className='home-cta-link group/cta flex min-h-14 items-center gap-3 py-3 text-sm'
                 >
                   <BracketsCurlyIcon
                     className='text-muted-foreground size-4 shrink-0'
                     aria-hidden='true'
                   />
                   <span className='min-w-0 flex-1'>{t('Playground')}</span>
-                  <NextIcon aria-hidden='true' className='size-4 shrink-0' />
+                  <NextIcon
+                    aria-hidden='true'
+                    className='size-4 shrink-0 transition-transform duration-200 group-hover/cta:translate-x-1 group-focus-visible/cta:translate-x-1 motion-reduce:group-hover/cta:translate-x-0 motion-reduce:group-focus-visible/cta:translate-x-0'
+                  />
                 </Link>
               </li>
             </ul>

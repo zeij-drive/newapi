@@ -18,13 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getHomeApiBase } from '../../../lib/api-base'
 import { QuickStart } from '../quick-start'
 
 const clipboardMocks = vi.hoisted(() => ({
-  writeText: vi.fn<(text: string) => Promise<void>>(),
+  writeText: vi.fn<(text: string) => Promise<boolean>>(),
 }))
 
 vi.mock('@/lib/copy-to-clipboard', () => ({
@@ -34,8 +34,8 @@ vi.mock('@/lib/copy-to-clipboard', () => ({
 const apiBase = 'https://example.test/api/v1'
 
 describe('quick start requests', () => {
-  afterEach(() => {
-    clipboardMocks.writeText.mockReset().mockResolvedValue(undefined)
+  beforeEach(() => {
+    clipboardMocks.writeText.mockReset().mockResolvedValue(true)
   })
 
   it('shows and copies the normalized API base address', async () => {
@@ -46,6 +46,7 @@ describe('quick start requests', () => {
     await user.click(screen.getByRole('button', { name: 'Copy API URL' }))
 
     expect(clipboardMocks.writeText).toHaveBeenCalledWith(apiBase)
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeVisible()
   })
 
   it.each([
@@ -89,8 +90,27 @@ describe('quick start requests', () => {
       expect(request).toHaveTextContent(auth)
       expect(request).toHaveTextContent(body)
       expect(request).toHaveAttribute('tabindex', '0')
+      expect(
+        screen.getByRole('group', { name: 'API Requests' })
+      ).toContainElement(request)
     }
   )
+
+  it('keeps the request panels in one stable viewport when switching protocols', async () => {
+    const user = userEvent.setup()
+    render(<QuickStart apiBase={apiBase} docsUrl='/docs' />)
+
+    const viewport = screen.getByRole('group', { name: 'API Requests' })
+    expect(viewport).toHaveClass('home-request-demo__viewport')
+
+    await user.click(screen.getByRole('tab', { name: 'Responses API' }))
+
+    const request = screen.getByLabelText('cURL')
+    expect(viewport).toContainElement(request)
+    expect(request.closest('[role="tabpanel"]')).toHaveClass(
+      'home-request-demo__panel'
+    )
+  })
 
   it('lets keyboard users select Responses and focus the scrollable request', async () => {
     const user = userEvent.setup()
@@ -118,6 +138,13 @@ describe('quick start requests', () => {
     expect(clipboardMocks.writeText).toHaveBeenCalledWith(request.textContent)
     expect(request).toHaveTextContent('anthropic-version: 2023-06-01')
     expect(request).not.toHaveTextContent('Bearer')
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeVisible()
+
+    await user.click(screen.getByRole('tab', { name: 'Chat' }))
+    await user.click(screen.getByRole('button', { name: 'Copy code' }))
+    expect(clipboardMocks.writeText).toHaveBeenLastCalledWith(
+      screen.getByLabelText('cURL').textContent
+    )
   })
 
   it('keeps long request URLs horizontally scrollable on narrow layouts', () => {

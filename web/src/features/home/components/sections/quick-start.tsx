@@ -20,10 +20,11 @@ import { CherryStudio } from '@lobehub/icons'
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
+import { ArrowUpRightIcon } from '@/components/glyph-icons'
 
 import { HeroTerminalDemo } from '../hero-terminal-demo'
 
-/** Put working protocol examples directly under the API address. */
+/** Keep the base URL and the request generator together on every screen. */
 export function QuickStart(props: { apiBase: string; docsUrl?: string }) {
   const { t } = useTranslation()
 
@@ -31,16 +32,24 @@ export function QuickStart(props: { apiBase: string; docsUrl?: string }) {
     <section
       id='home-quick-start'
       aria-label={t('Quick start')}
-      className='home-quick-start relative z-10 min-w-0 scroll-mt-36 lg:self-center'
+      className='home-quick-start bg-card grid min-w-0 scroll-mt-32 items-center gap-5 rounded-3xl border p-3 sm:p-5 lg:scroll-mt-20 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-8 xl:gap-12'
     >
-      <div>
-        <div className='flex min-h-12 min-w-0 items-center gap-2 border-y px-1'>
-          <span className='text-muted-foreground shrink-0 text-[11px] font-medium sm:text-xs'>
+      <div className='min-w-0 px-1 pt-3 sm:p-3 lg:pe-0'>
+        <h2 className='home-title'>{t('First API request')}</h2>
+        <p className='text-muted-foreground mt-3 text-sm leading-6 text-pretty'>
+          {t('Use an API key and a model name available on this site.')}{' '}
+          {t(
+            'Supported models and API endpoints depend on this site’s configuration.'
+          )}
+        </p>
+        <div className='bg-muted/50 mt-5 flex min-h-12 min-w-0 items-center gap-2 rounded-xl border ps-3 pe-1 sm:mt-6'>
+          <span className='text-muted-foreground shrink-0 text-xs font-medium'>
             {t('API URL')}
           </span>
           <code
             aria-label={t('API base URL')}
-            className='text-foreground min-w-0 flex-1 truncate font-mono text-[11px] sm:text-xs'
+            title={props.apiBase}
+            className='text-foreground min-w-0 flex-1 truncate font-mono text-xs'
           >
             {props.apiBase}
           </code>
@@ -48,17 +57,10 @@ export function QuickStart(props: { apiBase: string; docsUrl?: string }) {
             value={props.apiBase}
             aria-label={t('Copy API URL')}
             size='sm'
-            className='size-10 rounded-full sm:size-9'
+            className='size-10 rounded-lg transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 motion-reduce:hover:translate-y-0'
           />
         </div>
-        <h2 className='mt-4 text-base font-semibold tracking-[-0.02em] sm:mt-5 sm:text-lg'>
-          {t('First API request')}
-        </h2>
-        <div className='mt-2 sm:mt-3'>
-          <HeroTerminalDemo apiBase={props.apiBase} docsUrl={props.docsUrl} />
-        </div>
-
-        <div className='mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-3 sm:mt-4 sm:pt-4'>
+        <div className='mt-4 flex flex-wrap items-center gap-x-3'>
           <span className='text-muted-foreground mr-1 text-xs'>
             {t('Supported Applications')}
           </span>
@@ -66,7 +68,7 @@ export function QuickStart(props: { apiBase: string; docsUrl?: string }) {
             href='https://cherry-ai.com'
             target='_blank'
             rel='noopener noreferrer'
-            className='home-client-link text-foreground/75 focus-visible:ring-ring inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-xs font-medium outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 sm:min-h-9'
+            className='home-client-link'
           >
             <CherryStudio.Color size={18} className='shrink-0' />
             Cherry Studio
@@ -75,7 +77,7 @@ export function QuickStart(props: { apiBase: string; docsUrl?: string }) {
             href='https://ccswitch.io'
             target='_blank'
             rel='noopener noreferrer'
-            className='home-client-link text-foreground/75 focus-visible:ring-ring inline-flex min-h-10 items-center gap-2 rounded-sm px-1 text-xs font-medium outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 sm:min-h-9'
+            className='home-client-link'
           >
             <span className='text-foreground/70 flex size-5 shrink-0 items-center justify-center rounded-sm border border-current/20 text-[10px] font-semibold'>
               CC
@@ -83,7 +85,14 @@ export function QuickStart(props: { apiBase: string; docsUrl?: string }) {
             CC Switch
           </a>
         </div>
+        {props.docsUrl && (
+          <a href={props.docsUrl} className='home-client-link'>
+            {t('API reference')}
+            <ArrowUpRightIcon aria-hidden='true' className='size-3.5' />
+          </a>
+        )}
       </div>
+      <HeroTerminalDemo apiBase={props.apiBase} />
     </section>
   )
 }

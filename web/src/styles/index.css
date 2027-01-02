@@ -30,6 +30,7 @@ For commercial licensing, please contact support@quantumnous.com
 @import './theme.css';
 @import './theme-presets.css';
 @import './paper.css';
+@import './lucian.css';
 
 @layer base {
   :root {

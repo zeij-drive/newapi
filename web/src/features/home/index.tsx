@@ -160,7 +160,7 @@ export function Home() {
         showSignUpOption: canRegister,
       }}
     >
-      <div className='home-layout'>
+      <main className='home-layout'>
         <Hero
           apiBase={apiBase}
           canRegister={canRegister}
@@ -175,7 +175,7 @@ export function Home() {
         />
         <Care
           id='home-customer-benefits'
-          className='scroll-mt-36'
+          className='scroll-mt-32 lg:scroll-mt-20'
           isAuthenticated={isAuthenticated}
         />
         <CTA
@@ -183,7 +183,7 @@ export function Home() {
           canRegister={canRegister}
           canViewModels={canViewModels.enabled}
         />
-      </div>
+      </main>
       <Footer />
     </PublicLayout>
   )

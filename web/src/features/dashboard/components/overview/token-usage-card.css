@@ -1,0 +1,184 @@
+/* Lucian UX/UI Prompt #047 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#047 */
+/* Period segmented control — adapted to the dashboard's theme variables. */
+.u047 {
+  position: relative;
+  width: min(100%, 350px);
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 0;
+  border-radius: 28px;
+  background: var(--ux-surface, var(--card));
+  box-shadow:
+    0 0 0 1px var(--ux-line, var(--border)),
+    0 30px 60px -38px var(--ux-shadow-strong, var(--shadow-color));
+  overflow: hidden;
+}
+
+.u047-seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--ux-surface-2, var(--muted));
+}
+
+.u047-seg [data-slot='tabs-indicator'] {
+  position: absolute;
+  z-index: 0;
+  top: var(--active-tab-top);
+  left: var(--active-tab-left);
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  border-radius: 12px;
+  background: var(--ux-ink, var(--foreground));
+  box-shadow:
+    0 4px 12px -6px var(--ux-shadow-strong, var(--shadow-color)),
+    0 0 0 1px var(--ux-line, var(--border));
+  transition:
+    left 0.3s var(--ux-ease, cubic-bezier(0.2, 0.7, 0.3, 1)),
+    top 0.3s var(--ux-ease, cubic-bezier(0.2, 0.7, 0.3, 1)),
+    width 0.5s var(--ux-spring, cubic-bezier(0.34, 1.45, 0.64, 1)),
+    height 0.3s var(--ux-ease, cubic-bezier(0.2, 0.7, 0.3, 1));
+}
+
+.u047-seg [data-slot='tabs-trigger'] {
+  position: relative;
+  z-index: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  background: transparent;
+  color: var(--ux-ink-3, var(--muted-foreground));
+  font-size: 14px;
+  font-weight: 680;
+  transition:
+    color 0.3s,
+    transform 0.3s var(--ux-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+}
+
+.u047-seg [data-slot='tabs-trigger']:hover {
+  color: var(--ux-ink-2, var(--foreground));
+}
+
+.u047-seg [data-slot='tabs-trigger'][data-active='true'] {
+  color: var(--ux-surface, var(--card));
+}
+
+.u047-seg [data-slot='tabs-trigger']:active {
+  transform: scale(0.94);
+}
+
+.u047-seg [data-slot='tabs-trigger']:focus-visible {
+  outline: 2px solid var(--ux-accent, var(--ring));
+  outline-offset: 1px;
+}
+
+.u047-lab {
+  margin: 18px 4px 0;
+  color: var(--ux-ink-3, var(--muted-foreground));
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.u047-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 4px 0;
+}
+
+.u047-num {
+  color: var(--ux-ink, var(--foreground));
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.u047-unit {
+  color: var(--ux-ink-3, var(--muted-foreground));
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+.u047-chart {
+  position: relative;
+  flex: 1;
+  min-height: 126px;
+  margin: 8px -16px 0;
+}
+
+.u047-chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.u047-line {
+  fill: none;
+  stroke: var(--ux-accent, var(--primary));
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.u047-area {
+  fill-opacity: 1;
+}
+
+.u047-grid line {
+  stroke: var(--ux-line, var(--border));
+  stroke-dasharray: 3 5;
+}
+
+.u047-dot {
+  fill: var(--ux-surface, var(--card));
+  stroke: var(--ux-accent, var(--primary));
+  stroke-width: 3;
+}
+
+.u047-halo {
+  fill: var(--ux-accent, var(--primary));
+  opacity: 0.18;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: u047-p 2s ease-out infinite;
+}
+
+.u047-empty {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--ux-ink-3, var(--muted-foreground));
+  font-size: 13px;
+}
+
+@keyframes u047-p {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u047 *,
+  .u047 *::before,
+  .u047 *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}

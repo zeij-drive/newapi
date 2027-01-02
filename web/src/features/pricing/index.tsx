@@ -189,36 +189,38 @@ export function Pricing() {
         >
           <header
             className={cn(
-              'mx-auto mb-5 max-w-3xl text-center sm:mb-10',
+              'mx-auto mb-5 flex max-w-7xl flex-col gap-4 text-left sm:mb-8 sm:gap-5 lg:flex-row lg:items-end lg:justify-between',
               isConsolePageShell ? 'pt-2 sm:pt-3' : 'pt-5 sm:pt-10'
             )}
           >
-            <h1 className='font-heading text-[clamp(2rem,5.5vw,3.5rem)] leading-[1.15] font-bold tracking-tight'>
-              {t('Model Square')}
-            </h1>
-            <span
-              aria-hidden
-              className='paper-title-rule bg-primary mx-auto mt-3 block h-0.5 w-12 rounded-full sm:mt-4'
-            />
-            <p className='text-muted-foreground mt-3 text-sm tabular-nums sm:mt-4 sm:text-base'>
-              {t('This site currently has {{count}} models enabled', {
-                count: models?.length || 0,
-              })}
-            </p>
-            <p className='text-muted-foreground/80 mx-auto mt-2 max-w-2xl text-xs leading-relaxed sm:text-sm'>
-              {t(
-                'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
-              )}
-            </p>
-            <SearchBar
-              value={searchInput}
-              onChange={setSearchInput}
-              onClear={clearSearch}
-              placeholder={t(
-                'Search model name, provider, endpoint, or tag...'
-              )}
-              className='mx-auto mt-4 max-w-2xl sm:mt-6'
-            />
+            <div className='min-w-0 flex-1'>
+              <h1 className='font-heading text-[clamp(2rem,5.5vw,3.5rem)] leading-[1.15] font-semibold tracking-tight'>
+                {t('Model Square')}
+              </h1>
+              <span
+                aria-hidden
+                className='paper-title-rule bg-primary mt-3 block h-0.5 w-12 rounded-full sm:mt-4'
+              />
+              <p className='text-muted-foreground mt-3 text-sm tabular-nums sm:mt-4 sm:text-base'>
+                {t('This site currently has {{count}} models enabled', {
+                  count: models?.length || 0,
+                })}
+              </p>
+              <p className='text-muted-foreground/80 mt-2 max-w-2xl text-xs leading-relaxed sm:text-sm'>
+                {t(
+                  'Discover curated AI models, compare pricing and capabilities, and choose the right model for every scenario.'
+                )}
+              </p>
+              <SearchBar
+                value={searchInput}
+                onChange={setSearchInput}
+                onClear={clearSearch}
+                placeholder={t(
+                  'Search model name, provider, endpoint, or tag...'
+                )}
+                className='mt-4 w-full max-w-xl'
+              />
+            </div>
           </header>
 
           <div className='grid gap-4 xl:grid-cols-[280px_minmax(0,1fr)]'>

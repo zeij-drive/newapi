@@ -19,7 +19,6 @@ For commercial licensing, please contact support@quantumnous.com
 import { useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
-import { ArrowUpRightIcon } from '@/components/glyph-icons'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 const protocols = [
@@ -60,7 +59,7 @@ const protocols = [
   },
 ]
 
-export function HeroTerminalDemo(props: { apiBase: string; docsUrl?: string }) {
+export function HeroTerminalDemo(props: { apiBase: string }) {
   const { t } = useTranslation()
   // The site URL is data, not a shell expression; quote it independently of $NEW_API_KEY.
   const site = props.apiBase.replace(/\/v1$/, '').replaceAll("'", "'\\''")
@@ -68,7 +67,7 @@ export function HeroTerminalDemo(props: { apiBase: string; docsUrl?: string }) {
   return (
     <Tabs
       defaultValue={protocols[0].name}
-      className='bg-card text-card-foreground w-full min-w-0 gap-0 overflow-hidden rounded-2xl border p-2 sm:p-3'
+      className='home-request-demo bg-card text-card-foreground grid w-full min-w-0 grid-cols-1 gap-1 overflow-hidden rounded-2xl border p-1.5 sm:p-2'
     >
       <TabsList
         aria-label={t('API Requests')}
@@ -86,67 +85,58 @@ export function HeroTerminalDemo(props: { apiBase: string; docsUrl?: string }) {
         ))}
       </TabsList>
 
-      {protocols.map((protocol) => {
-        const request = [
-          `curl -X POST '${site}${protocol.path}' \\`,
-          '  -H "Content-Type: application/json" \\',
-          ...protocol.headers.map((header) => `  -H "${header}" \\`),
-          `  -d '{`,
-          ...protocol.body.map((line) => `    ${line}`),
-          `  }'`,
-        ].join('\n')
+      <div
+        className='home-request-demo__viewport'
+        role='group'
+        aria-label={t('API Requests')}
+      >
+        {protocols.map((protocol) => {
+          const request = [
+            `curl -X POST '${site}${protocol.path}' \\`,
+            '  -H "Content-Type: application/json" \\',
+            ...protocol.headers.map((header) => `  -H "${header}" \\`),
+            `  -d '{`,
+            ...protocol.body.map((line) => `    ${line}`),
+            `  }'`,
+          ].join('\n')
 
-        return (
-          <TabsContent
-            key={protocol.name}
-            value={protocol.name}
-            className='min-w-0'
-          >
-            <div className='flex items-center justify-end gap-3 py-2 ps-1'>
-              <CopyButton
-                value={request}
-                aria-label={t('Copy code')}
-                size='sm'
-                className='min-h-11 gap-2 rounded-full px-3'
-              >
-                {t('Copy')}
-              </CopyButton>
-            </div>
-            <pre
-              tabIndex={0}
-              aria-label='cURL'
-              className='bg-muted/40 focus-visible:ring-ring max-h-56 min-h-44 max-w-full overflow-x-auto rounded-xl border p-3 font-mono text-[11px] leading-[1.65] focus-visible:ring-2 focus-visible:outline-none sm:max-h-52 sm:min-h-48 sm:p-4 sm:text-xs'
+          return (
+            <TabsContent
+              key={protocol.name}
+              value={protocol.name}
+              className='home-request-demo__panel min-w-0'
             >
-              <code>
-                {request.split(/(\$NEW_API_KEY|YOUR_MODEL_ID)/g).map((part) =>
-                  part === '$NEW_API_KEY' || part === 'YOUR_MODEL_ID' ? (
-                    <span key={part} className='text-info font-medium'>
-                      {part}
-                    </span>
-                  ) : (
-                    part
-                  )
-                )}
-              </code>
-            </pre>
-          </TabsContent>
-        )
-      })}
-      <p className='text-muted-foreground px-1 pt-3 pb-1 text-xs leading-5 [overflow-wrap:anywhere]'>
-        {t('Use an API key and a model name available on this site.')}{' '}
-        {t(
-          'Some endpoints depend on the protocols enabled for this deployment.'
-        )}
-      </p>
-      {props.docsUrl && (
-        <a
-          href={props.docsUrl}
-          className='home-api-docs focus-visible:ring-ring mx-1 mt-1 inline-flex min-h-11 items-center gap-1 rounded-sm text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-offset-2'
-        >
-          {t('API reference')}
-          <ArrowUpRightIcon aria-hidden='true' className='size-3.5' />
-        </a>
-      )}
+              <div className='flex items-center justify-end gap-3 py-2 ps-1'>
+                <CopyButton
+                  value={request}
+                  aria-label={t('Copy code')}
+                  size='sm'
+                  className='min-h-11 gap-2 rounded-full px-3'
+                >
+                  {t('Copy')}
+                </CopyButton>
+              </div>
+              <pre
+                tabIndex={0}
+                aria-label='cURL'
+                className='bg-muted/40 focus-visible:ring-ring h-44 max-h-56 max-w-full overflow-x-auto rounded-xl border p-3 font-mono text-[11px] leading-[1.65] focus-visible:ring-2 focus-visible:outline-none sm:h-48 sm:max-h-52 sm:p-4 sm:text-xs'
+              >
+                <code>
+                  {request.split(/(\$NEW_API_KEY|YOUR_MODEL_ID)/g).map((part) =>
+                    part === '$NEW_API_KEY' || part === 'YOUR_MODEL_ID' ? (
+                      <span key={part} className='text-info font-medium'>
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    )
+                  )}
+                </code>
+              </pre>
+            </TabsContent>
+          )
+        })}
+      </div>
     </Tabs>
   )
 }

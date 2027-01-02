@@ -40,9 +40,23 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
-vi.mock('../flowing-lines', () => ({ FlowingLines: () => null }))
+vi.mock('../../flowing-lines', () => ({ FlowingLines: () => null }))
 
 describe('landing page hero actions', () => {
+  it('keeps a single accessible headline and a direct jump to quick start', () => {
+    render(<Hero apiBase='https://example.test/v1' canViewModels={false} />)
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleName(
+      'One account, One API.'
+    )
+    const section = screen.getByRole('region', { name: 'Quick start' })
+    expect(screen.getByRole('link', { name: 'Quick start' })).toHaveAttribute(
+      'href',
+      `#${section.id}`
+    )
+    expect(screen.queryByRole('link', { name: 'See all models' })).toBeNull()
+  })
+
   it('shows sign-up for guests when registration is enabled', () => {
     render(
       <Hero
